@@ -1,0 +1,7 @@
+{
+  "extends": "@rentflow/config/tsconfig/library.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "vitest.config.ts"]
+}

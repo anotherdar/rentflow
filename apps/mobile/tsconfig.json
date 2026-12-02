@@ -1,0 +1,5 @@
+{
+  "extends": "@rentflow/config/tsconfig/react-native.json",
+  "include": ["app", "src", "app.config.ts", "vitest.config.mts"],
+  "exclude": ["node_modules", "dist"]
+}

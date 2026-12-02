@@ -1,0 +1,12 @@
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "customConditions": ["react-native"],
+    "target": "ESNext",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-native",
+    "noEmit": true
+  }
+}
