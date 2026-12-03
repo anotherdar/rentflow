@@ -16,27 +16,31 @@ UI follows `Design.md`: dark surfaces (`#121212`, `#1E1E1E`), `#FFAA00` only for
 
 ## Domain
 
-Postgres tables on Supabase: `users`, `vehicles`, `reservations`, `contracts`. Contracts reference one reservation. Vehicle images, license documents, and contract files are in private Supabase Storage buckets and served by the API.
+Postgres tables on Supabase: `users`, `vehicle_categories`, `vehicles`, `reservations`, `contracts`. A vehicle belongs to one category. A contract references one reservation. Deletes are restricted on every foreign key. Private buckets `vehicles`, `documents`, `licenses`, `signatures`, and `contracts` are served by the API.
 
 - Roles: `CLIENT`, `ADMIN`. The web app allows `ADMIN` only.
-- Vehicle status: `AVAILABLE`, `RENTED`, `MAINTENANCE`. Categories: `SEDAN`, `SUV`, `COMPACT`.
-- Reservation status: `PENDING`, `APPROVED`, `ACTIVE`, `COMPLETED`, `CANCELLED`. `PENDING`, `APPROVED`, and `ACTIVE` block the vehicle.
+- Vehicle status: `AVAILABLE`, `RENTED`, `MAINTENANCE`. Categories are rows (`ACTIVE` or `INACTIVE`) with a case-insensitive unique name. They are not a fixed enum.
+- Reservation status: `PENDING`, `APPROVED`, `ACTIVE`, `COMPLETED`, `CANCELLED`. `PENDING`, `APPROVED`, and `ACTIVE` block the vehicle. `POST /reservations` is `CLIENT` only. The vehicle must be `AVAILABLE`, and the dates must not overlap a blocking reservation. The row is stored as `PENDING` in the vehicle currency.
 - Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency when it is created. Rental length is the UTC calendar days from `startDate` until `endDate`. Start is today or later, and end is at least one day after start. Cost lives in `@rentflow/shared`.
-- Auth is JWT. Web session is the access token. `401` clears it and sends the user to `/login`.
+- A contract exists only for an `APPROVED` reservation, one per reservation. `POST /contracts` is multipart (`reservationId`, license file, signature image). The API stores the files and the PDF, and keeps the license and signature as base64 on the row.
+- Auth is JWT. Login and register return `{ accessToken, user }`. Web session is the access token. `401` clears it and sends the user to `/login`. The wrong role is `403`. A client reading another user's reservation or contract gets `404`.
 
-API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local only.
+API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local only, and off in tests and production. In production the API refuses to start when `CORS_ORIGIN` is `*` or blank. Public reads: `GET /vehicles`, `GET /vehicles/:id`, `GET /vehicles/:id/image`.
 
 - Auth: register, login.
 - Users: me, password, license document, admin list/create/update/delete.
+- Categories: admin list, create, update, delete (`/vehicle-categories`).
 - Vehicles: list, get, create, update, delete, image. Writes are admin.
-- Reservations: create, list, get, approve, reject, status.
-- Contracts: create, list, get, pdf.
+- Reservations: create, list, get, approve, reject, status. `CLIENT` creates; both list and get; `ADMIN` decides.
+- Contracts: create, list, get, pdf. `CLIENT` signs; both read.
 
 ## Web
 
 TanStack Router and TanStack Query. Forms use react-hook-form and Zod. Feature UI lives in `apps/web/src/features/<name>`. Shared UI lives in `apps/web/src/components`.
 
-Routes: `/login`, `/dashboard`, `/vehicles`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile`. `/` redirects to the dashboard when a token exists, otherwise to login.
+Routes: `/login`, `/dashboard`, `/vehicles`, `/categories`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile`. `/` redirects to the dashboard when a token exists, otherwise to login.
+
+User-facing copy is Spanish by default, with English. The locale is stored as `rentflow.locale`. Strings live in `apps/web/src/i18n/locales`.
 
 ## Responsive
 
@@ -49,18 +53,18 @@ Web app only. Compact is `max-width: 1023px` (`useCompact`). `lg` (1024px) and u
 
 ## Commands
 
-Run from the repo root. Node is pinned in `mise.toml` (`>=22`). Package manager is pnpm 10.34.9.
+Run from the repo root. Node is pinned in `mise.toml` (`24.22.1`). `engines` allows `>=22`. Package manager is pnpm 10.34.9.
 
 - `pnpm dev` — API, web, and Expo
-- `pnpm dev --filter=@rentflow/api|web|mobile` — one app, after its packages build
+- `pnpm dev --filter=@rentflow/api` — one app (`@rentflow/web` or `@rentflow/mobile`), after its packages build
 - `pnpm --filter @rentflow/<name> test` — one package
-- `pnpm lint`, `pnpm test`, `pnpm typecheck`, `pnpm build`
+- `pnpm lint`, `pnpm test`, `pnpm test:watch`, `pnpm typecheck`, `pnpm build`
 - `pnpm format` / `pnpm format:check`
 - `pnpm db:migrate`, `pnpm db:seed`
 
 API: http://localhost:3001/health. Docs: http://localhost:3001/docs. Web: http://localhost:5173. Expo: port 8081.
 
-Seed admin: `admin@rentflow.local` / `Admin123!`.
+`pnpm db:seed` creates `admin@rentflow.local` / `Admin123!`, an active Sedan category, and sample vehicles.
 
 ## Code
 
