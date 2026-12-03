@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table.js';
-import { errorMessage } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { cn } from '@/lib/cn.js';
 import { formatDate } from '@/lib/format.js';
 import { useLicenseDocument } from './use-license-document.js';

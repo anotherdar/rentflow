@@ -1,12 +1,10 @@
+import { useChangePassword, useMe, useUpdateProfile } from '@rentflow/client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import i18n from '@/i18n/index.js';
 import { zMsg } from '@/i18n/message.js';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 
 const profileSchema = z.object({
   fullName: z
@@ -33,8 +31,7 @@ type ProfileValues = z.infer<typeof profileSchema>;
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 export function useProfile() {
-  const queryClient = useQueryClient();
-  const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api.me() });
+  const me = useMe();
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: { fullName: '' },
@@ -47,26 +44,23 @@ export function useProfile() {
       confirmPassword: '',
     },
   });
+  const saveProfile = useUpdateProfile();
+  const changePasswordMutation = useChangePassword({
+    onSuccess: () => passwordForm.reset(),
+  });
 
   useEffect(() => {
     if (me.data) profileForm.reset({ fullName: me.data.fullName });
   }, [me.data, profileForm]);
 
-  const saveProfile = useMutation({
-    mutationFn: (values: ProfileValues) => api.updateProfile(values),
-    onSuccess: async (user) => {
-      queryClient.setQueryData(queryKeys.me, user);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users });
-    },
-  });
-  const changePassword = useMutation({
-    mutationFn: (values: PasswordValues) =>
-      api.changePassword({
+  const changePassword = {
+    ...changePasswordMutation,
+    mutate: (values: PasswordValues) =>
+      changePasswordMutation.mutate({
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
       }),
-    onSuccess: () => passwordForm.reset(),
-  });
+  };
 
   return { me, profileForm, passwordForm, saveProfile, changePassword };
 }

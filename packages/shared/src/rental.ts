@@ -1,4 +1,5 @@
 const isoDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+const millisecondsPerDay = 86_400_000;
 
 export type ReservationDateValidation =
   | { ok: true; days: number }
@@ -53,7 +54,7 @@ export function validateReservationDates(
     return { ok: false, reason: 'START_IN_PAST' };
   }
 
-  const days = (end.getTime() - start.getTime()) / 86_400_000;
+  const days = (end.getTime() - start.getTime()) / millisecondsPerDay;
   if (!Number.isInteger(days) || days < 1) {
     return { ok: false, reason: 'END_NOT_AFTER_START' };
   }

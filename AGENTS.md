@@ -5,9 +5,10 @@ Vehicle rental monorepo. The API and admin back office cover auth, users, fleet,
 ## Layout
 
 - `apps/api` — Fastify REST API. Depends on `@rentflow/shared` and `@rentflow/database`.
-- `apps/web` — React + Vite admin back office. Depends on `@rentflow/shared`.
-- `apps/mobile` — Expo client app. Depends on `@rentflow/shared`. Not built out yet.
-- `packages/shared` — domain enums, models, reservation date rules, and cost calculation. No app imports.
+- `apps/web` — React + Vite admin back office. Depends on `@rentflow/shared` and `@rentflow/client`.
+- `apps/mobile` — Expo client app. Depends on `@rentflow/shared`. Not built out yet. It can depend on `@rentflow/client`.
+- `packages/client` — HTTP client plus one folder per domain (`auth`, `users`, `categories`, `vehicles`, `reservations`, `contracts`). Each folder has `api.ts` and `query.ts`. `interface.ts` holds types the client owns. Shared models stay in `@rentflow/shared`. Apps pass `baseUrl`, `getToken`, and `onUnauthorized`. No app imports.
+- `packages/shared` — domain enums, models, reservation date rules, and cost calculation. No app imports. `@rentflow/client` depends on it.
 - `packages/database` — Drizzle schema, Postgres client, and migrations. No app imports.
 - `packages/config` — shared TypeScript presets. Apps extend these; do not copy compiler options.
 - `design/` — HTML references for back office and mobile. Visual source, not behavior.
@@ -70,6 +71,7 @@ API: http://localhost:3001/health. Docs: http://localhost:3001/docs. Web: http:/
 
 - ESM. API imports use the `.js` extension (`./routes/health.js`).
 - Shared contracts live in `@rentflow/shared` before apps duplicate them.
+- API calls, query keys, and React Query hooks live in `@rentflow/client`. Apps do not add a second client. Spanish error text stays in the web app.
 - Tests are Vitest, colocated with the code they cover.
 - Env templates are `.env.example`. Never commit real `.env` files.
 - Change only the files the task needs. Match existing style in the file you edit.

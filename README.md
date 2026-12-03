@@ -11,23 +11,27 @@ apps/api       Node.js + Fastify REST API
 apps/web       React + Vite admin back office
 apps/mobile    React Native + Expo client app
 packages/shared    Shared types, contracts, and constants
+packages/client    API client, query hooks, and mutation hooks
 packages/database  Drizzle ORM, Postgres schema, and migrations
 packages/config    Shared TypeScript configuration
 ```
 
 `apps/api` may depend on `@rentflow/shared` and `@rentflow/database`.
-`apps/web` and `apps/mobile` may depend on `@rentflow/shared`.
+`apps/web` depends on `@rentflow/shared` and `@rentflow/client`.
+`apps/mobile` depends on `@rentflow/shared` and may depend on `@rentflow/client`.
+`packages/client` depends on `@rentflow/shared`. It does not depend on application code.
 `packages/shared` and `packages/database` do not depend on application code.
 
 ## Architecture
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is a client shell. Both clients call the API and share domain rules through `@rentflow/shared`. Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is a client shell. Both clients call the API. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. The web app passes its base URL, access token, and 401 handler. Expo can use the same package. Postgres and private file buckets live on Supabase.
 
 ```mermaid
 flowchart LR
   Web["apps/web<br/>React admin"]
   Mobile["apps/mobile<br/>Expo client"]
   API["apps/api<br/>Fastify"]
+  Client["@rentflow/client"]
   Shared["@rentflow/shared"]
   Database["@rentflow/database"]
   Postgres["Supabase Postgres"]
@@ -35,6 +39,8 @@ flowchart LR
 
   Web --> API
   Mobile --> API
+  Web --> Client
+  Client --> Shared
   Web --> Shared
   Mobile --> Shared
   API --> Shared
@@ -200,7 +206,7 @@ A contract exists only for an `APPROVED` reservation, and only one per reservati
 
 ## Principles
 
-- **DRY.** Domain types, reservation date rules, and cost calculation live in `@rentflow/shared`. TypeScript presets live in `@rentflow/config`. Apps use those packages. They do not copy them.
+- **DRY.** Domain types, reservation date rules, and cost calculation live in `@rentflow/shared`. API calls and React Query hooks live in `@rentflow/client`. TypeScript presets live in `@rentflow/config`. Apps use those packages. They do not copy them.
 - **YAGNI.** Add only what the current domain needs: auth, users, fleet, reservations, and contracts. No unused endpoints, flags, or layers.
 - **KISS.** Prefer the smallest change that matches the file you are editing. One path that does the job. No stubs, stand-ins, or extra abstraction.
 
@@ -268,7 +274,7 @@ Environment templates live in each app as `.env.example`. Do not commit real `.e
 
 `docker-compose.yml` builds two images from the root `Dockerfile`. The mobile app is not included.
 
-- `api` installs the workspace, builds `@rentflow/shared`, `@rentflow/database`, and `@rentflow/api`, then runs `node dist/server.js` on port 3001. Compose passes `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` from your shell. `SEED_ON_START=true` seeds the admin and sample vehicles when the API starts.
+- `api` installs the workspace, builds `@rentflow/shared`, `@rentflow/database`, and `@rentflow/api`, then runs `node dist/server.js` on port 3001. The same stage also builds `@rentflow/client` before the web app. Compose passes `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` from your shell. `SEED_ON_START=true` seeds the admin and sample vehicles when the API starts.
 - `web` builds `@rentflow/web` with `VITE_API_URL=http://localhost:3001` and nginx 1.30.8 serves `apps/web/dist`. That is the stable release with the CVE-2026-132779 fix. Routes that are not files fall back to `index.html`, without `alias`. The browser calls the API on the host, so that URL stays `http://localhost:3001`.
 
 ```sh
@@ -281,5 +287,6 @@ docker compose up --build
 ## Packages
 
 - `@rentflow/shared` holds the domain types, reservation date rules, and cost calculation used by the API, web app, and mobile app.
+- `@rentflow/client` holds the HTTP client. Each domain folder has an API file and a query file. `interface.ts` holds types the client owns. Shared models stay in `@rentflow/shared`. Web and Expo each supply the base URL, token, and 401 handler.
 - `@rentflow/database` holds the Drizzle schema, Postgres client, and migrations.
 - `@rentflow/config` publishes the shared TypeScript presets. Application code extends those presets instead of copying compiler options.

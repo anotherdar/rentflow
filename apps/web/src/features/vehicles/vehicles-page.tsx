@@ -1,3 +1,4 @@
+import { useMediaUrl } from '@rentflow/client';
 import type { Vehicle } from '@rentflow/shared';
 import { Car, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table.js';
-import { errorMessage, mediaUrl } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { formatDailyRate } from '@/lib/format.js';
 import { vehicleStatusFilters } from './schema.js';
 import { useVehiclesPage } from './use-vehicles-page.js';
@@ -207,6 +208,7 @@ export function VehiclesPage() {
 }
 
 function VehicleThumb({ vehicle }: { vehicle: Vehicle }) {
+  const mediaUrl = useMediaUrl();
   if (vehicle.imageUrl) {
     return (
       <img

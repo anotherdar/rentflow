@@ -1,22 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useContracts, useReservations, useUsers } from '@rentflow/client';
 import { useMemo, useState } from 'react';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 
 export function useContractsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const contracts = useQuery({
-    queryKey: queryKeys.contracts,
-    queryFn: () => api.contracts(),
-  });
-  const reservations = useQuery({
-    queryKey: queryKeys.reservations(),
-    queryFn: () => api.reservations(),
-  });
-  const users = useQuery({
-    queryKey: queryKeys.users,
-    queryFn: () => api.users(),
-  });
+  const contracts = useContracts();
+  const reservations = useReservations();
+  const users = useUsers();
 
   const reservationById = useMemo(
     () => new Map((reservations.data ?? []).map((item) => [item.id, item])),

@@ -1,5 +1,5 @@
 ---
-description: Ban corner-cutting shortcuts, comments, and half-working code. Real fallbacks stay. Rewrite broken code instead of patching it.
+description: Ban corner-cutting shortcuts, comments, half-working code, nested ternaries, and circular workspace dependencies. Real fallbacks stay. Fail fast. Rewrite broken code instead of patching it.
 alwaysApply: true
 ---
 
@@ -14,6 +14,8 @@ If what you wrote does not work, delete that piece and write it again. Do not st
 - Shortcuts: a stand-in that hides a missing result, an empty `catch`, a silent retry, a fake success, or any path that avoids the real fix.
 - Comments: none in code you add or edit. Names and structure carry the meaning.
 - Half-working code: stubs, TODOs, dead branches, partial features that look done, and fixes piled on code that already failed.
+- Nested ternaries: a `? :` inside another `? :`. The failing case stays hidden. Check the condition and throw or return at the failure.
+- Circular workspace dependencies: two packages that import each other, or a lower package that imports a higher one. A cycle breaks the monorepo build. Do not paper over it with a dynamic import, a type-only import the runtime still needs, or a new package that exists only to hide the loop.
 
 ## Allowed
 
@@ -42,3 +44,35 @@ return await charge(price);
 ```
 
 Leave a failure as a failure. Do not ship a second path that pretends it succeeded.
+
+A nested ternary is the same hole. Stop at the first invalid state.
+
+Banned:
+
+```ts
+const total = quote ? (quote.approved ? quote.total : 0) : 0;
+```
+
+Required:
+
+```ts
+if (!quote) {
+  throw new Error("Quote missing");
+}
+if (!quote.approved) {
+  throw new Error("Quote not approved");
+}
+return quote.total;
+```
+
+## Package graph
+
+Dependencies go one way. `config` has none. `shared` and `database` depend only on `config`. `client` depends on `shared`. Apps depend on packages. A package never imports an app. `shared` never imports `client` or `database`. `client` and `database` never import each other.
+
+Banned:
+
+```ts
+import { usersApi } from "@rentflow/client";
+```
+
+in `@rentflow/shared`. Move the shared type into `@rentflow/shared`, or keep the call in the app that already depends on `client`.

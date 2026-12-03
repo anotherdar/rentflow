@@ -20,25 +20,26 @@ export async function writeContractFiles(
     signatureMime: string;
   },
 ): Promise<StoredRef[]> {
-  const refs: StoredRef[] = [
-    { bucket: 'contracts', key: contractPdfKey(contractId) },
-    { bucket: 'licenses', key: contractId },
-    { bucket: 'signatures', key: contractId },
-  ];
-  await store.put(refs[0]!.bucket, refs[0]!.key, files.pdf, 'application/pdf');
+  const pdf: StoredRef = {
+    bucket: 'contracts',
+    key: contractPdfKey(contractId),
+  };
+  const license: StoredRef = { bucket: 'licenses', key: contractId };
+  const signature: StoredRef = { bucket: 'signatures', key: contractId };
+  await store.put(pdf.bucket, pdf.key, files.pdf, 'application/pdf');
   await store.put(
-    refs[1]!.bucket,
-    refs[1]!.key,
+    license.bucket,
+    license.key,
     files.license,
     files.licenseMime,
   );
   await store.put(
-    refs[2]!.bucket,
-    refs[2]!.key,
+    signature.bucket,
+    signature.key,
     files.signature,
     files.signatureMime,
   );
-  return refs;
+  return [pdf, license, signature];
 }
 
 export async function readContractPdf(
@@ -46,16 +47,30 @@ export async function readContractPdf(
   contractId: string,
 ): Promise<Buffer | null> {
   const file = await store.get('contracts', contractPdfKey(contractId));
-  return file?.body ?? null;
+  if (!file) return null;
+  return file.body;
 }
 
 export async function removeFiles(
   store: ObjectStore,
   refs: StoredRef[],
 ): Promise<void> {
+  const failures: unknown[] = [];
   await Promise.all(
     refs.map(async (file) => {
-      await store.remove(file.bucket, file.key).catch(() => undefined);
+      try {
+        await store.remove(file.bucket, file.key);
+      } catch (error) {
+        failures.push(error);
+      }
     }),
   );
+  if (failures.length === 0) return;
+  if (failures.length === 1) throw removalFailure(failures[0]);
+  throw new AggregateError(failures, 'Could not remove contract files');
+}
+
+function removalFailure(failure: unknown): Error {
+  if (failure instanceof Error) return failure;
+  return new Error('Could not remove contract file', { cause: failure });
 }

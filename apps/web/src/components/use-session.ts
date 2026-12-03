@@ -1,17 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMe } from '@rentflow/client';
 import { useRouter } from '@tanstack/react-router';
 import { useLayoutEffect } from 'react';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 import { clearSession } from '@/lib/session.js';
 
 export function useSession() {
   const router = useRouter();
-  const me = useQuery({
-    queryKey: queryKeys.me,
-    queryFn: () => api.me(),
-    retry: false,
-  });
+  const me = useMe({ retry: false });
 
   useLayoutEffect(() => {
     if (me.data && me.data.role !== 'ADMIN') {

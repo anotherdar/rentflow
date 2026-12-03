@@ -5,28 +5,35 @@ import { clearSession } from '@/lib/session.js';
 
 const sidebarKey = 'rentflow.sidebar-collapsed';
 
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(sidebarKey) === '1';
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+    return false;
+  }
+}
+
+function storeCollapsed(collapsed: boolean): void {
+  try {
+    localStorage.setItem(sidebarKey, collapsed ? '1' : '0');
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
+  }
+}
+
 export function useAppShell() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
   const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(sidebarKey) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [collapsed, setCollapsed] = useState(readCollapsed);
 
   function toggleSidebar() {
     setCollapsed((value) => {
       const next = !value;
-      try {
-        localStorage.setItem(sidebarKey, next ? '1' : '0');
-      } catch {
-        return next;
-      }
+      storeCollapsed(next);
       return next;
     });
   }

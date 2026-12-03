@@ -1,14 +1,10 @@
 import type { PublicUser } from '@rentflow/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useUserDocument } from '@rentflow/client';
 import { useEffect, useState } from 'react';
-import { api } from '@/lib/api.js';
 
 export function useLicenseDocument(user: PublicUser | null) {
-  const document = useQuery({
-    queryKey: ['users', user?.id ?? 'none', 'document'],
-    queryFn: () => api.userDocument(user?.id ?? ''),
-    enabled: Boolean(user?.documentUrl),
-  });
+  const userId = user ? user.id : null;
+  const document = useUserDocument(userId, Boolean(user?.documentUrl));
   const [src, setSrc] = useState<string | null>(null);
 
   useEffect(() => {
@@ -18,7 +14,7 @@ export function useLicenseDocument(user: PublicUser | null) {
     return () => URL.revokeObjectURL(url);
   }, [document.data]);
 
-  const image = document.data?.type.startsWith('image/') ?? false;
+  const image = document.data ? document.data.type.startsWith('image/') : false;
 
   return { document, src, image };
 }

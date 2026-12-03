@@ -39,7 +39,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/**/*.{ts,tsx}', 'apps/mobile/**/*.{ts,tsx}'],
+    files: [
+      'apps/web/**/*.{ts,tsx}',
+      'apps/mobile/**/*.{ts,tsx}',
+      'packages/client/**/*.{ts,tsx}',
+    ],
     plugins: {
       react,
       'react-hooks': reactHooks,

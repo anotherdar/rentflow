@@ -6,7 +6,7 @@ import {
 } from '@rentflow/shared';
 import { z } from 'zod';
 import { zMsg } from '@/i18n/message.js';
-import type { VehicleWrite } from '@/lib/api.js';
+import type { VehicleWrite } from '@rentflow/client';
 
 export const vehicleFormSchema = z.object({
   licensePlate: z

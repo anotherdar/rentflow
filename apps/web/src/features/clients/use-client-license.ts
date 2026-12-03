@@ -1,11 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
+import { useContract } from '@rentflow/client';
 
 export function useClientLicense(contractId?: string) {
-  return useQuery({
-    queryKey: queryKeys.contract(contractId ?? 'none'),
-    queryFn: () => api.contract(contractId ?? ''),
-    enabled: Boolean(contractId),
-  });
+  return useContract(contractId);
 }

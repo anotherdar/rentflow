@@ -57,7 +57,24 @@ async function vehicleCount(
     .select({ value: sql<number>`cast(count(*) as integer)` })
     .from(vehicles)
     .where(eq(vehicles.categoryId, categoryId));
-  return Number(row?.value ?? 0);
+  if (!row) {
+    throw new AppError(
+      500,
+      'INTERNAL_ERROR',
+      'Could not count vehicles in category',
+    );
+  }
+  return integerCount(row.value);
+}
+
+function integerCount(value: unknown): number {
+  if (typeof value === 'number' && Number.isInteger(value)) return value;
+  if (typeof value === 'string' && /^\d+$/.test(value)) return Number(value);
+  throw new AppError(
+    500,
+    'INTERNAL_ERROR',
+    'Could not count vehicles in category',
+  );
 }
 
 export async function listVehicleCategories(
@@ -89,7 +106,7 @@ export async function listVehicleCategories(
     description: row.description,
     status: row.status,
     createdAt: row.createdAt,
-    vehicleCount: Number(row.vehicleCount),
+    vehicleCount: integerCount(row.vehicleCount),
   }));
 }
 

@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table.js';
-import { errorMessage } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { formatDateRange, formatMoney, shortId } from '@/lib/format.js';
 import { useReservationsPage } from './use-reservations-page.js';
 

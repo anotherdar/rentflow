@@ -5,7 +5,8 @@ const listeners = new Set<() => void>();
 function readStoredToken(): string | null {
   try {
     return sessionStorage.getItem(storageKey);
-  } catch {
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
     return null;
   }
 }
@@ -21,8 +22,8 @@ export function setAccessToken(token: string | null): void {
   try {
     if (token) sessionStorage.setItem(storageKey, token);
     else sessionStorage.removeItem(storageKey);
-  } catch {
-    // Private browsing can block storage. The in-memory token still works.
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
   }
   for (const listener of listeners) listener();
 }

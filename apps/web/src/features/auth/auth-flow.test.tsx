@@ -41,12 +41,12 @@ it('rejects client accounts before storing a session', async () => {
 
   await user.type(screen.getByLabelText('Correo'), 'jordan@rentflow.local');
   await user.type(screen.getByLabelText('Contraseña'), 'password123');
-  await user.click(
-    screen.getByRole('button', { name: 'Iniciar sesión' }),
-  );
+  await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
   expect(
-    await screen.findByText('Esta administración es solo para administradores.'),
+    await screen.findByText(
+      'Esta administración es solo para administradores.',
+    ),
   ).toBeInTheDocument();
   expect(getAccessToken()).toBeNull();
   expect(
@@ -71,9 +71,7 @@ it('signs an administrator in and opens the dashboard', async () => {
 
   await user.type(screen.getByLabelText('Correo'), 'admin@rentflow.local');
   await user.type(screen.getByLabelText('Contraseña'), 'Admin123!');
-  await user.click(
-    screen.getByRole('button', { name: 'Iniciar sesión' }),
-  );
+  await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
   expect(
     await screen.findByRole('heading', { name: 'Operaciones' }),

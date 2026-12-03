@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input, Select } from '@/components/field.js';
-import { errorMessage } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { useVehicleForm } from './use-vehicle-form.js';
 
 export function VehicleFormDialog({

@@ -1,25 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import {
+  useContracts,
+  useReservations,
+  useUsers,
+  useVehicles,
+} from '@rentflow/client';
 import { useMemo } from 'react';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 
 export function useDashboard() {
-  const vehicles = useQuery({
-    queryKey: queryKeys.vehicles(),
-    queryFn: () => api.vehicles(),
-  });
-  const reservations = useQuery({
-    queryKey: queryKeys.reservations(),
-    queryFn: () => api.reservations(),
-  });
-  const contracts = useQuery({
-    queryKey: queryKeys.contracts,
-    queryFn: () => api.contracts(),
-  });
-  const users = useQuery({
-    queryKey: queryKeys.users,
-    queryFn: () => api.users(),
-  });
+  const vehicles = useVehicles();
+  const reservations = useReservations();
+  const contracts = useContracts();
+  const users = useUsers();
 
   const isLoading =
     vehicles.isLoading ||

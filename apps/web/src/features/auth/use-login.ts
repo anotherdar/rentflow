@@ -1,13 +1,12 @@
+import { useLogin as useLoginMutation, useMe } from '@rentflow/client';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zMsg } from '@/i18n/message.js';
-import { api, errorMessage } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { clearSession, getAccessToken, setAccessToken } from '@/lib/session.js';
 
 const loginSchema = z.object({
@@ -17,17 +16,23 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
+function loginBanner(
+  formError: string | null,
+  reason: 'expired' | 'forbidden' | undefined,
+  t: (key: string) => string,
+): string | null {
+  if (formError) return formError;
+  if (reason === 'expired') return t('auth.sessionExpired');
+  if (reason === 'forbidden') return t('auth.adminsOnly');
+  return null;
+}
+
 export function useLogin() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const search = useSearch({ strict: false });
   const token = getAccessToken();
-  const me = useQuery({
-    queryKey: queryKeys.me,
-    queryFn: () => api.me(),
-    enabled: Boolean(token),
-    retry: false,
-  });
+  const me = useMe({ enabled: Boolean(token), retry: false });
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<LoginValues>({
@@ -45,8 +50,7 @@ export function useLogin() {
     }
   }, [me.data, navigate]);
 
-  const login = useMutation({
-    mutationFn: (values: LoginValues) => api.login(values),
+  const login = useLoginMutation({
     onSuccess: async (result) => {
       if (result.user.role !== 'ADMIN') {
         setFormError(t('auth.adminsOnly'));
@@ -62,13 +66,7 @@ export function useLogin() {
     search.reason === 'expired' || search.reason === 'forbidden'
       ? search.reason
       : undefined;
-  const banner =
-    formError ??
-    (reason === 'expired'
-      ? t('auth.sessionExpired')
-      : reason === 'forbidden'
-        ? t('auth.adminsOnly')
-        : null);
+  const banner = loginBanner(formError, reason, t);
 
   function submit(values: LoginValues) {
     setFormError(null);

@@ -86,7 +86,9 @@ it('deletes a user after confirmation', async () => {
     screen.getByRole('button', { name: 'Eliminar Elena Vance' }),
   ).toBeDisabled();
 
-  await user.click(screen.getByRole('button', { name: 'Eliminar Jordan Cole' }));
+  await user.click(
+    screen.getByRole('button', { name: 'Eliminar Jordan Cole' }),
+  );
   await user.click(screen.getByRole('button', { name: 'Eliminar usuario' }));
 
   await waitFor(() => {

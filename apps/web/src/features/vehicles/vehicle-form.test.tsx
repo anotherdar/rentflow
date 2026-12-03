@@ -1,12 +1,11 @@
+import { createQueryClient, RentflowClientProvider } from '@rentflow/client';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
-import { createQueryClient } from '@/lib/query-client.js';
-import { render } from '@testing-library/react';
+import { installFetch } from '@/test/mock-api.js';
 import { VehicleFormDialog } from './vehicle-form.js';
 import { toVehicleWrite } from './schema.js';
-import { installFetch } from '@/test/mock-api.js';
 
 it('converts the daily rate from dollars to cents', () => {
   expect(
@@ -35,13 +34,25 @@ it('converts the daily rate from dollars to cents', () => {
   ).toBe('DOP');
 });
 
-it('requires a license plate before saving', async () => {
+function renderDialog() {
   const queryClient = createQueryClient();
-  render(
+  return render(
     <QueryClientProvider client={queryClient}>
-      <VehicleFormDialog open vehicle={null} onOpenChange={() => undefined} />
+      <RentflowClientProvider
+        config={{
+          baseUrl: 'http://localhost:3001',
+          getToken: () => null,
+          onUnauthorized: () => undefined,
+        }}
+      >
+        <VehicleFormDialog open vehicle={null} onOpenChange={() => undefined} />
+      </RentflowClientProvider>
     </QueryClientProvider>,
   );
+}
+
+it('requires a license plate before saving', async () => {
+  renderDialog();
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Guardar vehículo' }));
   expect(
@@ -81,12 +92,7 @@ it('submits a new vehicle in API cents', async () => {
       body: { id: 'vehicle-new' },
     },
   ]);
-  const queryClient = createQueryClient();
-  render(
-    <QueryClientProvider client={queryClient}>
-      <VehicleFormDialog open vehicle={null} onOpenChange={() => undefined} />
-    </QueryClientProvider>,
-  );
+  renderDialog();
   const user = userEvent.setup();
 
   await user.type(screen.getByLabelText('Placa'), '9RF-4021');
@@ -132,12 +138,7 @@ it('sends a studio photo as a file', async () => {
       body: { id: 'vehicle-new' },
     },
   ]);
-  const queryClient = createQueryClient();
-  render(
-    <QueryClientProvider client={queryClient}>
-      <VehicleFormDialog open vehicle={null} onOpenChange={() => undefined} />
-    </QueryClientProvider>,
-  );
+  renderDialog();
   const user = userEvent.setup();
   await user.type(screen.getByLabelText('Placa'), '9RF-4021');
   await user.type(screen.getByLabelText('Año'), '2026');

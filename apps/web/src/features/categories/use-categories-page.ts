@@ -1,8 +1,11 @@
 import type { VehicleCategory, VehicleCategoryStatus } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useCategories,
+  useDeleteCategory,
+  useSaveCategory,
+} from '@rentflow/client';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { api, errorMessage } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
+import { errorMessage } from '@/lib/error-message.js';
 
 type Draft = {
   id: string | null;
@@ -25,11 +28,7 @@ export function useCategoriesPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  const queryClient = useQueryClient();
-  const categories = useQuery({
-    queryKey: queryKeys.categories,
-    queryFn: () => api.vehicleCategories(),
-  });
+  const categories = useCategories();
 
   function closeForm() {
     setFormOpen(false);
@@ -37,28 +36,13 @@ export function useCategoriesPage() {
     setDraft(emptyDraft);
   }
 
-  const save = useMutation({
-    mutationFn: (values: Draft) => {
-      const body = {
-        name: values.name.trim(),
-        description: values.description.trim(),
-        status: values.status,
-      };
-      if (values.id) return api.updateVehicleCategory(values.id, body);
-      return api.createVehicleCategory(body);
-    },
-    onSuccess: async () => {
-      closeForm();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.categories });
-    },
+  const save = useSaveCategory({
+    onSuccess: () => closeForm(),
     onError: (error) => setFormError(errorMessage(error)),
   });
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.deleteVehicleCategory(id),
-    onSuccess: async (_result, id) => {
+  const remove = useDeleteCategory({
+    onSuccess: (_result, id) => {
       if (draftRef.current.id === id) closeForm();
-      await queryClient.invalidateQueries({ queryKey: queryKeys.categories });
     },
   });
 
@@ -103,7 +87,12 @@ export function useCategoriesPage() {
       return;
     }
     setFormError(null);
-    save.mutate(draft);
+    save.mutate({
+      id: draft.id,
+      name: draft.name.trim(),
+      description: draft.description.trim(),
+      status: draft.status,
+    });
   }
 
   return {

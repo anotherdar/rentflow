@@ -18,6 +18,7 @@ ENV VITE_API_URL=${VITE_API_URL}
 
 RUN pnpm install --frozen-lockfile \
   && pnpm --filter @rentflow/shared build \
+  && pnpm --filter @rentflow/client build \
   && pnpm --filter @rentflow/database build \
   && pnpm --filter @rentflow/api build \
   && pnpm --filter @rentflow/web build

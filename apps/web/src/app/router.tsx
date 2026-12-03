@@ -1,4 +1,6 @@
+import { createQueryClient, RentflowClientProvider } from '@rentflow/client';
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import {
   createBrowserHistory,
   createRootRoute,
@@ -21,22 +23,31 @@ import { UsersPage } from '@/features/users/users-page.js';
 import { CategoriesPage } from '@/features/categories/categories-page.js';
 import { NotFoundPage } from '@/features/not-found/not-found-page.js';
 import { VehiclesPage } from '@/features/vehicles/vehicles-page.js';
-import { setUnauthorizedHandler } from '@/lib/api.js';
-import { createQueryClient } from '@/lib/query-client.js';
 import { clearSession, getAccessToken } from '@/lib/session.js';
 
 function Root() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  setUnauthorizedHandler(() => {
-    clearSession();
-    queryClient.clear();
-    void router.navigate({
-      to: '/login',
-      search: { reason: 'expired' },
-    });
-  });
-  return <Outlet />;
+  const config = useMemo(
+    () => ({
+      baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:3001',
+      getToken: getAccessToken,
+      onUnauthorized() {
+        clearSession();
+        queryClient.clear();
+        void router.navigate({
+          to: '/login',
+          search: { reason: 'expired' },
+        });
+      },
+    }),
+    [queryClient, router],
+  );
+  return (
+    <RentflowClientProvider config={config}>
+      <Outlet />
+    </RentflowClientProvider>
+  );
 }
 
 function AuthenticatedLayout() {

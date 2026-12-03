@@ -11,13 +11,20 @@ function media() {
   }
   try {
     return window.matchMedia(query);
-  } catch {
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error;
     return null;
   }
 }
 
+function compactNow(): boolean {
+  const match = media();
+  if (!match) return false;
+  return match.matches;
+}
+
 export function useCompact() {
-  const [compact, setCompact] = useState(() => media()?.matches ?? false);
+  const [compact, setCompact] = useState(compactNow);
 
   useLayoutEffect(() => {
     const match = media();

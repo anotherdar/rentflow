@@ -1,8 +1,12 @@
 import type { Reservation, ReservationStatus } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useApproveReservation,
+  useRejectReservation,
+  useReservations,
+  useSetReservationStatus,
+  useUsers,
+} from '@rentflow/client';
 import { useMemo, useState } from 'react';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 
 export function useReservationsPage() {
   const [status, setStatus] = useState<ReservationStatus | 'ALL'>('ALL');
@@ -11,45 +15,25 @@ export function useReservationsPage() {
     kind: 'reject' | 'cancel';
     reservation: Reservation;
   } | null>(null);
-  const queryClient = useQueryClient();
-  const reservations = useQuery({
-    queryKey: queryKeys.reservations(status === 'ALL' ? undefined : status),
-    queryFn: () => api.reservations(status === 'ALL' ? undefined : { status }),
-  });
-  const users = useQuery({
-    queryKey: queryKeys.users,
-    queryFn: () => api.users(),
-  });
+  const reservations = useReservations(
+    status === 'ALL' ? undefined : { status },
+  );
+  const users = useUsers();
   const names = useMemo(
     () => new Map((users.data ?? []).map((user) => [user.id, user])),
     [users.data],
   );
-
-  async function invalidate() {
-    await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-  }
-
-  const approve = useMutation({
-    mutationFn: (id: string) => api.approveReservation(id),
-    onSuccess: invalidate,
-  });
-  const reject = useMutation({
-    mutationFn: (id: string) => api.rejectReservation(id),
-    onSuccess: async () => {
+  const approve = useApproveReservation();
+  const reject = useRejectReservation({
+    onSuccess: () => {
       setPendingAction(null);
       setSelected(null);
-      await invalidate();
     },
   });
-  const updateStatus = useMutation({
-    mutationFn: (input: {
-      id: string;
-      status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
-    }) => api.setReservationStatus(input.id, input.status),
-    onSuccess: async (reservation) => {
+  const updateStatus = useSetReservationStatus({
+    onSuccess: (reservation) => {
       setPendingAction(null);
       setSelected(reservation.status === 'CANCELLED' ? null : reservation);
-      await invalidate();
     },
   });
 

@@ -203,15 +203,26 @@ export async function createContract(
       signatureBase64: created.signatureBase64,
     };
   } catch (error) {
-    await removeFiles(store, paths);
-    if (error instanceof AppError) throw error;
-    if (isUniqueViolation(error)) {
-      throw new AppError(
-        409,
-        'CONTRACT_EXISTS',
-        'This reservation already has a contract',
+    try {
+      await removeFiles(store, paths);
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [error, cleanupError],
+        'Contract was not saved and stored files could not be removed',
       );
     }
-    throw error;
+    throwContractWriteError(error);
   }
+}
+
+function throwContractWriteError(error: unknown): never {
+  if (error instanceof AppError) throw error;
+  if (isUniqueViolation(error)) {
+    throw new AppError(
+      409,
+      'CONTRACT_EXISTS',
+      'This reservation already has a contract',
+    );
+  }
+  throw error;
 }

@@ -4,7 +4,7 @@ import { ErrorState } from '@/components/feedback.js';
 import { ProfileSkeleton } from '@/components/skeleton.js';
 import { Field, Input } from '@/components/field.js';
 import { PageHeader } from '@/components/status.js';
-import { errorMessage } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { useProfile } from './use-profile.js';
 
 export function ProfilePage() {

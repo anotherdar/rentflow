@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app-shell.js';
 import { ErrorState } from '@/components/feedback.js';
 import { ShellSkeleton } from '@/components/skeleton.js';
-import { errorMessage } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { useSession } from './use-session.js';
 
 export function SessionFrame({ children }: { children: ReactNode }) {

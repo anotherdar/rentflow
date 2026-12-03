@@ -1,24 +1,13 @@
 import type { ContractSummary, PublicUser } from '@rentflow/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useContracts, useReservations, useUsers } from '@rentflow/client';
 import { useMemo, useState } from 'react';
-import { api } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 
 export function useClientsPage() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<PublicUser | null>(null);
-  const users = useQuery({
-    queryKey: queryKeys.users,
-    queryFn: () => api.users(),
-  });
-  const reservations = useQuery({
-    queryKey: queryKeys.reservations(),
-    queryFn: () => api.reservations(),
-  });
-  const contracts = useQuery({
-    queryKey: queryKeys.contracts,
-    queryFn: () => api.contracts(),
-  });
+  const users = useUsers();
+  const reservations = useReservations();
+  const contracts = useContracts();
 
   const clients = useMemo(
     () => (users.data ?? []).filter((user) => user.role === 'CLIENT'),

@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table.js';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.js';
-import { errorMessage } from '@/lib/api.js';
+import { errorMessage } from '@/lib/error-message.js';
 import { cn } from '@/lib/cn.js';
 import { useCategoriesPage } from './use-categories-page.js';
 

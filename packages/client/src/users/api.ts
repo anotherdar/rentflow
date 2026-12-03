@@ -1,0 +1,88 @@
+import type { PublicUser } from '@rentflow/shared';
+import { formBody, type RentflowClient, type UploadFile } from '../client.js';
+import type {
+  PasswordChange,
+  ProfileUpdate,
+  UserCreate,
+  UserUpdate,
+} from './interface.js';
+
+export function currentUser(client: RentflowClient): Promise<PublicUser> {
+  return client.request<PublicUser>('/api/v1/users/me');
+}
+
+export function updateProfile(
+  client: RentflowClient,
+  body: ProfileUpdate,
+): Promise<PublicUser> {
+  return client.request<PublicUser>('/api/v1/users/me', {
+    method: 'PATCH',
+    body,
+  });
+}
+
+export function changePassword(
+  client: RentflowClient,
+  body: PasswordChange,
+): Promise<void> {
+  return client.requestVoid(
+    '/api/v1/users/me/password',
+    { method: 'PATCH', body },
+    'keep',
+  );
+}
+
+export function listUsers(client: RentflowClient): Promise<PublicUser[]> {
+  return client.request<PublicUser[]>('/api/v1/users');
+}
+
+export function createUser(
+  client: RentflowClient,
+  body: UserCreate,
+  document?: UploadFile | null,
+): Promise<PublicUser> {
+  if (!body.password) throw new Error('Password is required');
+  if (!document) {
+    return client.request<PublicUser>('/api/v1/users', {
+      method: 'POST',
+      body,
+    });
+  }
+  return client.sendForm<PublicUser>(
+    '/api/v1/users',
+    'POST',
+    formBody(body, { key: 'document', file: document }),
+  );
+}
+
+export function updateUser(
+  client: RentflowClient,
+  id: string,
+  body: UserUpdate,
+  document?: UploadFile | null,
+): Promise<PublicUser> {
+  const path = `/api/v1/users/${encodeURIComponent(id)}`;
+  if (!document) {
+    return client.request<PublicUser>(path, { method: 'PATCH', body });
+  }
+  return client.sendForm<PublicUser>(
+    path,
+    'PATCH',
+    formBody(body, { key: 'document', file: document }),
+  );
+}
+
+export function deleteUser(client: RentflowClient, id: string): Promise<void> {
+  return client.requestVoid(
+    `/api/v1/users/${encodeURIComponent(id)}`,
+    { method: 'DELETE' },
+    'clear',
+  );
+}
+
+export function fetchUserDocument(
+  client: RentflowClient,
+  id: string,
+): Promise<Blob> {
+  return client.fetchBlob(`/api/v1/users/${encodeURIComponent(id)}/document`);
+}

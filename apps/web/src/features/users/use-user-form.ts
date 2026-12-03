@@ -1,10 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useCreateUser, useUpdateUser } from '@rentflow/client';
 import type { PublicUser } from '@rentflow/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { api, errorMessage } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
+import { errorMessage } from '@/lib/error-message.js';
 import {
   toFormValues,
   toUserWrite,
@@ -17,7 +16,6 @@ export function useUserForm(
   user: PublicUser | null,
   onOpenChange: (open: boolean) => void,
 ) {
-  const queryClient = useQueryClient();
   const [document, setDocument] = useState<File | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const form = useForm<UserFormValues>({
@@ -25,6 +23,12 @@ export function useUserForm(
     defaultValues: toFormValues(user),
   });
   const role = form.watch('role');
+  const createUser = useCreateUser({
+    onSuccess: () => onOpenChange(false),
+  });
+  const updateUser = useUpdateUser({
+    onSuccess: () => onOpenChange(false),
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -33,32 +37,34 @@ export function useUserForm(
     setShowPassword(false);
   }, [open, user, form]);
 
-  const save = useMutation({
-    mutationFn: (values: UserFormValues) => {
-      const body = toUserWrite(values);
-      const license = values.role === 'CLIENT' ? document : null;
-      if (user) return api.updateUser(user.id, body, license);
-      return api.createUser(
-        {
-          fullName: body.fullName,
-          email: body.email,
-          phone: body.phone,
-          role: body.role,
-          password: body.password ?? '',
-        },
-        license,
-      );
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users });
-      onOpenChange(false);
-    },
-  });
+  function saveUser(values: UserFormValues) {
+    const body = toUserWrite(values);
+    const license = values.role === 'CLIENT' ? document : null;
+    if (user) {
+      updateUser.mutate({ id: user.id, body, document: license });
+      return;
+    }
+    createUser.mutate({
+      body: {
+        fullName: body.fullName,
+        email: body.email,
+        phone: body.phone,
+        role: body.role,
+        password: body.password ?? '',
+      },
+      document: license,
+    });
+  }
 
   function toggleShowPassword() {
     setShowPassword((value) => !value);
   }
 
+  const save = {
+    mutate: saveUser,
+    isPending: createUser.isPending || updateUser.isPending,
+    error: updateUser.error ?? createUser.error,
+  };
   const error = save.error ? errorMessage(save.error) : null;
 
   return {

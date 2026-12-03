@@ -1,10 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  useCategories,
+  useCreateVehicle,
+  useMediaUrl,
+  useUpdateVehicle,
+} from '@rentflow/client';
 import type { Vehicle } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { api, mediaUrl } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
 import {
   toFormValues,
   toVehicleWrite,
@@ -17,17 +20,19 @@ export function useVehicleForm(
   vehicle: Vehicle | null,
   onOpenChange: (open: boolean) => void,
 ) {
-  const queryClient = useQueryClient();
-  const categories = useQuery({
-    queryKey: queryKeys.categories,
-    queryFn: () => api.vehicleCategories(),
-    enabled: open,
-  });
+  const categories = useCategories({ enabled: open });
+  const mediaUrl = useMediaUrl();
   const [photo, setPhotoState] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const form = useForm<VehicleFormValues>({
     resolver: zodResolver(vehicleFormSchema),
     defaultValues: toFormValues(vehicle),
+  });
+  const createVehicle = useCreateVehicle({
+    onSuccess: () => onOpenChange(false),
+  });
+  const updateVehicle = useUpdateVehicle({
+    onSuccess: () => onOpenChange(false),
   });
 
   const categoryOptions = useMemo(
@@ -58,20 +63,17 @@ export function useVehicleForm(
     if (first) form.setValue('categoryId', first.id);
   }, [open, vehicle, categories.data, form]);
 
-  const save = useMutation({
-    mutationFn: (values: VehicleFormValues) => {
-      const body = toVehicleWrite(values);
-      if (vehicle) return api.updateVehicle(vehicle.id, body, photo);
-      return api.createVehicle(
-        photo ? body : { ...body, imageUrl: null },
-        photo,
-      );
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['vehicles'] });
-      onOpenChange(false);
-    },
-  });
+  function saveVehicle(values: VehicleFormValues) {
+    const body = toVehicleWrite(values);
+    if (vehicle) {
+      updateVehicle.mutate({ id: vehicle.id, body, image: photo });
+      return;
+    }
+    createVehicle.mutate({
+      body: photo ? body : { ...body, imageUrl: null },
+      image: photo,
+    });
+  }
 
   function setPhoto(file: File | null) {
     setPhotoState(file);
@@ -82,6 +84,11 @@ export function useVehicleForm(
   }
 
   const existingPhoto = mediaUrl(vehicle?.imageUrl ?? null);
+  const save = {
+    mutate: saveVehicle,
+    isPending: createVehicle.isPending || updateVehicle.isPending,
+    error: updateVehicle.error ?? createVehicle.error,
+  };
 
   return {
     form,
