@@ -53,7 +53,7 @@ Web app only. Compact is `max-width: 1023px` (`useCompact`). `lg` (1024px) and u
 
 ## Commands
 
-Run from the repo root. Node is pinned in `mise.toml` (`24.22.1`). `engines` allows `>=22`. Package manager is pnpm 10.34.9.
+Run from the repo root. Node is pinned in `mise.toml` (`24.22.1`). `engines` allows `>=22`. Package manager is pnpm 10.34.9. Java 17 (Zulu) is pinned in `mise.toml` and is required for the Expo Android build.
 
 - `pnpm dev` — API, web, and Expo
 - `pnpm dev --filter=@rentflow/api` — one app (`@rentflow/web` or `@rentflow/mobile`), after its packages build

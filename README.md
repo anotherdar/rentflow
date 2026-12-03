@@ -208,6 +208,7 @@ A contract exists only for an `APPROVED` reservation, and only one per reservati
 
 - Node.js 24 (pinned in `mise.toml`; Node 22 or newer also works)
 - pnpm 10.34.9
+- Java 17 (Zulu, pinned in `mise.toml`). Required for the Expo Android build in `apps/mobile`.
 - [mise](https://mise.jdx.dev/) is the intended way to install those tools
 
 ```sh

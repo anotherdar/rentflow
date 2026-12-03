@@ -1,0 +1,31 @@
+---
+description: >-
+  After a change, update AGENTS.md and README.md in the same change when the
+  documented setup, commands, layout, domain, or runtime requirements would
+  otherwise be wrong.
+alwaysApply: true
+---
+
+# Keep AGENTS.md and README.md current
+
+`AGENTS.md` and `README.md` go stale the moment the repo changes and the docs do not. Update them in the same change that makes them wrong.
+
+## When to update
+
+Update when the change alters any of these:
+
+- Prerequisites or tool pins (`mise.toml`, engines, package manager, JDK)
+- Commands, ports, env, or how an app is run
+- Layout, package responsibilities, or domain rules
+- Routes, roles, or API behavior described in either file
+
+A fact that appears in both files must be updated in both. A pure refactor that does not change documented behavior does not need a docs edit.
+
+## Which file
+
+- `README.md` — how a person sets up and runs the repo
+- `AGENTS.md` — facts an agent needs to avoid inventing behavior
+
+## Example
+
+`mise.toml` pins `java = "zulu-17"` because the Expo Android build needs it. That pin belongs in the README prerequisites and in the AGENTS.md commands section. Shipping the pin without those lines leaves the docs stale.
