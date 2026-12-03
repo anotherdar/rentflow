@@ -45,6 +45,10 @@ flowchart LR
 
 Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores the object and returns its own URL (`/api/v1/.../image`, `/document`, or `/pdf`).
 
+## Design
+
+Screen references live in `design/` and publish to [GitHub Pages](https://anotherdar.github.io/rentflow/). Open [`design/index.html`](design/index.html) for the back office and client app screens.
+
 ## Database
 
 Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency. Deletes are restricted on every foreign key.

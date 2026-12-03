@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="mx-auto w-full max-w-5xl px-page-margin py-section flex flex-col gap-section">
+    <header class="flex flex-col gap-gutter-sm max-w-xl">
+      <p class="font-label text-label-sm text-primary">RentFlow</p>
+      <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-on-surface">Design</h1>
+      <p class="font-body text-body-lg text-on-surface-variant">Visual references for the back office and the client app.</p>
+    </header>
+
+    <section class="flex flex-col gap-gutter-lg" aria-labelledby="backoffice-heading">
+      <h2 id="backoffice-heading" class="font-headline text-headline-md text-on-surface">Back office</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+        <li>
+          <a href="backoffice/admin_login/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Admin login</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/admin_dashboard/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Admin dashboard</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/fleet_management/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Fleet management</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/add_edit_vehicle_modal/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Register new vehicle</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/categories/vehicle_categories_management.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Vehicle categories</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/reservations_inbox/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Reservations inbox</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/clients_driver_verification/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Clients and driver verification</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/signed_contracts_audit_preview/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Signed contracts</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/admin_profile_change_password/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Admin profile</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="backoffice/not_found/notfound.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Page not found</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-gutter-lg" aria-labelledby="mobile-heading">
+      <h2 id="mobile-heading" class="font-headline text-headline-md text-on-surface">Client app</h2>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+        <li>
+          <a href="mobile/splash_screen/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Splash</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/onboarding_slide_1_browse_fleet/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Browse fleet</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/onboarding_slide_2_instant_booking/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Instant booking</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/onboarding_slide_3_digital_contracts/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Digital contracts</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/login_register/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Login and register</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/sign_in/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Sign in</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/create_account/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Create account</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/vehicle_catalog/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Vehicle catalog</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/vehicle_reservation/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Vehicle reservation</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/digital_contract_signature/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Contract signature</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/my_contracts_rentals/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">My contracts and rentals</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/user_profile/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">User profile</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/change_password/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Change password</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/app_settings/code.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">App settings</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+        <li>
+          <a href="mobile/not_found/404_not_found_mobile.html" class="h-full bg-surface-container border border-outline-variant rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span class="font-title text-title-md text-on-surface">Page not found</span>
+            <span class="font-mono text-mono-md text-primary">Open</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
