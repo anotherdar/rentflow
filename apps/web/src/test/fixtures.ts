@@ -33,6 +33,7 @@ export const corolla: Vehicle = {
   model: 'Corolla',
   year: 2024,
   dailyRate: 4500,
+  currency: 'USD',
   status: 'AVAILABLE',
   categoryId: 'category-sedan',
   imageUrl: null,
@@ -46,6 +47,7 @@ export const transit: Vehicle = {
   model: 'Transit',
   year: 2022,
   dailyRate: 8000,
+  currency: 'DOP',
   status: 'MAINTENANCE',
   categoryId: 'category-suv',
   imageUrl: null,
@@ -59,6 +61,7 @@ export const pendingReservation: Reservation = {
   startDate: '2026-12-06',
   endDate: '2026-12-08',
   totalCost: 9000,
+  currency: 'USD',
   status: 'PENDING',
   createdAt: '2026-12-01T00:00:00.000Z',
   vehicle: {

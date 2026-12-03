@@ -8,7 +8,7 @@ Vehicle rental monorepo. The API and admin back office cover auth, users, fleet,
 - `apps/web` — React + Vite admin back office. Depends on `@rentflow/shared`.
 - `apps/mobile` — Expo client app. Depends on `@rentflow/shared`. Not built out yet.
 - `packages/shared` — domain enums, models, reservation date rules, and cost calculation. No app imports.
-- `packages/database` — Drizzle schema, SQLite client, and migrations. No app imports.
+- `packages/database` — Drizzle schema, Postgres client, and migrations. No app imports.
 - `packages/config` — shared TypeScript presets. Apps extend these; do not copy compiler options.
 - `design/` — HTML references for back office and mobile. Visual source, not behavior.
 
@@ -16,12 +16,12 @@ UI follows `Design.md`: dark surfaces (`#121212`, `#1E1E1E`), `#FFAA00` only for
 
 ## Domain
 
-SQLite tables: `users`, `vehicles`, `reservations`, `contracts`. Contracts reference one reservation.
+Postgres tables on Supabase: `users`, `vehicles`, `reservations`, `contracts`. Contracts reference one reservation. Vehicle images, license documents, and contract files are in private Supabase Storage buckets and served by the API.
 
 - Roles: `CLIENT`, `ADMIN`. The web app allows `ADMIN` only.
 - Vehicle status: `AVAILABLE`, `RENTED`, `MAINTENANCE`. Categories: `SEDAN`, `SUV`, `COMPACT`.
 - Reservation status: `PENDING`, `APPROVED`, `ACTIVE`, `COMPLETED`, `CANCELLED`. `PENDING`, `APPROVED`, and `ACTIVE` block the vehicle.
-- Money is integer USD cents. Rental length is the UTC calendar days from `startDate` until `endDate`. Start is today or later, and end is at least one day after start. Cost lives in `@rentflow/shared`.
+- Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency when it is created. Rental length is the UTC calendar days from `startDate` until `endDate`. Start is today or later, and end is at least one day after start. Cost lives in `@rentflow/shared`.
 - Auth is JWT. Web session is the access token. `401` clears it and sends the user to `/login`.
 
 API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` outside tests.

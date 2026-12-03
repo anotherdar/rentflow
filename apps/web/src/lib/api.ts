@@ -12,6 +12,7 @@ import type {
   VehicleCategoryStatus,
   VehicleStatus,
 } from '@rentflow/shared';
+import { translateApiMessage } from '@/i18n/message.js';
 import { clearSession, getAccessToken } from './session.js';
 
 export class ApiError extends Error {
@@ -33,6 +34,7 @@ export type VehicleWrite = Pick<
   | 'model'
   | 'year'
   | 'dailyRate'
+  | 'currency'
   | 'status'
   | 'categoryId'
   | 'imageUrl'
@@ -54,9 +56,11 @@ export function setUnauthorizedHandler(handler: () => void): void {
 }
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  if (error instanceof Error && error.message) return error.message;
-  return 'Something went wrong';
+  if (error instanceof ApiError) return translateApiMessage(error.message);
+  if (error instanceof Error && error.message) {
+    return translateApiMessage(error.message);
+  }
+  return translateApiMessage('Something went wrong');
 }
 
 function apiUrl(): string {

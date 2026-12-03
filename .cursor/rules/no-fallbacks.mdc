@@ -1,0 +1,44 @@
+---
+description: Ban corner-cutting shortcuts, comments, and half-working code. Real fallbacks stay. Rewrite broken code instead of patching it.
+alwaysApply: true
+---
+
+# No shortcuts, comments, or half-working code
+
+Solve the problem for real. A fallback is allowed when it is actual behavior. A shortcut is not: it skips the hard part, hides a hole, or pretends the code works.
+
+If what you wrote does not work, delete that piece and write it again. Do not stack patches on broken code.
+
+## Banned
+
+- Shortcuts: a stand-in that hides a missing result, an empty `catch`, a silent retry, a fake success, or any path that avoids the real fix.
+- Comments: none in code you add or edit. Names and structure carry the meaning.
+- Half-working code: stubs, TODOs, dead branches, partial features that look done, and fixes piled on code that already failed.
+
+## Allowed
+
+- A fallback that does the real job: a second real path, a product default, or an error that surfaces the failure.
+
+## When it fails
+
+Stop. Remove the broken implementation of the thing you are changing. Write it from scratch against the real behavior. Do not keep the broken path "just in case."
+
+Banned:
+
+```ts
+const price = quote?.total ?? 0;
+try {
+  return await charge(price);
+} catch {
+  return { ok: true };
+}
+```
+
+Required:
+
+```ts
+const price = quote.total;
+return await charge(price);
+```
+
+Leave a failure as a failure. Do not ship a second path that pretends it succeeded.

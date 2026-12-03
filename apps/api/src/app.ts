@@ -1,4 +1,4 @@
-import { createDatabase, runMigrations } from '@rentflow/database';
+import { createDatabase } from '@rentflow/database';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
@@ -7,6 +7,12 @@ import Fastify from 'fastify';
 import { loadConfig } from './config.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerContractRoutes } from './modules/contracts/routes.js';
+import {
+  ensureStorageBuckets,
+  maxStoredObjectBytes,
+  supabaseObjectStore,
+  type ObjectStore,
+} from './modules/media/object-store.js';
 import { registerReservationRoutes } from './modules/reservations/routes.js';
 import { registerUserRoutes } from './modules/users/routes.js';
 import { registerVehicleCategoryRoutes } from './modules/vehicle-categories/routes.js';
@@ -18,20 +24,45 @@ import type { AppInstance } from './types.js';
 
 export type BuildAppOptions = {
   logger?: boolean | { level: string };
-  databasePath?: string;
+  databaseUrl?: string;
   jwtSecret?: string;
   jwtExpiresIn?: number;
-  storageDir?: string;
+  objectStore?: ObjectStore;
   corsOrigin?: string;
   swagger?: boolean;
 };
 
-export function buildApp(options: BuildAppOptions = {}): AppInstance {
+export async function buildApp(
+  options: BuildAppOptions = {},
+): Promise<AppInstance> {
   const config = loadConfig();
-  const databasePath = options.databasePath ?? config.databasePath;
-  const storageDir = options.storageDir ?? config.storageDir;
-  const connection = createDatabase(databasePath);
-  runMigrations(connection.db);
+  const databaseUrl = options.databaseUrl ?? config.databaseUrl;
+  if (!databaseUrl) throw new Error('DATABASE_URL is required');
+
+  const connection = await createDatabase(databaseUrl);
+  try {
+    await connection.migrate();
+  } catch (error) {
+    await connection.close();
+    throw error;
+  }
+
+  let objectStore = options.objectStore;
+  if (!objectStore) {
+    try {
+      await ensureStorageBuckets(
+        config.supabaseUrl,
+        config.supabaseServiceRoleKey,
+      );
+      objectStore = supabaseObjectStore(
+        config.supabaseUrl,
+        config.supabaseServiceRoleKey,
+      );
+    } catch (error) {
+      await connection.close();
+      throw error;
+    }
+  }
 
   const loggerOption = options.logger ?? false;
   const app = Fastify({
@@ -53,9 +84,9 @@ export function buildApp(options: BuildAppOptions = {}): AppInstance {
   }).withTypeProvider<TypeBoxTypeProvider>();
 
   app.decorate('db', connection.db);
-  app.decorate('storageDir', storageDir);
+  app.decorate('objectStore', objectStore);
   app.addHook('onClose', async () => {
-    connection.close();
+    await connection.close();
   });
 
   const corsOrigin = options.corsOrigin ?? config.corsOrigin;
@@ -72,7 +103,7 @@ export function buildApp(options: BuildAppOptions = {}): AppInstance {
   });
   void app.register(multipart, {
     limits: {
-      fileSize: 5 * 1024 * 1024,
+      fileSize: maxStoredObjectBytes,
       files: 2,
       fields: 8,
     },

@@ -1,8 +1,4 @@
-import {
-  QueryClientProvider,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import {
   createBrowserHistory,
   createRootRoute,
@@ -14,10 +10,7 @@ import {
   useRouter,
 } from '@tanstack/react-router';
 import type { RouterHistory } from '@tanstack/react-router';
-import { useLayoutEffect } from 'react';
-import { AppShell } from '@/components/app-shell.js';
-import { ShellSkeleton } from '@/components/skeleton.js';
-import { ErrorState } from '@/components/feedback.js';
+import { SessionFrame } from '@/components/session-frame.js';
 import { LoginPage } from '@/features/auth/login-page.js';
 import { ClientsPage } from '@/features/clients/clients-page.js';
 import { ContractsPage } from '@/features/contracts/contracts-page.js';
@@ -26,10 +19,10 @@ import { ProfilePage } from '@/features/profile/profile-page.js';
 import { ReservationsPage } from '@/features/reservations/reservations-page.js';
 import { UsersPage } from '@/features/users/users-page.js';
 import { CategoriesPage } from '@/features/categories/categories-page.js';
+import { NotFoundPage } from '@/features/not-found/not-found-page.js';
 import { VehiclesPage } from '@/features/vehicles/vehicles-page.js';
-import { api, errorMessage, setUnauthorizedHandler } from '@/lib/api.js';
+import { setUnauthorizedHandler } from '@/lib/api.js';
 import { createQueryClient } from '@/lib/query-client.js';
-import { queryKeys } from '@/lib/query-keys.js';
 import { clearSession, getAccessToken } from '@/lib/session.js';
 
 function Root() {
@@ -47,47 +40,18 @@ function Root() {
 }
 
 function AuthenticatedLayout() {
-  const router = useRouter();
-  const me = useQuery({
-    queryKey: queryKeys.me,
-    queryFn: () => api.me(),
-    retry: false,
-  });
-
-  useLayoutEffect(() => {
-    if (me.data && me.data.role !== 'ADMIN') {
-      clearSession();
-      void router.navigate({
-        to: '/login',
-        search: { reason: 'forbidden' },
-      });
-    }
-  }, [me.data, router]);
-
-  if (me.isLoading) return <ShellSkeleton />;
-  if (me.isError) {
-    return (
-      <div className="p-section">
-        <ErrorState
-          message={errorMessage(me.error)}
-          onRetry={() => void me.refetch()}
-        />
-      </div>
-    );
-  }
-  if (!me.data || me.data.role !== 'ADMIN') {
-    return <ShellSkeleton />;
-  }
-
   return (
-    <AppShell user={me.data}>
+    <SessionFrame>
       <Outlet />
-    </AppShell>
+    </SessionFrame>
   );
 }
 
 export function createAppRouter(history?: RouterHistory) {
-  const rootRoute = createRootRoute({ component: Root });
+  const rootRoute = createRootRoute({
+    component: Root,
+    notFoundComponent: NotFoundPage,
+  });
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/',
@@ -177,7 +141,7 @@ export function createAppRouter(history?: RouterHistory) {
   return createRouter({
     routeTree,
     history: history ?? createBrowserHistory(),
-    defaultNotFoundComponent: () => <p>Page not found</p>,
+    defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ({ error }) => (
       <pre>
         {error instanceof Error ? error.message : 'Something went wrong'}

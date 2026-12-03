@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn.js';
 
 const tones: Record<string, string> = {
@@ -17,23 +18,8 @@ const tones: Record<string, string> = {
   SIGNED: 'bg-success-container text-on-success-container',
 };
 
-const labels: Record<string, string> = {
-  AVAILABLE: 'Available',
-  RENTED: 'Rented',
-  MAINTENANCE: 'Maintenance',
-  PENDING: 'Pending',
-  APPROVED: 'Approved',
-  ACTIVE: 'Active',
-  INACTIVE: 'Inactive',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-  VERIFIED: 'Verified',
-  MISSING: 'Missing',
-  NOT_SUBMITTED: 'Not submitted',
-  SIGNED: 'Signed',
-};
-
 export function StatusBadge({ status }: { status: string }) {
+  const { t } = useTranslation();
   return (
     <span
       className={cn(
@@ -41,7 +27,7 @@ export function StatusBadge({ status }: { status: string }) {
         tones[status] ?? 'bg-surface-container-high text-on-surface',
       )}
     >
-      {labels[status] ?? status}
+      {status in tones ? t(`status.${status}`) : status}
     </span>
   );
 }

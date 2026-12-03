@@ -17,14 +17,9 @@ export class AppError extends Error {
   }
 }
 
-function sqliteDetails(error: unknown): {
-  code?: string;
-  errcode?: number;
-  message: string;
-} {
+function errorText(error: unknown): { code?: string; message: string } {
   const messages: string[] = [];
   let code: string | undefined;
-  let errcode: number | undefined;
   let current: unknown = error;
 
   for (
@@ -32,10 +27,9 @@ function sqliteDetails(error: unknown): {
     depth < 5 && current && typeof current === 'object';
     depth += 1
   ) {
-    if ('message' in current && typeof current.message === 'string')
+    if ('message' in current && typeof current.message === 'string') {
       messages.push(current.message);
-    if ('errstr' in current && typeof current.errstr === 'string')
-      messages.push(current.errstr);
+    }
     if (
       code === undefined &&
       'code' in current &&
@@ -43,44 +37,32 @@ function sqliteDetails(error: unknown): {
     ) {
       code = current.code;
     }
-    if (
-      errcode === undefined &&
-      'errcode' in current &&
-      typeof current.errcode === 'number'
-    ) {
-      errcode = current.errcode;
-    }
     current = 'cause' in current ? current.cause : undefined;
   }
 
-  return { code, errcode, message: messages.join(' ') };
+  return { code, message: messages.join(' ') };
 }
 
 export function isUniqueViolation(error: unknown): boolean {
-  const details = sqliteDetails(error);
+  const details = errorText(error);
   return (
-    details.code === 'SQLITE_CONSTRAINT_UNIQUE' ||
-    details.errcode === 2067 ||
-    details.errcode === 1555 ||
-    details.message.includes('UNIQUE constraint failed')
+    details.code === '23505' ||
+    details.message.toLowerCase().includes('duplicate key')
   );
 }
 
 export function isForeignKeyViolation(error: unknown): boolean {
-  const details = sqliteDetails(error);
+  const details = errorText(error);
   return (
-    details.code === 'SQLITE_CONSTRAINT_FOREIGNKEY' ||
-    details.code === 'SQLITE_CONSTRAINT_FOREIGN_KEY' ||
-    details.errcode === 787 ||
-    details.message.includes('FOREIGN KEY constraint failed')
+    details.code === '23503' ||
+    details.message.toLowerCase().includes('foreign key')
   );
 }
 
 export function isCheckViolation(error: unknown): boolean {
-  const details = sqliteDetails(error);
+  const details = errorText(error);
   return (
-    details.code === 'SQLITE_CONSTRAINT_CHECK' ||
-    details.errcode === 275 ||
-    details.message.includes('CHECK constraint failed')
+    details.code === '23514' ||
+    details.message.toLowerCase().includes('check constraint')
   );
 }

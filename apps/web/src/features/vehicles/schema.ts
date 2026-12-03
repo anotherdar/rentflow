@@ -1,37 +1,40 @@
 import {
+  currencies,
   vehicleStatuses,
   type Vehicle,
   type VehicleStatus,
 } from '@rentflow/shared';
 import { z } from 'zod';
+import { zMsg } from '@/i18n/message.js';
 import type { VehicleWrite } from '@/lib/api.js';
 
 export const vehicleFormSchema = z.object({
   licensePlate: z
     .string()
     .trim()
-    .min(1, 'License plate is required')
-    .max(32, 'License plate is too long'),
-  brand: z.string().trim().min(1, 'Brand is required').max(80),
-  model: z.string().trim().min(1, 'Model is required').max(80),
+    .min(1, zMsg('validation.plateRequired'))
+    .max(32, zMsg('validation.plateTooLong')),
+  brand: z.string().trim().min(1, zMsg('validation.brandRequired')).max(80),
+  model: z.string().trim().min(1, zMsg('validation.modelRequired')).max(80),
   year: z
     .string()
     .trim()
-    .regex(/^\d{4}$/, 'Enter a four-digit year')
+    .regex(/^\d{4}$/, zMsg('validation.yearFormat'))
     .refine((value) => {
       const year = Number(value);
       return year >= 1980 && year <= 2100;
-    }, 'Year must be between 1980 and 2100'),
+    }, zMsg('validation.yearRange')),
   dailyRate: z
     .string()
     .trim()
-    .min(1, 'Daily rate is required')
+    .min(1, zMsg('validation.rateRequired'))
     .refine((value) => {
       const amount = Number(value);
       return Number.isFinite(amount) && amount > 0;
-    }, 'Enter a daily rate greater than 0'),
+    }, zMsg('validation.ratePositive')),
+  currency: z.enum(currencies),
   status: z.enum(vehicleStatuses),
-  categoryId: z.string().min(1, 'Choose a category'),
+  categoryId: z.string().min(1, zMsg('validation.categoryRequired')),
 });
 
 export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
@@ -45,6 +48,7 @@ export function toVehicleWrite(
     model: values.model.trim(),
     year: Number(values.year),
     dailyRate: Math.round(Number(values.dailyRate) * 100),
+    currency: values.currency,
     status: values.status,
     categoryId: values.categoryId,
   };
@@ -57,17 +61,15 @@ export function toFormValues(vehicle?: Vehicle | null): VehicleFormValues {
     model: vehicle?.model ?? '',
     year: vehicle ? String(vehicle.year) : '',
     dailyRate: vehicle ? String(vehicle.dailyRate / 100) : '',
+    currency: vehicle?.currency ?? 'USD',
     status: vehicle?.status ?? 'AVAILABLE',
     categoryId: vehicle?.categoryId ?? '',
   };
 }
 
-export const vehicleStatusOptions: {
-  value: VehicleStatus | 'ALL';
-  label: string;
-}[] = [
-  { value: 'ALL', label: 'All' },
-  { value: 'AVAILABLE', label: 'Available' },
-  { value: 'RENTED', label: 'Rented' },
-  { value: 'MAINTENANCE', label: 'Maintenance' },
-];
+export const vehicleStatusFilters = [
+  'ALL',
+  'AVAILABLE',
+  'RENTED',
+  'MAINTENANCE',
+] as const satisfies readonly (VehicleStatus | 'ALL')[];

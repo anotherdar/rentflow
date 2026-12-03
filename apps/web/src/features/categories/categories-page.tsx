@@ -2,6 +2,7 @@ import type { VehicleCategory, VehicleCategoryStatus } from '@rentflow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Car, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { QueryBody } from '@/components/feedback.js';
 import { Field, Input, Textarea } from '@/components/field.js';
@@ -28,6 +29,7 @@ const emptyDraft: Draft = {
 };
 
 export function CategoriesPage() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [formError, setFormError] = useState<string | null>(null);
@@ -86,8 +88,8 @@ export function CategoriesPage() {
   return (
     <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
       <PageHeader
-        title="Vehicle Categories"
-        description="Organize fleet classifications and category status"
+        title={t('categories.title')}
+        description={t('categories.description')}
         action={
           <div className="flex w-full flex-col gap-gutter-md sm:w-auto sm:flex-row sm:items-center">
             <label className="relative w-full sm:w-60">
@@ -96,8 +98,8 @@ export function CategoriesPage() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                aria-label="Search vehicle categories"
-                placeholder="Search categories..."
+                aria-label={t('categories.searchLabel')}
+                placeholder={t('categories.searchPlaceholder')}
                 className="w-full rounded-md border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-lg pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
               />
             </label>
@@ -108,7 +110,7 @@ export function CategoriesPage() {
               }}
             >
               <Plus className="size-4" />
-              New Category
+              {t('categories.create')}
             </Button>
           </div>
         }
@@ -121,13 +123,13 @@ export function CategoriesPage() {
             categories.error ? errorMessage(categories.error) : undefined
           }
           isEmpty={!categories.isLoading && rows.length === 0}
-          loadingLabel="Loading categories…"
-          skeleton={<ListSkeleton label="Loading categories…" columns={5} />}
-          emptyTitle={search ? 'No matching categories' : 'No categories'}
+          loadingLabel={t('categories.loading')}
+          skeleton={<ListSkeleton label={t('categories.loading')} columns={5} />}
+          emptyTitle={
+            search ? t('categories.emptyMatchTitle') : t('categories.emptyTitle')
+          }
           emptyDescription={
-            search
-              ? 'No categories match that search.'
-              : 'Create a category before adding vehicles.'
+            search ? t('categories.emptySearch') : t('categories.emptyDefault')
           }
           onRetry={() => void categories.refetch()}
         >
@@ -136,12 +138,12 @@ export function CategoriesPage() {
               table={
                 <Table>
                   <THead>
-                    <Th>Icon</Th>
-                    <Th>Category</Th>
-                    <Th>Description</Th>
-                    <Th>Assigned</Th>
-                    <Th>Status</Th>
-                    <Th className="text-right">Actions</Th>
+                    <Th>{t('categories.icon')}</Th>
+                    <Th>{t('categories.name')}</Th>
+                    <Th>{t('categories.descriptionColumn')}</Th>
+                    <Th>{t('categories.assigned')}</Th>
+                    <Th>{t('common.status')}</Th>
+                    <Th className="text-right">{t('common.actions')}</Th>
                   </THead>
                   <tbody className="divide-y divide-surface-container-high">
                     {rows.map((category) => (
@@ -167,14 +169,16 @@ export function CategoriesPage() {
                         {category.name}
                       </p>
                       <p className="font-body text-body-sm text-on-surface-variant">
-                        {category.description || 'No description'}
+                        {category.description || t('categories.noDescription')}
                       </p>
                     </div>
                     <StatusBadge status={category.status} />
                   </div>
                   <div className="flex items-center justify-between gap-gutter-md">
                     <p className="font-body text-label-sm text-on-surface">
-                      {category.vehicleCount} vehicles
+                      {t('categories.vehicles', {
+                        count: category.vehicleCount,
+                      })}
                     </p>
                     <CategoryActions
                       category={category}
@@ -190,10 +194,10 @@ export function CategoriesPage() {
         <Panel className="p-gutter-lg">
           <header className="mb-gutter-lg flex items-center justify-between gap-gutter-sm border-b border-surface-container-high pb-gutter-md">
             <h2 className="font-display text-title-md">
-              {draft.id ? 'Edit Category' : 'Add Category'}
+              {draft.id ? t('categories.editTitle') : t('categories.addTitle')}
             </h2>
             <span className="font-mono text-mono-md text-primary">
-              {draft.id ? 'EDIT' : 'NEW'}
+              {draft.id ? t('categories.modeEdit') : t('categories.modeNew')}
             </span>
           </header>
           <form
@@ -201,17 +205,17 @@ export function CategoriesPage() {
             onSubmit={(event) => {
               event.preventDefault();
               if (!draft.name.trim()) {
-                setFormError('Category name is required');
+                setFormError(t('validation.categoryNameRequired'));
                 return;
               }
               setFormError(null);
               save.mutate(draft);
             }}
           >
-            <Field label="Category Name">
+            <Field label={t('categories.nameLabel')}>
               <Input
                 value={draft.name}
-                placeholder="e.g. Sedan"
+                placeholder={t('categories.namePlaceholder')}
                 onChange={(event) =>
                   setDraft((current) => ({
                     ...current,
@@ -220,11 +224,11 @@ export function CategoriesPage() {
                 }
               />
             </Field>
-            <Field label="Short Description">
+            <Field label={t('categories.shortDescription')}>
               <Textarea
                 rows={3}
                 value={draft.description}
-                placeholder="Brief classification summary..."
+                placeholder={t('categories.descriptionPlaceholder')}
                 onChange={(event) =>
                   setDraft((current) => ({
                     ...current,
@@ -235,28 +239,30 @@ export function CategoriesPage() {
             </Field>
             <div className="flex flex-col gap-gutter-xs">
               <span className="font-body text-label-md text-on-surface-variant">
-                Status
+                {t('common.status')}
               </span>
               <div
                 className="grid grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
                 role="group"
-                aria-label="Category status"
+                aria-label={t('categories.statusGroup')}
               >
                 <StatusChoice
                   pressed={draft.status === 'ACTIVE'}
+                  tone="active"
                   onClick={() =>
                     setDraft((current) => ({ ...current, status: 'ACTIVE' }))
                   }
                 >
-                  Active
+                  {t('status.ACTIVE')}
                 </StatusChoice>
                 <StatusChoice
                   pressed={draft.status === 'INACTIVE'}
+                  tone="inactive"
                   onClick={() =>
                     setDraft((current) => ({ ...current, status: 'INACTIVE' }))
                   }
                 >
-                  Inactive
+                  {t('status.INACTIVE')}
                 </StatusChoice>
               </div>
             </div>
@@ -279,14 +285,14 @@ export function CategoriesPage() {
                 }}
                 disabled={save.isPending}
               >
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button
                 type="submit"
                 className="flex-1"
                 disabled={save.isPending}
               >
-                {save.isPending ? 'Saving…' : 'Save Category'}
+                {save.isPending ? t('common.saving') : t('categories.save')}
               </Button>
             </footer>
           </form>
@@ -305,6 +311,7 @@ function CategoryRow({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <tr>
       <Td>
@@ -312,11 +319,11 @@ function CategoryRow({
       </Td>
       <Td className="font-headline text-title-md">{category.name}</Td>
       <Td className="max-w-xs whitespace-normal font-body text-body-sm text-on-surface-variant">
-        {category.description || 'No description'}
+        {category.description || t('categories.noDescription')}
       </Td>
       <Td>
         <span className="inline-flex rounded-full bg-surface-container-high px-gutter-sm py-gutter-xs font-body text-label-sm tabular-nums">
-          {category.vehicleCount} vehicles
+          {t('categories.vehicles', { count: category.vehicleCount })}
         </span>
       </Td>
       <Td>
@@ -342,12 +349,13 @@ function CategoryActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="inline-flex gap-gutter-xs">
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`Edit ${category.name}`}
+        aria-label={t('common.editNamed', { name: category.name })}
         onClick={onEdit}
       >
         <Pencil className="size-4" />
@@ -356,7 +364,7 @@ function CategoryActions({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Delete ${category.name}`}
+          aria-label={t('common.deleteNamed', { name: category.name })}
           onClick={onDelete}
         >
           <Trash2 className="size-4" />
@@ -382,10 +390,12 @@ function CategoryIcon({ inactive }: { inactive: boolean }) {
 
 function StatusChoice({
   pressed,
+  tone,
   onClick,
   children,
 }: {
   pressed: boolean;
+  tone: 'active' | 'inactive';
   onClick: () => void;
   children: string;
 }) {
@@ -397,7 +407,7 @@ function StatusChoice({
       className={cn(
         'rounded px-gutter-sm py-gutter-xs font-body text-label-md',
         pressed
-          ? children === 'Active'
+          ? tone === 'active'
             ? 'bg-success-container text-on-success-container'
             : 'bg-surface-container-high text-on-surface'
           : 'text-on-surface-variant hover:text-on-surface',

@@ -29,18 +29,18 @@ it('approves and rejects pending reservations', async () => {
   const user = userEvent.setup();
 
   expect(await screen.findByText('Jordan Cole')).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Approve' }));
+  await user.click(screen.getByRole('button', { name: 'Aprobar' }));
   await waitFor(() => {
     expect(calls.some((call) => call.url.endsWith('/approve'))).toBe(true);
   });
 
-  await user.click(screen.getByRole('button', { name: 'Reject' }));
-  await user.click(screen.getByRole('button', { name: 'Reject reservation' }));
+  await user.click(screen.getByRole('button', { name: 'Rechazar' }));
+  await user.click(screen.getByRole('button', { name: 'Rechazar reserva' }));
   await waitFor(() => {
     expect(calls.some((call) => call.url.endsWith('/reject'))).toBe(true);
   });
 
-  await user.click(screen.getByRole('button', { name: 'Approved' }));
+  await user.click(screen.getByRole('button', { name: 'Aprobada' }));
   await waitFor(() => {
     expect(calls.some((call) => call.url.includes('status=APPROVED'))).toBe(
       true,

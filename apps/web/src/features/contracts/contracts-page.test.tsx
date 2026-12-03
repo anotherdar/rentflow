@@ -36,12 +36,14 @@ it('inspects a contract and requests its PDF', async () => {
   renderApp('/contracts', 'admin-token');
   const user = userEvent.setup();
 
-  expect(await screen.findByAltText('Driver license')).toBeInTheDocument();
-  expect(screen.getByAltText('Customer signature')).toBeInTheDocument();
+  expect(
+    await screen.findByAltText('Licencia de conducir'),
+  ).toBeInTheDocument();
+  expect(screen.getByAltText('Firma del cliente')).toBeInTheDocument();
   expect(screen.getAllByText('Jordan Cole').length).toBeGreaterThan(0);
   expect(screen.getAllByText(/Corolla/).length).toBeGreaterThan(0);
 
-  await user.click(screen.getByRole('button', { name: 'Download PDF' }));
+  await user.click(screen.getByRole('button', { name: 'Descargar PDF' }));
   await waitFor(() => {
     expect(
       calls.some(

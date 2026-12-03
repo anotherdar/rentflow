@@ -40,7 +40,7 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      const created = createVehicleCategory(app.db, request.body);
+      const created = await createVehicleCategory(app.db, request.body);
       return reply.code(201).send(created);
     },
   );
@@ -72,7 +72,7 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      deleteVehicleCategory(app.db, request.params.id);
+      await deleteVehicleCategory(app.db, request.params.id);
       return reply.code(204).send();
     },
   );

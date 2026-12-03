@@ -1,23 +1,16 @@
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import type { ObjectStore } from '../media/object-store.js';
 
-export function contractPdfPath(
-  storageDir: string,
-  contractId: string,
-): string {
-  return path.join(storageDir, 'contracts', `${contractId}.pdf`);
-}
+export type StoredRef = {
+  bucket: string;
+  key: string;
+};
 
-function extension(mime: string): string {
-  if (mime === 'image/png') return '.png';
-  if (mime === 'image/jpeg') return '.jpg';
-  if (mime === 'image/webp') return '.webp';
-  if (mime === 'application/pdf') return '.pdf';
-  return '.bin';
+export function contractPdfKey(contractId: string): string {
+  return `${contractId}.pdf`;
 }
 
 export async function writeContractFiles(
-  storageDir: string,
+  store: ObjectStore,
   contractId: string,
   files: {
     pdf: Uint8Array;
@@ -26,28 +19,43 @@ export async function writeContractFiles(
     signature: Buffer;
     signatureMime: string;
   },
-): Promise<string[]> {
-  const contractsDir = path.join(storageDir, 'contracts');
-  const licensesDir = path.join(storageDir, 'licenses');
-  const signaturesDir = path.join(storageDir, 'signatures');
-  await mkdir(contractsDir, { recursive: true });
-  await mkdir(licensesDir, { recursive: true });
-  await mkdir(signaturesDir, { recursive: true });
-
-  const paths = [
-    path.join(contractsDir, `${contractId}.pdf`),
-    path.join(licensesDir, `${contractId}${extension(files.licenseMime)}`),
-    path.join(signaturesDir, `${contractId}${extension(files.signatureMime)}`),
+): Promise<StoredRef[]> {
+  const refs: StoredRef[] = [
+    { bucket: 'contracts', key: contractPdfKey(contractId) },
+    { bucket: 'licenses', key: contractId },
+    { bucket: 'signatures', key: contractId },
   ];
-
-  await writeFile(paths[0]!, files.pdf);
-  await writeFile(paths[1]!, files.license);
-  await writeFile(paths[2]!, files.signature);
-  return paths;
+  await store.put(refs[0]!.bucket, refs[0]!.key, files.pdf, 'application/pdf');
+  await store.put(
+    refs[1]!.bucket,
+    refs[1]!.key,
+    files.license,
+    files.licenseMime,
+  );
+  await store.put(
+    refs[2]!.bucket,
+    refs[2]!.key,
+    files.signature,
+    files.signatureMime,
+  );
+  return refs;
 }
 
-export async function removeFiles(paths: string[]): Promise<void> {
+export async function readContractPdf(
+  store: ObjectStore,
+  contractId: string,
+): Promise<Buffer | null> {
+  const file = await store.get('contracts', contractPdfKey(contractId));
+  return file?.body ?? null;
+}
+
+export async function removeFiles(
+  store: ObjectStore,
+  refs: StoredRef[],
+): Promise<void> {
   await Promise.all(
-    paths.map(async (file) => unlink(file).catch(() => undefined)),
+    refs.map(async (file) => {
+      await store.remove(file.bucket, file.key).catch(() => undefined);
+    }),
   );
 }

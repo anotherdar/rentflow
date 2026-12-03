@@ -1,36 +1,47 @@
-import { mkdirSync } from 'node:fs';
-import path from 'node:path';
-import {
-  drizzle,
-  type BetterSQLite3Database,
-} from 'drizzle-orm/better-sqlite3';
-import type { Database } from 'better-sqlite3';
+import { PGlite } from '@electric-sql/pglite';
+import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
+import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
+import { drizzle as drizzlePostgres } from 'drizzle-orm/postgres-js';
+import { migrate as migratePostgres } from 'drizzle-orm/postgres-js/migrator';
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import { migrationsFolder } from './migrate.js';
 import * as schema from './schema.js';
-import { SqliteDatabase } from './sqlite.js';
 
-export type RentFlowDatabase = BetterSQLite3Database<typeof schema>;
+export type RentFlowDatabase = PostgresJsDatabase<typeof schema>;
 
 export type DatabaseConnection = {
   db: RentFlowDatabase;
-  close: () => void;
+  migrate: () => Promise<void>;
+  close: () => Promise<void>;
 };
 
-export function createDatabase(filename: string): DatabaseConnection {
-  if (filename !== ':memory:') {
-    mkdirSync(path.dirname(path.resolve(filename)), { recursive: true });
+export async function createDatabase(
+  connectionString: string,
+): Promise<DatabaseConnection> {
+  if (connectionString === ':memory:') {
+    const client = await PGlite.create();
+    const db = drizzlePglite(client, { schema });
+    return {
+      db: db as unknown as RentFlowDatabase,
+      async migrate() {
+        await migratePglite(db, { migrationsFolder });
+      },
+      async close() {
+        await client.close();
+      },
+    };
   }
 
-  const sqlite = new SqliteDatabase(filename);
-  sqlite.exec('PRAGMA foreign_keys = ON');
-  sqlite.exec('PRAGMA busy_timeout = 5000');
-  if (filename !== ':memory:') {
-    sqlite.exec('PRAGMA journal_mode = WAL');
-  }
-
+  const sql = postgres(connectionString, { max: 10, prepare: false });
+  const db = drizzlePostgres(sql, { schema });
   return {
-    db: drizzle(sqlite as unknown as Database, { schema }),
-    close() {
-      sqlite.close();
+    db,
+    async migrate() {
+      await migratePostgres(db, { migrationsFolder });
+    },
+    async close() {
+      await sql.end({ timeout: 5 });
     },
   };
 }

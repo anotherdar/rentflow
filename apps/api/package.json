@@ -25,6 +25,7 @@
     "@rentflow/database": "workspace:*",
     "@rentflow/shared": "workspace:*",
     "@sinclair/typebox": "^0.34.52",
+    "@supabase/supabase-js": "^2.98.0",
     "argon2": "^0.45.2",
     "drizzle-orm": "^0.45.4",
     "fastify": "5.12.8",

@@ -40,7 +40,7 @@ export function registerReservationRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      const reservation = createReservation(app.db, {
+      const reservation = await createReservation(app.db, {
         userId: request.user.sub,
         vehicleId: request.body.vehicleId,
         startDate: request.body.startDate,
@@ -80,7 +80,7 @@ export function registerReservationRoutes(app: AppInstance): void {
       },
     },
     async (request) => {
-      const reservation = getReservation(app.db, request.params.id);
+      const reservation = await getReservation(app.db, request.params.id);
       if (!reservation)
         throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
       assertOwnerOrAdmin(reservation, request.user);

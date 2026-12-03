@@ -9,6 +9,7 @@ import {
   calculateTotalCost,
   utcToday,
   validateReservationDates,
+  type Currency,
   type Reservation,
   type ReservationStatus,
 } from '@rentflow/shared';
@@ -22,6 +23,7 @@ const reservationColumns = {
   startDate: reservations.startDate,
   endDate: reservations.endDate,
   totalCost: reservations.totalCost,
+  currency: reservations.currency,
   status: reservations.status,
   createdAt: reservations.createdAt,
   licensePlate: vehicles.licensePlate,
@@ -37,6 +39,7 @@ type ReservationRow = {
   startDate: string;
   endDate: string;
   totalCost: number;
+  currency: Currency;
   status: ReservationStatus;
   createdAt: string;
   licensePlate: string;
@@ -53,6 +56,7 @@ function mapReservation(row: ReservationRow): Reservation {
     startDate: row.startDate,
     endDate: row.endDate,
     totalCost: row.totalCost,
+    currency: row.currency,
     status: row.status,
     createdAt: row.createdAt,
     vehicle: {
@@ -79,38 +83,42 @@ function reservationQuery(db: RentFlowDatabase) {
     .innerJoin(vehicles, eq(reservations.vehicleId, vehicles.id));
 }
 
-export function getReservation(
+export async function getReservation(
   db: RentFlowDatabase,
   id: string,
-): Reservation | null {
-  const row = reservationQuery(db).where(eq(reservations.id, id)).get();
+): Promise<Reservation | null> {
+  const [row] = await reservationQuery(db)
+    .where(eq(reservations.id, id))
+    .limit(1);
   return row ? mapReservation(row) : null;
 }
 
-function requireReservation(db: RentFlowDatabase, id: string): Reservation {
-  const reservation = getReservation(db, id);
+async function requireReservation(
+  db: RentFlowDatabase,
+  id: string,
+): Promise<Reservation> {
+  const reservation = await getReservation(db, id);
   if (!reservation)
     throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
   return reservation;
 }
 
-export function listReservations(
+export async function listReservations(
   db: RentFlowDatabase,
   filter: { userId?: string; status?: ReservationStatus },
-): Reservation[] {
+): Promise<Reservation[]> {
   const conditions = [];
   if (filter.userId) conditions.push(eq(reservations.userId, filter.userId));
   if (filter.status) conditions.push(eq(reservations.status, filter.status));
 
-  const rows = reservationQuery(db)
+  const rows = await reservationQuery(db)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(desc(reservations.createdAt))
-    .all();
+    .orderBy(desc(reservations.createdAt));
 
   return rows.map(mapReservation);
 }
 
-export function createReservation(
+export async function createReservation(
   db: RentFlowDatabase,
   input: {
     userId: string;
@@ -118,7 +126,7 @@ export function createReservation(
     startDate: string;
     endDate: string;
   },
-): Reservation {
+): Promise<Reservation> {
   const dates = validateReservationDates(
     input.startDate,
     input.endDate,
@@ -132,12 +140,12 @@ export function createReservation(
     throw new AppError(400, 'VALIDATION_ERROR', message);
   }
 
-  const id = db.transaction((tx) => {
-    const vehicle = tx
+  const id = await db.transaction(async (tx) => {
+    const [vehicle] = await tx
       .select()
       .from(vehicles)
       .where(eq(vehicles.id, input.vehicleId))
-      .get();
+      .limit(1);
     if (!vehicle) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
     if (vehicle.status !== 'AVAILABLE') {
       throw new AppError(
@@ -147,7 +155,7 @@ export function createReservation(
       );
     }
 
-    const conflict = tx
+    const [conflict] = await tx
       .select({ id: reservations.id })
       .from(reservations)
       .where(
@@ -158,7 +166,7 @@ export function createReservation(
           gt(reservations.endDate, input.startDate),
         ),
       )
-      .get();
+      .limit(1);
 
     if (conflict) {
       throw new AppError(
@@ -168,7 +176,7 @@ export function createReservation(
       );
     }
 
-    const created = tx
+    const [created] = await tx
       .insert(reservations)
       .values({
         id: randomUUID(),
@@ -177,11 +185,11 @@ export function createReservation(
         startDate: input.startDate,
         endDate: input.endDate,
         totalCost: calculateTotalCost(vehicle.dailyRate, dates.days),
+        currency: vehicle.currency,
         status: 'PENDING',
         createdAt: new Date().toISOString(),
       })
-      .returning({ id: reservations.id })
-      .get();
+      .returning({ id: reservations.id });
 
     if (!created)
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not create reservation');
@@ -191,16 +199,16 @@ export function createReservation(
   return requireReservation(db, id);
 }
 
-export function setReservationStatus(
+export async function setReservationStatus(
   db: RentFlowDatabase,
   id: string,
   status: ReservationStatus,
-): Reservation {
-  const current = db
+): Promise<Reservation> {
+  const [current] = await db
     .select()
     .from(reservations)
     .where(eq(reservations.id, id))
-    .get();
+    .limit(1);
   if (!current) throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
 
   if (!transitions[current.status].includes(status)) {
@@ -211,26 +219,29 @@ export function setReservationStatus(
     );
   }
 
-  db.update(reservations).set({ status }).where(eq(reservations.id, id)).run();
+  await db
+    .update(reservations)
+    .set({ status })
+    .where(eq(reservations.id, id));
   return requireReservation(db, id);
 }
 
-export function approveReservation(
+export async function approveReservation(
   db: RentFlowDatabase,
   id: string,
-): Reservation {
+): Promise<Reservation> {
   return setReservationStatus(db, id, 'APPROVED');
 }
 
-export function rejectReservation(
+export async function rejectReservation(
   db: RentFlowDatabase,
   id: string,
-): Reservation {
-  const current = db
+): Promise<Reservation> {
+  const [current] = await db
     .select({ status: reservations.status })
     .from(reservations)
     .where(eq(reservations.id, id))
-    .get();
+    .limit(1);
   if (!current) throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
   if (current.status !== 'PENDING') {
     throw new AppError(

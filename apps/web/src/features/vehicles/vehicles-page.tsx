@@ -2,6 +2,7 @@ import type { Vehicle, VehicleStatus } from '@rentflow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Car, Pencil, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { QueryBody } from '@/components/feedback.js';
@@ -13,10 +14,11 @@ import { Table, Td, Th, THead } from '@/components/table.js';
 import { api, errorMessage, mediaUrl } from '@/lib/api.js';
 import { formatDailyRate } from '@/lib/format.js';
 import { queryKeys } from '@/lib/query-keys.js';
-import { vehicleStatusOptions } from './schema.js';
+import { vehicleStatusFilters } from './schema.js';
 import { VehicleFormDialog } from './vehicle-form.js';
 
 export function VehiclesPage() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<VehicleStatus | 'ALL'>('ALL');
   const [search, setSearch] = useState('');
   const [editor, setEditor] = useState<Vehicle | null | 'create'>(null);
@@ -47,11 +49,11 @@ export function VehiclesPage() {
   return (
     <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
       <PageHeader
-        title="Fleet Management"
-        description="Add, edit, and monitor vehicle availability."
+        title={t('vehicles.title')}
+        description={t('vehicles.description')}
         action={
-          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md">
-            <Button onClick={() => setEditor('create')}>Add Vehicle</Button>
+          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
+            <Button onClick={() => setEditor('create')}>{t('vehicles.add')}</Button>
           </div>
         }
       />
@@ -62,15 +64,18 @@ export function VehiclesPage() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search fleet"
-            placeholder="Search plate, brand, or model"
+            aria-label={t('vehicles.searchLabel')}
+            placeholder={t('vehicles.searchPlaceholder')}
             className="w-full rounded-md border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-lg pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
           />
         </label>
         <FilterPills
-          label="Fleet status filters"
+          label={t('vehicles.filters')}
           value={status}
-          options={vehicleStatusOptions}
+          options={vehicleStatusFilters.map((value) => ({
+            value,
+            label: t(`status.${value}`),
+          }))}
           onChange={setStatus}
         />
       </div>
@@ -79,13 +84,11 @@ export function VehiclesPage() {
         isError={vehicles.isError}
         errorMessage={vehicles.error ? errorMessage(vehicles.error) : undefined}
         isEmpty={!vehicles.isLoading && rows.length === 0}
-        loadingLabel="Loading fleet…"
-        skeleton={<ListSkeleton label="Loading fleet…" columns={6} />}
-        emptyTitle="No vehicles"
+        loadingLabel={t('vehicles.loading')}
+        skeleton={<ListSkeleton label={t('vehicles.loading')} columns={6} />}
+        emptyTitle={t('vehicles.emptyTitle')}
         emptyDescription={
-          search
-            ? 'No vehicles match that search.'
-            : 'Add a vehicle to start the fleet.'
+          search ? t('vehicles.emptySearch') : t('vehicles.emptyDefault')
         }
         onRetry={() => void vehicles.refetch()}
       >
@@ -94,13 +97,13 @@ export function VehiclesPage() {
             table={
               <Table>
                 <THead>
-                  <Th>Thumbnail</Th>
-                  <Th>Plate</Th>
-                  <Th>Brand and Model</Th>
-                  <Th>Year</Th>
-                  <Th>Daily Rate</Th>
-                  <Th>Status</Th>
-                  <Th className="text-right">Actions</Th>
+                  <Th>{t('vehicles.thumbnail')}</Th>
+                  <Th>{t('vehicles.plate')}</Th>
+                  <Th>{t('vehicles.brandModel')}</Th>
+                  <Th>{t('vehicles.year')}</Th>
+                  <Th>{t('vehicles.dailyRate')}</Th>
+                  <Th>{t('common.status')}</Th>
+                  <Th className="text-right">{t('common.actions')}</Th>
                 </THead>
                 <tbody className="divide-y divide-surface-container-high">
                   {rows.map((vehicle) => (
@@ -118,7 +121,7 @@ export function VehiclesPage() {
                         {vehicle.year}
                       </Td>
                       <Td className="font-mono text-mono-md tabular-nums">
-                        {formatDailyRate(vehicle.dailyRate)}
+                        {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
                       </Td>
                       <Td>
                         <StatusBadge status={vehicle.status} />
@@ -157,7 +160,7 @@ export function VehiclesPage() {
                 </div>
                 <div className="flex items-center justify-between gap-gutter-md">
                   <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                    {vehicle.year} · {formatDailyRate(vehicle.dailyRate)}
+                    {vehicle.year} · {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
                   </p>
                   <VehicleActions
                     vehicle={vehicle}
@@ -182,13 +185,16 @@ export function VehiclesPage() {
       />
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Delete vehicle"
+        title={t('vehicles.deleteTitle')}
         description={
           pendingDelete
-            ? `Remove ${pendingDelete.brand} ${pendingDelete.model} (${pendingDelete.licensePlate}) from the fleet.`
+            ? t('vehicles.deleteDescription', {
+                name: `${pendingDelete.brand} ${pendingDelete.model}`,
+                plate: pendingDelete.licensePlate,
+              })
             : ''
         }
-        confirmLabel="Delete vehicle"
+        confirmLabel={t('vehicles.deleteConfirm')}
         pending={remove.isPending}
         error={remove.error ? errorMessage(remove.error) : null}
         onOpenChange={(open) => {
@@ -228,12 +234,14 @@ function VehicleActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
+  const name = `${vehicle.brand} ${vehicle.model}`;
   return (
     <div className="inline-flex gap-gutter-xs">
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`Edit ${vehicle.brand} ${vehicle.model}`}
+        aria-label={t('common.editNamed', { name })}
         onClick={onEdit}
       >
         <Pencil className="size-4" />
@@ -241,7 +249,7 @@ function VehicleActions({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`Delete ${vehicle.brand} ${vehicle.model}`}
+        aria-label={t('common.deleteNamed', { name })}
         onClick={onDelete}
       >
         <Trash2 className="size-4" />

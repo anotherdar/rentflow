@@ -2,12 +2,14 @@ export { healthStatus } from './health.js';
 export type { HealthStatus } from './health.js';
 export {
   blockingReservationStatuses,
+  currencies,
   reservationStatuses,
   userRoles,
   vehicleCategoryStatuses,
   vehicleStatuses,
 } from './domain.js';
 export type {
+  Currency,
   ReservationStatus,
   UserRole,
   VehicleCategoryStatus,

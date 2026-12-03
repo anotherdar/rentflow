@@ -4,7 +4,7 @@ import {
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
-import type { Vehicle, VehicleStatus } from '@rentflow/shared';
+import type { Currency, Vehicle, VehicleStatus } from '@rentflow/shared';
 import { desc, eq } from 'drizzle-orm';
 import {
   AppError,
@@ -19,6 +19,7 @@ type VehicleInput = {
   model: string;
   year: number;
   dailyRate: number;
+  currency?: Currency;
   status?: VehicleStatus;
   categoryId?: string;
   imageUrl?: string | null;
@@ -32,6 +33,7 @@ function toVehicle(vehicle: typeof vehicles.$inferSelect): Vehicle {
     model: vehicle.model,
     year: vehicle.year,
     dailyRate: vehicle.dailyRate,
+    currency: vehicle.currency,
     status: vehicle.status,
     categoryId: vehicle.categoryId,
     imageUrl: vehicle.imageUrl,
@@ -46,16 +48,16 @@ function normalizePlate(licensePlate: string): string {
   return plate;
 }
 
-function assertAssignableCategory(
+async function assertAssignableCategory(
   db: RentFlowDatabase,
   categoryId: string,
   currentId?: string,
-): void {
-  const category = db
+): Promise<void> {
+  const [category] = await db
     .select()
     .from(vehicleCategories)
     .where(eq(vehicleCategories.id, categoryId))
-    .get();
+    .limit(1);
   if (!category) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Category not found');
   }
@@ -86,33 +88,43 @@ function translateVehicleError(error: unknown): never {
   throw error;
 }
 
-export function listVehicles(
+export async function listVehicles(
   db: RentFlowDatabase,
   status?: VehicleStatus,
-): Vehicle[] {
+): Promise<Vehicle[]> {
   const query = db.select().from(vehicles).orderBy(desc(vehicles.createdAt));
   const rows = status
-    ? query.where(eq(vehicles.status, status)).all()
-    : query.all();
+    ? await query.where(eq(vehicles.status, status))
+    : await query;
   return rows.map(toVehicle);
 }
 
-export function getVehicle(db: RentFlowDatabase, id: string): Vehicle {
-  const vehicle = db.select().from(vehicles).where(eq(vehicles.id, id)).get();
+export async function getVehicle(
+  db: RentFlowDatabase,
+  id: string,
+): Promise<Vehicle> {
+  const [vehicle] = await db
+    .select()
+    .from(vehicles)
+    .where(eq(vehicles.id, id))
+    .limit(1);
   if (!vehicle) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
   return toVehicle(vehicle);
 }
 
-export function createVehicle(
+export async function createVehicle(
   db: RentFlowDatabase,
   input: VehicleInput,
-): Vehicle {
+): Promise<Vehicle> {
   if (!input.categoryId) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Category is required');
   }
-  assertAssignableCategory(db, input.categoryId);
+  if (input.currency !== 'DOP' && input.currency !== 'USD') {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Currency must be DOP or USD');
+  }
+  await assertAssignableCategory(db, input.categoryId);
   try {
-    const vehicle = db
+    const [vehicle] = await db
       .insert(vehicles)
       .values({
         id: randomUUID(),
@@ -121,13 +133,13 @@ export function createVehicle(
         model: input.model.trim(),
         year: input.year,
         dailyRate: input.dailyRate,
+        currency: input.currency,
         status: input.status ?? 'AVAILABLE',
         categoryId: input.categoryId,
         imageUrl: input.imageUrl ?? null,
         createdAt: new Date().toISOString(),
       })
-      .returning()
-      .get();
+      .returning();
 
     if (!vehicle)
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not create vehicle');
@@ -137,19 +149,23 @@ export function createVehicle(
   }
 }
 
-export function updateVehicle(
+export async function updateVehicle(
   db: RentFlowDatabase,
   id: string,
   patch: Partial<VehicleInput>,
-): Vehicle {
-  const existing = db.select().from(vehicles).where(eq(vehicles.id, id)).get();
+): Promise<Vehicle> {
+  const [existing] = await db
+    .select()
+    .from(vehicles)
+    .where(eq(vehicles.id, id))
+    .limit(1);
   if (!existing) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
   if (patch.categoryId !== undefined) {
-    assertAssignableCategory(db, patch.categoryId, existing.categoryId);
+    await assertAssignableCategory(db, patch.categoryId, existing.categoryId);
   }
 
   try {
-    const vehicle = db
+    const [vehicle] = await db
       .update(vehicles)
       .set({
         licensePlate:
@@ -160,14 +176,14 @@ export function updateVehicle(
         model: patch.model?.trim() ?? existing.model,
         year: patch.year ?? existing.year,
         dailyRate: patch.dailyRate ?? existing.dailyRate,
+        currency: patch.currency ?? existing.currency,
         status: patch.status ?? existing.status,
         categoryId: patch.categoryId ?? existing.categoryId,
         imageUrl:
           patch.imageUrl === undefined ? existing.imageUrl : patch.imageUrl,
       })
       .where(eq(vehicles.id, id))
-      .returning()
-      .get();
+      .returning();
 
     if (!vehicle)
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not update vehicle');
@@ -177,10 +193,16 @@ export function updateVehicle(
   }
 }
 
-export function deleteVehicle(db: RentFlowDatabase, id: string): void {
+export async function deleteVehicle(
+  db: RentFlowDatabase,
+  id: string,
+): Promise<void> {
   try {
-    const result = db.delete(vehicles).where(eq(vehicles.id, id)).run();
-    if (result.changes === 0)
+    const deleted = await db
+      .delete(vehicles)
+      .where(eq(vehicles.id, id))
+      .returning({ id: vehicles.id });
+    if (deleted.length === 0)
       throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
   } catch (error) {
     translateVehicleError(error);

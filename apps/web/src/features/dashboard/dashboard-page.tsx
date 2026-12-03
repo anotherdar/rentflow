@@ -2,6 +2,7 @@ import type { PublicUser, Reservation, Vehicle } from '@rentflow/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { utcToday } from '@rentflow/shared';
+import { useTranslation } from 'react-i18next';
 import { QueryBody } from '@/components/feedback.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { DashboardSkeleton } from '@/components/skeleton.js';
@@ -18,6 +19,7 @@ import {
 import { queryKeys } from '@/lib/query-keys.js';
 
 export function DashboardPage() {
+  const { t } = useTranslation();
   const vehicles = useQuery({
     queryKey: queryKeys.vehicles(),
     queryFn: () => api.vehicles(),
@@ -48,10 +50,10 @@ export function DashboardPage() {
       <header className="flex flex-col gap-gutter-sm sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="font-display text-headline-md sm:text-headline-lg">
-            Operations Overview
+            {t('dashboard.title')}
           </h1>
           <p className="font-body text-body-md text-on-surface-variant">
-            Live fleet availability, active contracts, and recent reservations.
+            {t('dashboard.description')}
           </p>
         </div>
         <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
@@ -63,7 +65,7 @@ export function DashboardPage() {
         isError={Boolean(error)}
         errorMessage={error ? errorMessage(error) : undefined}
         isEmpty={false}
-        loadingLabel="Loading operations…"
+        loadingLabel={t('dashboard.loading')}
         skeleton={<DashboardSkeleton />}
         emptyTitle=""
         emptyDescription=""
@@ -98,6 +100,7 @@ function DashboardContent({
   contractCount: number;
   users: PublicUser[];
 }) {
+  const { t } = useTranslation();
   const available = vehicles.filter(
     (vehicle) => vehicle.status === 'AVAILABLE',
   ).length;
@@ -116,46 +119,54 @@ function DashboardContent({
   return (
     <>
       <section
-        aria-label="Key metrics"
+        aria-label={t('dashboard.metrics')}
         className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-5"
       >
         <Metric
-          label="Available Vehicles"
+          label={t('dashboard.available')}
           value={available}
           note={`${percent(available, total)}%`}
         />
         <Metric
-          label="Rented Vehicles"
+          label={t('dashboard.rented')}
           value={rented}
           note={`${percent(rented, total)}%`}
           accent
         />
         <Metric
-          label="In Maintenance"
+          label={t('dashboard.maintenance')}
           value={maintenance}
           note={`${percent(maintenance, total)}%`}
         />
         <Metric
-          label="Pending Reservations"
+          label={t('dashboard.pending')}
           value={pending}
-          note={pending > 0 ? 'Action' : 'Clear'}
+          note={pending > 0 ? t('dashboard.action') : t('dashboard.clear')}
           accent={pending > 0}
         />
-        <Metric label="Active Contracts" value={contractCount} note="Signed" />
+        <Metric
+          label={t('dashboard.contracts')}
+          value={contractCount}
+          note={t('dashboard.signed')}
+        />
       </section>
       <section className="flex flex-col gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
         <div className="flex items-center justify-between">
           <h2 className="font-headline text-title-md">
-            Fleet Status Breakdown
+            {t('dashboard.breakdown')}
           </h2>
           <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
-            {total} Total Units
+            {t('dashboard.units', { count: total })}
           </span>
         </div>
         <div
           className="flex h-3 gap-gutter-xs overflow-hidden rounded-full bg-surface"
           role="img"
-          aria-label={`Fleet status breakdown: ${available} available, ${rented} rented, ${maintenance} maintenance`}
+          aria-label={t('dashboard.breakdownLabel', {
+            available,
+            rented,
+            maintenance,
+          })}
         >
           <div
             className="h-full bg-success"
@@ -173,29 +184,29 @@ function DashboardContent({
       </section>
       <section className="min-w-0 overflow-hidden rounded-md border border-surface-container-high bg-surface-container">
         <div className="flex items-center justify-between border-b border-surface-container-high px-gutter-lg py-gutter-md">
-          <h2 className="font-headline text-title-md">Recent Reservations</h2>
+          <h2 className="font-headline text-title-md">{t('dashboard.recent')}</h2>
           <Link
             to="/reservations"
             className="font-body text-label-md text-primary"
           >
-            View All
+            {t('dashboard.viewAll')}
           </Link>
         </div>
         {reservations.length === 0 ? (
           <p className="px-gutter-lg py-section font-body text-body-md text-on-surface-variant">
-            No reservations yet.
+            {t('dashboard.empty')}
           </p>
         ) : (
           <ResponsiveRecords
             table={
               <Table>
                 <THead>
-                  <Th>Booking ID</Th>
-                  <Th>Client</Th>
-                  <Th>Vehicle</Th>
-                  <Th>Dates</Th>
-                  <Th>Total</Th>
-                  <Th>Status</Th>
+                  <Th>{t('dashboard.bookingId')}</Th>
+                  <Th>{t('common.client')}</Th>
+                  <Th>{t('common.vehicle')}</Th>
+                  <Th>{t('common.dates')}</Th>
+                  <Th>{t('common.total')}</Th>
+                  <Th>{t('common.status')}</Th>
                 </THead>
                 <tbody className="divide-y divide-surface-container-high">
                   {reservations.slice(0, 6).map((reservation) => (
@@ -204,7 +215,7 @@ function DashboardContent({
                         {shortId(reservation.id)}
                       </Td>
                       <Td>
-                        {names.get(reservation.userId) ?? 'Unknown client'}
+                        {names.get(reservation.userId) ?? t('common.unknownClient')}
                       </Td>
                       <Td className="text-on-surface-variant">
                         {reservation.vehicle.brand} {reservation.vehicle.model}{' '}
@@ -217,7 +228,7 @@ function DashboardContent({
                         )}
                       </Td>
                       <Td className="font-mono text-mono-md tabular-nums">
-                        {formatMoney(reservation.totalCost)}
+                        {formatMoney(reservation.totalCost, reservation.currency)}
                       </Td>
                       <Td>
                         <StatusBadge status={reservation.status} />
@@ -234,7 +245,7 @@ function DashboardContent({
               >
                 <div className="flex items-start justify-between gap-gutter-md">
                   <p className="min-w-0 font-headline text-title-md">
-                    {names.get(reservation.userId) ?? 'Unknown client'}
+                    {names.get(reservation.userId) ?? t('common.unknownClient')}
                   </p>
                   <StatusBadge status={reservation.status} />
                 </div>
@@ -250,7 +261,7 @@ function DashboardContent({
                     {shortId(reservation.id)}
                   </span>
                   <span className="font-mono text-mono-md tabular-nums">
-                    {formatMoney(reservation.totalCost)}
+                    {formatMoney(reservation.totalCost, reservation.currency)}
                   </span>
                 </div>
               </li>

@@ -35,7 +35,7 @@ export async function registerUser(
   }
 
   try {
-    const user = db
+    const [user] = await db
       .insert(users)
       .values({
         id: randomUUID(),
@@ -46,8 +46,7 @@ export async function registerUser(
         phone: input.phone?.trim() || null,
         createdAt: new Date().toISOString(),
       })
-      .returning()
-      .get();
+      .returning();
 
     if (!user) {
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not create user');
@@ -68,7 +67,11 @@ export async function loginUser(
   input: { email: string; password: string },
 ): Promise<PublicUser> {
   const email = input.email.trim().toLowerCase();
-  const user = db.select().from(users).where(eq(users.email, email)).get();
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
   const valid = user
     ? await verifyPassword(user.passwordHash, input.password)
     : false;
@@ -90,12 +93,11 @@ export async function updateProfile(
     throw new AppError(400, 'VALIDATION_ERROR', 'Full name is required');
   }
 
-  const updated = db
+  const [updated] = await db
     .update(users)
     .set({ fullName })
     .where(eq(users.id, userId))
-    .returning()
-    .get();
+    .returning();
 
   if (!updated) throw new AppError(404, 'NOT_FOUND', 'User not found');
   return toPublicUser(updated);
@@ -106,7 +108,11 @@ export async function changePassword(
   userId: string,
   input: { currentPassword: string; newPassword: string },
 ): Promise<void> {
-  const user = db.select().from(users).where(eq(users.id, userId)).get();
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
   if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
 
   const valid = await verifyPassword(user.passwordHash, input.currentPassword);
@@ -118,8 +124,8 @@ export async function changePassword(
     );
   }
 
-  db.update(users)
+  await db
+    .update(users)
     .set({ passwordHash: await hashPassword(input.newPassword) })
-    .where(eq(users.id, userId))
-    .run();
+    .where(eq(users.id, userId));
 }

@@ -4,7 +4,10 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Eye, EyeOff, Shield } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { LanguageMenu } from '@/components/language-switch.js';
+import { zMsg } from '@/i18n/message.js';
 import { Button } from '@/components/button.js';
 import { Field, Input } from '@/components/field.js';
 import { api, errorMessage } from '@/lib/api.js';
@@ -12,13 +15,14 @@ import { queryKeys } from '@/lib/query-keys.js';
 import { clearSession, getAccessToken, setAccessToken } from '@/lib/session.js';
 
 const loginSchema = z.object({
-  email: z.string().trim().email('Enter a valid email'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().trim().email(zMsg('validation.email')),
+  password: z.string().min(1, zMsg('validation.passwordRequired')),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const search = useSearch({ strict: false });
   const token = getAccessToken();
@@ -49,7 +53,7 @@ export function LoginPage() {
     mutationFn: (values: LoginValues) => api.login(values),
     onSuccess: async (result) => {
       if (result.user.role !== 'ADMIN') {
-        setFormError('This back office is for administrators only.');
+        setFormError(t('auth.adminsOnly'));
         return;
       }
       setAccessToken(result.accessToken);
@@ -65,13 +69,14 @@ export function LoginPage() {
   const banner =
     formError ??
     (reason === 'expired'
-      ? 'Your session expired. Sign in again.'
+      ? t('auth.sessionExpired')
       : reason === 'forbidden'
-        ? 'This back office is for administrators only.'
+        ? t('auth.adminsOnly')
         : null);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-gutter-md py-gutter-xl sm:px-gutter-xl sm:py-section">
+    <main className="relative flex min-h-screen items-center justify-center bg-surface px-gutter-md py-gutter-xl sm:px-gutter-xl sm:py-section">
+      <LanguageMenu className="absolute top-gutter-md right-gutter-md sm:top-gutter-xl sm:right-gutter-xl" />
       <section className="flex w-full max-w-md flex-col gap-gutter-xl rounded-md border border-surface-container-high bg-surface-container p-gutter-lg shadow-none sm:p-gutter-xl">
         <header className="flex flex-col items-center gap-gutter-md text-center">
           <img
@@ -80,11 +85,12 @@ export function LoginPage() {
             className="size-12 rounded-md object-cover"
           />
           <div>
-            <h1 className="font-display text-headline-lg">
-              RentFlow Back Office
-            </h1>
+            <h1 className="font-display text-headline-lg">{t('auth.title')}</h1>
+            <p className="font-body text-label-md text-on-surface-variant">
+              {t('auth.product')}
+            </p>
             <p className="font-body text-body-md text-on-surface-variant">
-              Sign in to manage fleet, bookings, and contracts.
+              {t('auth.subtitle')}
             </p>
           </div>
         </header>
@@ -100,7 +106,10 @@ export function LoginPage() {
               {banner}
             </p>
           ) : null}
-          <Field label="Email" error={form.formState.errors.email?.message}>
+          <Field
+            label={t('common.email')}
+            error={form.formState.errors.email?.message}
+          >
             <Input
               type="email"
               autoComplete="email"
@@ -109,20 +118,24 @@ export function LoginPage() {
             />
           </Field>
           <Field
-            label="Password"
+            label={t('common.password')}
             error={form.formState.errors.password?.message}
           >
             <div className="relative">
               <Input
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder={t('auth.passwordPlaceholder')}
                 className="pr-12"
                 {...form.register('password')}
               />
               <button
                 type="button"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={
+                  showPassword
+                    ? t('common.hidePassword')
+                    : t('common.showPassword')
+                }
                 className="absolute top-1/2 right-3 -translate-y-1/2 text-on-surface-variant"
                 onClick={() => setShowPassword((value) => !value)}
               >
@@ -135,14 +148,12 @@ export function LoginPage() {
             </div>
           </Field>
           <Button type="submit" className="w-full" disabled={login.isPending}>
-            {login.isPending ? 'Signing in…' : 'Sign In to Dashboard'}
+            {login.isPending ? t('auth.submitting') : t('auth.submit')}
           </Button>
         </form>
         <footer className="flex items-center justify-center gap-gutter-xs border-t border-surface-container-high pt-gutter-md text-on-surface-variant">
           <Shield className="size-4" aria-hidden="true" />
-          <span className="font-body text-body-sm">
-            Admin and fleet staff access only
-          </span>
+          <span className="font-body text-body-sm">{t('auth.footer')}</span>
         </footer>
       </section>
     </main>

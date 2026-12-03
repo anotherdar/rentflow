@@ -18,10 +18,10 @@ it('sends unauthenticated visitors to login', async () => {
   renderApp('/vehicles');
 
   expect(
-    await screen.findByRole('heading', { name: 'RentFlow Back Office' }),
+    await screen.findByRole('heading', { name: 'RentFlow' }),
   ).toBeInTheDocument();
   expect(
-    screen.queryByRole('heading', { name: 'Fleet Management' }),
+    screen.queryByRole('heading', { name: 'Flota' }),
   ).not.toBeInTheDocument();
 });
 
@@ -36,21 +36,21 @@ it('rejects client accounts before storing a session', async () => {
   renderApp('/login');
   const user = userEvent.setup();
   expect(
-    await screen.findByRole('heading', { name: 'RentFlow Back Office' }),
+    await screen.findByRole('heading', { name: 'RentFlow' }),
   ).toBeInTheDocument();
 
-  await user.type(screen.getByLabelText('Email'), 'jordan@rentflow.local');
-  await user.type(screen.getByLabelText('Password'), 'password123');
+  await user.type(screen.getByLabelText('Correo'), 'jordan@rentflow.local');
+  await user.type(screen.getByLabelText('Contraseña'), 'password123');
   await user.click(
-    screen.getByRole('button', { name: 'Sign In to Dashboard' }),
+    screen.getByRole('button', { name: 'Iniciar sesión' }),
   );
 
   expect(
-    await screen.findByText('This back office is for administrators only.'),
+    await screen.findByText('Esta administración es solo para administradores.'),
   ).toBeInTheDocument();
   expect(getAccessToken()).toBeNull();
   expect(
-    screen.queryByRole('heading', { name: 'Operations Overview' }),
+    screen.queryByRole('heading', { name: 'Operaciones' }),
   ).not.toBeInTheDocument();
 });
 
@@ -66,17 +66,17 @@ it('signs an administrator in and opens the dashboard', async () => {
   renderApp('/login');
   const user = userEvent.setup();
   expect(
-    await screen.findByRole('heading', { name: 'RentFlow Back Office' }),
+    await screen.findByRole('heading', { name: 'RentFlow' }),
   ).toBeInTheDocument();
 
-  await user.type(screen.getByLabelText('Email'), 'admin@rentflow.local');
-  await user.type(screen.getByLabelText('Password'), 'Admin123!');
+  await user.type(screen.getByLabelText('Correo'), 'admin@rentflow.local');
+  await user.type(screen.getByLabelText('Contraseña'), 'Admin123!');
   await user.click(
-    screen.getByRole('button', { name: 'Sign In to Dashboard' }),
+    screen.getByRole('button', { name: 'Iniciar sesión' }),
   );
 
   expect(
-    await screen.findByRole('heading', { name: 'Operations Overview' }),
+    await screen.findByRole('heading', { name: 'Operaciones' }),
   ).toBeInTheDocument();
   expect(getAccessToken()).toBe('admin-token');
 });
@@ -94,7 +94,7 @@ it('clears an expired session and returns to login', async () => {
   renderApp('/dashboard', 'stale-token');
 
   expect(
-    await screen.findByText('Your session expired. Sign in again.'),
+    await screen.findByText('Tu sesión expiró. Vuelve a iniciar sesión.'),
   ).toBeInTheDocument();
   expect(getAccessToken()).toBeNull();
 });

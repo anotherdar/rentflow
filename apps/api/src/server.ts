@@ -8,25 +8,29 @@ import { seedDatabase } from './scripts/seed.js';
 loadEnvFile();
 
 const config = loadConfig();
-const app = buildApp({
-  logger: { level: config.logLevel },
-  swagger: config.enableSwagger,
-});
 
-const shutdown = async (signal: string) => {
+const shutdown = async (
+  app: Awaited<ReturnType<typeof buildApp>>,
+  signal: string,
+) => {
   app.log.info({ signal }, 'shutting down');
   await app.close();
   process.exit(0);
 };
 
-process.once('SIGINT', () => {
-  void shutdown('SIGINT');
-});
-process.once('SIGTERM', () => {
-  void shutdown('SIGTERM');
-});
-
 try {
+  const app = await buildApp({
+    logger: { level: config.logLevel },
+    swagger: config.enableSwagger,
+  });
+
+  process.once('SIGINT', () => {
+    void shutdown(app, 'SIGINT');
+  });
+  process.once('SIGTERM', () => {
+    void shutdown(app, 'SIGTERM');
+  });
+
   if (config.seedOnStart) {
     await seedDatabase(app.db);
   }
@@ -37,6 +41,6 @@ try {
     'workspace packages loaded',
   );
 } catch (error) {
-  app.log.error(error);
+  console.error(error);
   process.exit(1);
 }

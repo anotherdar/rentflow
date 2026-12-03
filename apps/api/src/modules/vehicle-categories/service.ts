@@ -49,17 +49,21 @@ function translateCategoryError(error: unknown): never {
   throw error;
 }
 
-function vehicleCount(db: RentFlowDatabase, categoryId: string): number {
-  const row = db
+async function vehicleCount(
+  db: RentFlowDatabase,
+  categoryId: string,
+): Promise<number> {
+  const [row] = await db
     .select({ value: sql<number>`cast(count(*) as integer)` })
     .from(vehicles)
-    .where(eq(vehicles.categoryId, categoryId))
-    .get();
+    .where(eq(vehicles.categoryId, categoryId));
   return Number(row?.value ?? 0);
 }
 
-export function listVehicleCategories(db: RentFlowDatabase): VehicleCategory[] {
-  const rows = db
+export async function listVehicleCategories(
+  db: RentFlowDatabase,
+): Promise<VehicleCategory[]> {
+  const rows = await db
     .select({
       id: vehicleCategories.id,
       name: vehicleCategories.name,
@@ -77,8 +81,7 @@ export function listVehicleCategories(db: RentFlowDatabase): VehicleCategory[] {
       vehicleCategories.status,
       vehicleCategories.createdAt,
     )
-    .orderBy(asc(vehicleCategories.name))
-    .all();
+    .orderBy(asc(vehicleCategories.name));
 
   return rows.map((row) => ({
     id: row.id,
@@ -90,15 +93,15 @@ export function listVehicleCategories(db: RentFlowDatabase): VehicleCategory[] {
   }));
 }
 
-export function createVehicleCategory(
+export async function createVehicleCategory(
   db: RentFlowDatabase,
   input: CategoryInput,
-): VehicleCategory {
+): Promise<VehicleCategory> {
   if (input.name === undefined) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Category name is invalid');
   }
   try {
-    const created = db
+    const [created] = await db
       .insert(vehicleCategories)
       .values({
         id: randomUUID(),
@@ -107,8 +110,7 @@ export function createVehicleCategory(
         status: input.status ?? 'ACTIVE',
         createdAt: new Date().toISOString(),
       })
-      .returning()
-      .get();
+      .returning();
     if (!created) {
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not create category');
     }
@@ -118,20 +120,20 @@ export function createVehicleCategory(
   }
 }
 
-export function updateVehicleCategory(
+export async function updateVehicleCategory(
   db: RentFlowDatabase,
   id: string,
   patch: CategoryInput,
-): VehicleCategory {
-  const existing = db
+): Promise<VehicleCategory> {
+  const [existing] = await db
     .select()
     .from(vehicleCategories)
     .where(eq(vehicleCategories.id, id))
-    .get();
+    .limit(1);
   if (!existing) throw new AppError(404, 'NOT_FOUND', 'Category not found');
 
   try {
-    const updated = db
+    const [updated] = await db
       .update(vehicleCategories)
       .set({
         name: patch.name === undefined ? existing.name : readName(patch.name),
@@ -142,25 +144,27 @@ export function updateVehicleCategory(
         status: patch.status ?? existing.status,
       })
       .where(eq(vehicleCategories.id, id))
-      .returning()
-      .get();
+      .returning();
     if (!updated) {
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not update category');
     }
-    return { ...updated, vehicleCount: vehicleCount(db, id) };
+    return { ...updated, vehicleCount: await vehicleCount(db, id) };
   } catch (error) {
     translateCategoryError(error);
   }
 }
 
-export function deleteVehicleCategory(db: RentFlowDatabase, id: string): void {
-  const existing = db
+export async function deleteVehicleCategory(
+  db: RentFlowDatabase,
+  id: string,
+): Promise<void> {
+  const [existing] = await db
     .select()
     .from(vehicleCategories)
     .where(eq(vehicleCategories.id, id))
-    .get();
+    .limit(1);
   if (!existing) throw new AppError(404, 'NOT_FOUND', 'Category not found');
-  if (vehicleCount(db, id) > 0) {
+  if ((await vehicleCount(db, id)) > 0) {
     throw new AppError(
       409,
       'CATEGORY_IN_USE',
@@ -168,11 +172,11 @@ export function deleteVehicleCategory(db: RentFlowDatabase, id: string): void {
     );
   }
 
-  const result = db
+  const deleted = await db
     .delete(vehicleCategories)
     .where(eq(vehicleCategories.id, id))
-    .run();
-  if (result.changes === 0) {
+    .returning({ id: vehicleCategories.id });
+  if (deleted.length === 0) {
     throw new AppError(404, 'NOT_FOUND', 'Category not found');
   }
 }

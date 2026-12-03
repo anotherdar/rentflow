@@ -18,6 +18,7 @@ let categoryId: string;
 async function createVehicle(
   status = 'AVAILABLE',
   dailyRate = 4500,
+  currency = 'USD',
 ): Promise<string> {
   const response = await app.inject({
     method: 'POST',
@@ -31,6 +32,7 @@ async function createVehicle(
       dailyRate,
       status,
       categoryId,
+      currency,
     },
   });
   expect(response.statusCode).toBe(201);
@@ -38,7 +40,7 @@ async function createVehicle(
 }
 
 beforeEach(async () => {
-  app = context.current().app;
+  app = (await context.current()).app;
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
@@ -57,7 +59,38 @@ beforeEach(async () => {
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
   clientToken = await login(app, 'client@rentflow.local', 'password123');
   otherToken = await login(app, 'other@rentflow.local', 'password123');
-  categoryId = insertCategory(app);
+  categoryId = await insertCategory(app);
+});
+
+it('copies the vehicle currency onto the reservation', async () => {
+  const vehicleId = await createVehicle('AVAILABLE', 4500, 'DOP');
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/reservations',
+    headers: bearer(clientToken),
+    payload: {
+      vehicleId,
+      startDate: '2030-06-01',
+      endDate: '2030-06-03',
+    },
+  });
+  expect(created.statusCode).toBe(201);
+  expect(created.json().currency).toBe('DOP');
+
+  const changed = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/vehicles/${vehicleId}`,
+    headers: bearer(adminToken),
+    payload: { currency: 'USD' },
+  });
+  expect(changed.statusCode).toBe(200);
+
+  const stored = await app.inject({
+    method: 'GET',
+    url: `/api/v1/reservations/${created.json().id}`,
+    headers: bearer(clientToken),
+  });
+  expect(stored.json().currency).toBe('DOP');
 });
 
 it('validates dates, blocks unavailable vehicles, and calculates cost on the server', async () => {

@@ -9,7 +9,8 @@ export function registerSwagger(app: AppInstance): void {
       info: {
         title: 'RentFlow API',
         version: '1.0.0',
-        description: 'Vehicle rental API. Money values are integer USD cents.',
+        description:
+          'Vehicle rental API. Money values are integer cents. Currency is DOP or USD.',
       },
       components: {
         securitySchemes: {

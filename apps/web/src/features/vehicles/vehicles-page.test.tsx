@@ -18,12 +18,12 @@ it('filters the fleet by search text and operational status', async () => {
   const user = userEvent.setup();
 
   expect(await screen.findByText('ABC123')).toBeInTheDocument();
-  await user.type(screen.getByLabelText('Search fleet'), 'toyota');
+  await user.type(screen.getByLabelText('Buscar en la flota'), 'toyota');
   expect(screen.getByText('ABC123')).toBeInTheDocument();
   expect(screen.queryByText('MAIN01')).not.toBeInTheDocument();
 
-  await user.clear(screen.getByLabelText('Search fleet'));
-  await user.click(screen.getByRole('button', { name: 'Maintenance' }));
+  await user.clear(screen.getByLabelText('Buscar en la flota'));
+  await user.click(screen.getByRole('button', { name: 'Mantenimiento' }));
 
   await waitFor(() => {
     expect(calls.some((call) => call.url.includes('status=MAINTENANCE'))).toBe(

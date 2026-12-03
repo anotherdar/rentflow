@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn.js';
 
 export function Bone({ className }: { className?: string }) {
@@ -52,8 +53,9 @@ function MetricBones() {
 }
 
 export function DashboardSkeleton() {
+  const { t } = useTranslation();
   return (
-    <SkeletonRegion label="Loading operations…">
+    <SkeletonRegion label={t('dashboard.loading')}>
       <MetricBones />
       <div className="rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
         <Bone className="mb-gutter-md h-4 w-40" />
@@ -111,8 +113,9 @@ export function ListSkeleton({
 }
 
 export function ProfileSkeleton() {
+  const { t } = useTranslation();
   return (
-    <SkeletonRegion label="Loading profile…" className="max-w-2xl">
+    <SkeletonRegion label={t('profile.loading')} className="mx-auto max-w-2xl">
       <Bone className="h-7 w-48" />
       <Bone className="h-4 w-72 max-w-full" />
       <div className="flex flex-col gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
@@ -144,13 +147,14 @@ export function DetailSkeleton({ label }: { label: string }) {
 }
 
 export function ShellSkeleton() {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
       aria-busy="true"
       className="flex min-h-screen bg-surface text-on-surface"
     >
-      <span className="sr-only">Checking access…</span>
+      <span className="sr-only">{t('nav.checking')}</span>
       <div className="hidden w-64 shrink-0 flex-col gap-gutter-md border-r border-surface-container-high bg-surface-container p-gutter-lg lg:flex">
         <Bone className="h-9 w-36" />
         {Array.from({ length: 6 }, (_, index) => (

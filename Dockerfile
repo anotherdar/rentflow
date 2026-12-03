@@ -23,9 +23,6 @@ WORKDIR /app/apps/api
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3001
-ENV DATABASE_PATH=/data/rentflow.sqlite
-ENV STORAGE_DIR=/data/storage
-
 EXPOSE 3001
 
 CMD ["node", "dist/server.js"]

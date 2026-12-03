@@ -1,1 +1,0 @@
-ALTER TABLE `users` ADD `document_url` text;

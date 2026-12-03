@@ -1,3 +1,4 @@
+import type { Currency } from '@rentflow/shared';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 export type ContractPdfInput = {
@@ -9,6 +10,7 @@ export type ContractPdfInput = {
   startDate: string;
   endDate: string;
   totalCost: number;
+  currency: Currency;
   signedAt: string;
   signature: Uint8Array;
   signatureMime: 'image/png' | 'image/jpeg';
@@ -44,7 +46,7 @@ export async function renderContractPdf(
   draw(`Vehicle: ${input.vehicleLabel}`, 630);
   draw(`Plate: ${input.licensePlate}`, 610);
   draw(`Period: ${input.startDate} to ${input.endDate}`, 590);
-  draw(`Total: ${(input.totalCost / 100).toFixed(2)} USD`, 570);
+  draw(`Total: ${(input.totalCost / 100).toFixed(2)} ${input.currency}`, 570);
   draw(`Signed at: ${input.signedAt}`, 550);
   draw('Customer signature', 510, 12, true);
 

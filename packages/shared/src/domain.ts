@@ -1,6 +1,9 @@
 export const userRoles = ['CLIENT', 'ADMIN'] as const;
 export type UserRole = (typeof userRoles)[number];
 
+export const currencies = ['DOP', 'USD'] as const;
+export type Currency = (typeof currencies)[number];
+
 export const vehicleStatuses = ['AVAILABLE', 'RENTED', 'MAINTENANCE'] as const;
 export type VehicleStatus = (typeof vehicleStatuses)[number];
 

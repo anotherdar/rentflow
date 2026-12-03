@@ -2,7 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import i18n from '@/i18n/index.js';
+import { zMsg } from '@/i18n/message.js';
 import { Button } from '@/components/button.js';
 import { ErrorState } from '@/components/feedback.js';
 import { ProfileSkeleton } from '@/components/skeleton.js';
@@ -12,24 +15,29 @@ import { api, errorMessage } from '@/lib/api.js';
 import { queryKeys } from '@/lib/query-keys.js';
 
 const profileSchema = z.object({
-  fullName: z.string().trim().min(1, 'Full name is required').max(200),
+  fullName: z
+    .string()
+    .trim()
+    .min(1, zMsg('validation.fullNameRequired'))
+    .max(200),
 });
 
 const passwordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Current password is required'),
-    newPassword: z.string().min(8, 'Use at least 8 characters').max(128),
-    confirmPassword: z.string().min(1, 'Confirm the new password'),
+    currentPassword: z.string().min(1, zMsg('validation.currentPasswordRequired')),
+    newPassword: z.string().min(8, zMsg('validation.passwordLength')).max(128),
+    confirmPassword: z.string().min(1, zMsg('validation.confirmPassword')),
   })
   .refine((values) => values.newPassword === values.confirmPassword, {
     path: ['confirmPassword'],
-    message: 'Passwords do not match',
+    error: () => i18n.t('validation.passwordMismatch'),
   });
 
 type ProfileValues = z.infer<typeof profileSchema>;
 type PasswordValues = z.infer<typeof passwordSchema>;
 
 export function ProfilePage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api.me() });
   const profileForm = useForm<ProfileValues>({
@@ -69,7 +77,9 @@ export function ProfilePage() {
   if (me.error || !me.data) {
     return (
       <ErrorState
-        message={me.error ? errorMessage(me.error) : 'Profile is unavailable.'}
+        message={
+          me.error ? errorMessage(me.error) : t('errors.profileUnavailable')
+        }
         onRetry={() => void me.refetch()}
       />
     );
@@ -78,15 +88,17 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-gutter-xl">
       <PageHeader
-        title="Admin Settings"
-        description="Manage your administrator profile and Back Office password."
+        title={t('profile.title')}
+        description={t('profile.description')}
       />
-      <div className="flex w-full max-w-2xl flex-col gap-gutter-xl">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-gutter-xl">
         <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl">
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-surface-container-high pb-gutter-md">
-            <h2 className="font-headline text-headline-md">Admin Profile</h2>
+            <h2 className="font-headline text-headline-md">
+              {t('profile.profile')}
+            </h2>
             <span className="inline-flex items-center rounded-full bg-primary-container px-gutter-md py-gutter-xs font-body text-label-sm uppercase text-on-primary-container">
-              Administrator
+              {t('common.admin')}
             </span>
           </div>
           <form
@@ -97,30 +109,30 @@ export function ProfilePage() {
           >
             <div className="grid gap-gutter-md sm:grid-cols-2">
               <Field
-                label="Full Name"
+                label={t('common.fullName')}
                 error={profileForm.formState.errors.fullName?.message}
               >
                 <Input {...profileForm.register('fullName')} />
               </Field>
-              <Field label="Email">
+              <Field label={t('common.email')}>
                 <Input value={me.data.email} readOnly aria-readonly="true" />
               </Field>
             </div>
             <div className="flex flex-col gap-gutter-md sm:flex-row sm:items-center sm:justify-between">
               <span className="font-body text-body-sm text-on-surface-variant">
-                Role: Administrator
+                {t('profile.role')}
               </span>
               <Button
                 type="submit"
                 className="w-full sm:w-auto"
                 disabled={saveProfile.isPending}
               >
-                {saveProfile.isPending ? 'Saving…' : 'Save Changes'}
+                {saveProfile.isPending ? t('common.saving') : t('profile.save')}
               </Button>
             </div>
             {saveProfile.isSuccess ? (
               <p className="font-body text-body-sm text-success">
-                Profile saved.
+                {t('profile.saved')}
               </p>
             ) : null}
             {saveProfile.error ? (
@@ -132,7 +144,7 @@ export function ProfilePage() {
         </section>
         <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl">
           <h2 className="border-b border-surface-container-high pb-gutter-md font-headline text-headline-md">
-            Security and Password
+            {t('profile.security')}
           </h2>
           <form
             className="flex flex-col gap-gutter-md"
@@ -141,36 +153,36 @@ export function ProfilePage() {
             )}
           >
             <Field
-              label="Current Password"
+              label={t('profile.currentPassword')}
               error={passwordForm.formState.errors.currentPassword?.message}
             >
               <Input
                 type="password"
                 autoComplete="current-password"
-                placeholder="Enter current password"
+                placeholder={t('profile.currentPlaceholder')}
                 {...passwordForm.register('currentPassword')}
               />
             </Field>
             <div className="grid gap-gutter-md sm:grid-cols-2">
               <Field
-                label="New Password"
+                label={t('profile.newPassword')}
                 error={passwordForm.formState.errors.newPassword?.message}
               >
                 <Input
                   type="password"
                   autoComplete="new-password"
-                  placeholder="Minimum 8 characters"
+                  placeholder={t('profile.newPlaceholder')}
                   {...passwordForm.register('newPassword')}
                 />
               </Field>
               <Field
-                label="Confirm New Password"
+                label={t('profile.confirmPassword')}
                 error={passwordForm.formState.errors.confirmPassword?.message}
               >
                 <Input
                   type="password"
                   autoComplete="new-password"
-                  placeholder="Re-enter new password"
+                  placeholder={t('profile.confirmPlaceholder')}
                   {...passwordForm.register('confirmPassword')}
                 />
               </Field>
@@ -181,12 +193,14 @@ export function ProfilePage() {
                 className="w-full sm:w-auto"
                 disabled={changePassword.isPending}
               >
-                {changePassword.isPending ? 'Updating…' : 'Update Password'}
+                {changePassword.isPending
+                  ? t('common.updating')
+                  : t('profile.update')}
               </Button>
             </div>
             {changePassword.isSuccess ? (
               <p className="font-body text-body-sm text-success">
-                Password updated.
+                {t('profile.updated')}
               </p>
             ) : null}
             {changePassword.error ? (

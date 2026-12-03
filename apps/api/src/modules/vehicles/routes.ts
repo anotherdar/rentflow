@@ -1,7 +1,10 @@
-import { createReadStream } from 'node:fs';
 import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
-import type { VehicleStatus } from '@rentflow/shared';
+import {
+  currencies,
+  type Currency,
+  type VehicleStatus,
+} from '@rentflow/shared';
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
@@ -46,6 +49,7 @@ async function readVehicleForm(request: FastifyRequest) {
   const dailyRate = Number(fields.get('dailyRate'));
   const status = fields.get('status');
   const categoryId = fields.get('categoryId');
+  const currency = fields.get('currency');
   if (
     !fields.get('licensePlate') ||
     !fields.get('brand') ||
@@ -53,7 +57,8 @@ async function readVehicleForm(request: FastifyRequest) {
     !Number.isInteger(year) ||
     !Number.isInteger(dailyRate) ||
     (status !== undefined && !vehicleStatuses.has(status as VehicleStatus)) ||
-    categoryId === ''
+    categoryId === '' ||
+    !currencies.includes(currency as Currency)
   ) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Vehicle data is invalid');
   }
@@ -64,6 +69,7 @@ async function readVehicleForm(request: FastifyRequest) {
     model: fields.get('model') ?? '',
     year,
     dailyRate,
+    currency: currency as Currency,
     status: status as VehicleStatus | undefined,
     categoryId,
     imageUrl: fields.get('imageUrl') || null,
@@ -120,7 +126,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
     async (request, reply) => {
       if (request.isMultipart()) {
         const form = await readVehicleForm(request);
-        const created = createVehicle(app.db, {
+        const created = await createVehicle(app.db, {
           ...form,
           imageUrl: form.image ? null : form.imageUrl,
         });
@@ -128,24 +134,27 @@ export function registerVehicleRoutes(app: AppInstance): void {
 
         try {
           await writeStoredImage(
-            app.storageDir,
+            app.objectStore,
             'vehicles',
             created.id,
             form.image.buffer,
             form.image.mime,
           );
         } catch (error) {
-          deleteVehicle(app.db, created.id);
+          await deleteVehicle(app.db, created.id);
           throw error;
         }
 
-        const vehicle = updateVehicle(app.db, created.id, {
+        const vehicle = await updateVehicle(app.db, created.id, {
           imageUrl: `/api/v1/vehicles/${created.id}/image`,
         });
         return reply.code(201).send(vehicle);
       }
 
-      const vehicle = createVehicle(app.db, readVehicleJson(request.body));
+      const vehicle = await createVehicle(
+        app.db,
+        readVehicleJson(request.body),
+      );
       return reply.code(201).send(vehicle);
     },
   );
@@ -159,14 +168,14 @@ export function registerVehicleRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      getVehicle(app.db, request.params.id);
+      await getVehicle(app.db, request.params.id);
       const image = await findStoredImage(
-        app.storageDir,
+        app.objectStore,
         'vehicles',
         request.params.id,
       );
       if (!image) throw new AppError(404, 'NOT_FOUND', 'Image not found');
-      return reply.type(image.mime).send(createReadStream(image.filePath));
+      return reply.type(image.mime).send(image.body);
     },
   );
 
@@ -196,10 +205,10 @@ export function registerVehicleRoutes(app: AppInstance): void {
       }
 
       const form = await readVehicleForm(request);
-      getVehicle(app.db, request.params.id);
+      await getVehicle(app.db, request.params.id);
       if (form.image) {
         await writeStoredImage(
-          app.storageDir,
+          app.objectStore,
           'vehicles',
           request.params.id,
           form.image.buffer,
@@ -213,6 +222,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
         model: form.model,
         year: form.year,
         dailyRate: form.dailyRate,
+        currency: form.currency,
         status: form.status,
         categoryId: form.categoryId,
         imageUrl: form.image
@@ -233,7 +243,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      deleteVehicle(app.db, request.params.id);
+      await deleteVehicle(app.db, request.params.id);
       return reply.code(204).send();
     },
   );

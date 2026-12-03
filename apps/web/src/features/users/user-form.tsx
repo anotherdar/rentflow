@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input } from '@/components/field.js';
@@ -30,6 +31,7 @@ export function UserFormDialog({
   onDelete: () => void;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [document, setDocument] = useState<File | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -72,8 +74,8 @@ export function UserFormDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={user ? 'Edit User' : 'Add User'}
-      description="Name, access role, and an optional temporary password."
+      title={user ? t('users.editTitle') : t('users.addTitle')}
+      description={t('users.formDescription')}
       className="max-w-lg"
     >
       <form
@@ -81,44 +83,44 @@ export function UserFormDialog({
         onSubmit={form.handleSubmit((values) => save.mutate(values))}
       >
         <Field
-          label="Full Name"
+          label={t('common.fullName')}
           error={form.formState.errors.fullName?.message}
         >
           <Input
-            placeholder="e.g. Alex Mercer"
+            placeholder={t('users.namePlaceholder')}
             {...form.register('fullName')}
           />
         </Field>
         <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2">
           <Field
-            label="Email Address"
+            label={t('users.email')}
             error={form.formState.errors.email?.message}
           >
             <Input
               type="email"
-              placeholder="user@rentflow.io"
+              placeholder={t('users.emailPlaceholder')}
               {...form.register('email')}
             />
           </Field>
           <Field
-            label="Phone Number"
+            label={t('users.phone')}
             error={form.formState.errors.phone?.message}
           >
             <Input
               type="tel"
               className="font-mono"
-              placeholder="+1 (415) 555-0100"
+              placeholder={t('users.phonePlaceholder')}
               {...form.register('phone')}
             />
           </Field>
         </div>
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-body text-label-md text-on-surface-variant">
-            Role
+            {t('common.role')}
           </span>
           <div
             role="group"
-            aria-label="User role"
+            aria-label={t('users.roleGroup')}
             className="grid grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
           >
             {(['CLIENT', 'ADMIN'] as const).map((value) => {
@@ -138,27 +140,29 @@ export function UserFormDialog({
                       : 'font-body text-on-surface-variant hover:text-on-surface',
                   )}
                 >
-                  {value === 'CLIENT' ? 'Client' : 'Admin'}
+                  {t(`status.${value}`)}
                 </button>
               );
             })}
           </div>
         </div>
         <Field
-          label="Temporary Password"
+          label={t('users.tempPassword')}
           error={form.formState.errors.password?.message}
         >
           <div className="relative">
             <Input
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              placeholder="Enter temporary password"
+              placeholder={t('users.tempPasswordPlaceholder')}
               className="pr-10"
               {...form.register('password')}
             />
             <button
               type="button"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={
+                showPassword ? t('common.hidePassword') : t('common.showPassword')
+              }
               onClick={() => setShowPassword((value) => !value)}
               className="absolute top-1/2 right-2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
             >
@@ -172,17 +176,17 @@ export function UserFormDialog({
         </Field>
         {user ? (
           <p className="font-body text-body-sm text-on-surface-variant">
-            Leave blank when editing to keep the current password.
+            {t('users.keepPassword')}
           </p>
         ) : null}
         {role === 'CLIENT' ? (
           <label className="flex cursor-pointer flex-col items-center gap-gutter-xs rounded-md border-2 border-dashed border-surface-container-high bg-surface px-gutter-lg py-gutter-md hover:bg-surface-container-high">
             <Camera className="size-6 text-primary" />
             <span className="font-body text-label-md text-on-surface">
-              Upload Driver&apos;s License
+              {t('users.uploadLicense')}
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              {document ? document.name : 'PNG, JPEG, or WEBP'}
+              {document ? document.name : t('users.uploadHint')}
             </span>
             <input
               type="file"
@@ -205,7 +209,7 @@ export function UserFormDialog({
               className="inline-flex items-center gap-gutter-xs font-body text-label-md text-error"
             >
               <Trash2 className="size-4" />
-              Delete User
+              {t('users.delete')}
             </button>
           ) : (
             <span />
@@ -216,10 +220,10 @@ export function UserFormDialog({
               onClick={() => onOpenChange(false)}
               disabled={save.isPending}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? 'Saving…' : 'Save User'}
+              {save.isPending ? t('common.saving') : t('users.save')}
             </Button>
           </div>
         </footer>

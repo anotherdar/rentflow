@@ -16,10 +16,23 @@ it('converts the daily rate from dollars to cents', () => {
       model: 'Corolla',
       year: '2024',
       dailyRate: '45.5',
+      currency: 'DOP',
       status: 'AVAILABLE',
       categoryId: 'cat-sedan',
     }).dailyRate,
   ).toBe(4550);
+  expect(
+    toVehicleWrite({
+      licensePlate: 'ABC123',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: '2024',
+      dailyRate: '45.5',
+      currency: 'DOP',
+      status: 'AVAILABLE',
+      categoryId: 'cat-sedan',
+    }).currency,
+  ).toBe('DOP');
 });
 
 it('requires a license plate before saving', async () => {
@@ -30,9 +43,9 @@ it('requires a license plate before saving', async () => {
     </QueryClientProvider>,
   );
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'Save Vehicle' }));
+  await user.click(screen.getByRole('button', { name: 'Guardar vehículo' }));
   expect(
-    await screen.findByText('License plate is required'),
+    await screen.findByText('La placa es obligatoria'),
   ).toBeInTheDocument();
 });
 
@@ -76,15 +89,15 @@ it('submits a new vehicle in API cents', async () => {
   );
   const user = userEvent.setup();
 
-  await user.type(screen.getByLabelText('License Plate'), '9RF-4021');
-  await user.type(screen.getByLabelText('Year'), '2026');
-  await user.type(screen.getByLabelText('Brand'), 'Polestar');
-  await user.type(screen.getByLabelText('Model'), '4');
-  await user.type(screen.getByLabelText('Daily Rate ($/day)'), '95');
+  await user.type(screen.getByLabelText('Placa'), '9RF-4021');
+  await user.type(screen.getByLabelText('Año'), '2026');
+  await user.type(screen.getByLabelText('Marca'), 'Polestar');
+  await user.type(screen.getByLabelText('Modelo'), '4');
+  await user.type(screen.getByLabelText('Tarifa diaria'), '95');
   expect(
     await screen.findByRole('option', { name: 'Sedan' }),
   ).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Save Vehicle' }));
+  await user.click(screen.getByRole('button', { name: 'Guardar vehículo' }));
 
   await waitFor(() =>
     expect(calls.filter((call) => call.init?.method === 'POST')).toHaveLength(
@@ -99,6 +112,7 @@ it('submits a new vehicle in API cents', async () => {
     model: '4',
     year: 2026,
     dailyRate: 9500,
+    currency: 'USD',
     status: 'AVAILABLE',
     categoryId: 'cat-sedan',
     imageUrl: null,
@@ -125,20 +139,20 @@ it('sends a studio photo as a file', async () => {
     </QueryClientProvider>,
   );
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText('License Plate'), '9RF-4021');
-  await user.type(screen.getByLabelText('Year'), '2026');
-  await user.type(screen.getByLabelText('Brand'), 'Polestar');
-  await user.type(screen.getByLabelText('Model'), '4');
-  await user.type(screen.getByLabelText('Daily Rate ($/day)'), '95');
+  await user.type(screen.getByLabelText('Placa'), '9RF-4021');
+  await user.type(screen.getByLabelText('Año'), '2026');
+  await user.type(screen.getByLabelText('Marca'), 'Polestar');
+  await user.type(screen.getByLabelText('Modelo'), '4');
+  await user.type(screen.getByLabelText('Tarifa diaria'), '95');
   expect(
     await screen.findByRole('option', { name: 'SUV' }),
   ).toBeInTheDocument();
-  await user.selectOptions(screen.getByLabelText('Category'), 'cat-suv');
+  await user.selectOptions(screen.getByLabelText('Categoría'), 'cat-suv');
   await user.upload(
-    screen.getByLabelText('Upload Vehicle Studio Photo'),
+    screen.getByLabelText('Subir foto del vehículo'),
     new File(['photo'], 'studio.png', { type: 'image/png' }),
   );
-  await user.click(screen.getByRole('button', { name: 'Save Vehicle' }));
+  await user.click(screen.getByRole('button', { name: 'Guardar vehículo' }));
 
   await waitFor(() =>
     expect(calls.filter((call) => call.init?.method === 'POST')).toHaveLength(

@@ -106,7 +106,7 @@ export async function createManagedUser(
   const phone = cleanPhone(input.phone) ?? null;
 
   try {
-    const user = db
+    const [user] = await db
       .insert(users)
       .values({
         id: randomUUID(),
@@ -117,8 +117,7 @@ export async function createManagedUser(
         phone,
         createdAt: new Date().toISOString(),
       })
-      .returning()
-      .get();
+      .returning();
 
     if (!user)
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not create user');
@@ -133,7 +132,11 @@ export async function updateManagedUser(
   id: string,
   patch: ManagedUserPatch,
 ): Promise<PublicUser> {
-  const existing = db.select().from(users).where(eq(users.id, id)).get();
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
   if (!existing) throw new AppError(404, 'NOT_FOUND', 'User not found');
 
   const fullName =
@@ -155,12 +158,11 @@ export async function updateManagedUser(
     patch.documentUrl === undefined ? existing.documentUrl : patch.documentUrl;
 
   try {
-    const user = db
+    const [user] = await db
       .update(users)
       .set({ fullName, email, role, phone, passwordHash, documentUrl })
       .where(eq(users.id, id))
-      .returning()
-      .get();
+      .returning();
 
     if (!user)
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not update user');
@@ -170,11 +172,11 @@ export async function updateManagedUser(
   }
 }
 
-export function deleteManagedUser(
+export async function deleteManagedUser(
   db: RentFlowDatabase,
   id: string,
   actorId: string,
-): void {
+): Promise<void> {
   if (id === actorId) {
     throw new AppError(
       409,
@@ -184,8 +186,11 @@ export function deleteManagedUser(
   }
 
   try {
-    const result = db.delete(users).where(eq(users.id, id)).run();
-    if (result.changes === 0) {
+    const deleted = await db
+      .delete(users)
+      .where(eq(users.id, id))
+      .returning({ id: users.id });
+    if (deleted.length === 0) {
       throw new AppError(404, 'NOT_FOUND', 'User not found');
     }
   } catch (error) {

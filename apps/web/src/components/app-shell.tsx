@@ -17,26 +17,28 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { LanguageMenu } from '@/components/language-switch.js';
 import { clearSession } from '@/lib/session.js';
 import { cn } from '@/lib/cn.js';
 
 const links = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/vehicles', label: 'Fleet', icon: Car },
-  { to: '/categories', label: 'Categories', icon: Tags },
-  { to: '/reservations', label: 'Reservations', icon: CalendarClock },
-  { to: '/contracts', label: 'Contracts', icon: FileText },
-  { to: '/clients', label: 'Clients', icon: Users },
-  { to: '/users', label: 'Users', icon: Shield },
-  { to: '/profile', label: 'Settings', icon: Settings },
+  { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
+  { to: '/vehicles', labelKey: 'nav.fleet', icon: Car },
+  { to: '/categories', labelKey: 'nav.categories', icon: Tags },
+  { to: '/reservations', labelKey: 'nav.reservations', icon: CalendarClock },
+  { to: '/contracts', labelKey: 'nav.contracts', icon: FileText },
+  { to: '/clients', labelKey: 'nav.clients', icon: Users },
+  { to: '/users', labelKey: 'nav.users', icon: Shield },
+  { to: '/profile', labelKey: 'nav.settings', icon: Settings },
 ] as const;
 
 const barLinks = [
-  { to: '/dashboard', label: 'Home', icon: LayoutDashboard },
-  { to: '/vehicles', label: 'Fleet', icon: Car },
-  { to: '/contracts', label: 'Contracts', icon: FileText },
-  { to: '/users', label: 'Users', icon: Shield },
-  { to: '/profile', label: 'Settings', icon: Settings },
+  { to: '/dashboard', labelKey: 'nav.home', icon: LayoutDashboard },
+  { to: '/vehicles', labelKey: 'nav.fleet', icon: Car },
+  { to: '/contracts', labelKey: 'nav.contracts', icon: FileText },
+  { to: '/users', labelKey: 'nav.users', icon: Shield },
+  { to: '/profile', labelKey: 'nav.settings', icon: Settings },
 ] as const;
 
 const sidebarKey = 'rentflow.sidebar-collapsed';
@@ -48,6 +50,7 @@ export function AppShell({
   user: PublicUser;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -112,7 +115,9 @@ export function AppShell({
             <Brand collapsed={collapsed} />
             <button
               type="button"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={
+                collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')
+              }
               aria-expanded={!collapsed}
               onClick={toggleSidebar}
               className="inline-flex size-8 shrink-0 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
@@ -131,27 +136,35 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex items-center justify-between gap-gutter-md border-b border-surface-container-high bg-surface-container px-gutter-lg py-gutter-md lg:hidden">
           <Brand />
-          <button
-            type="button"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex size-10 items-center justify-center rounded border border-surface-container-high text-on-surface"
-          >
-            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          <div className="flex items-center gap-gutter-sm">
+            <LanguageMenu />
+            <button
+              type="button"
+              aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+              className="inline-flex size-10 items-center justify-center rounded border border-surface-container-high text-on-surface"
+            >
+              {menuOpen ? (
+                <X className="size-5" />
+              ) : (
+                <Menu className="size-5" />
+              )}
+            </button>
+          </div>
         </header>
         <main className="flex flex-1 flex-col gap-gutter-xl p-gutter-lg pb-24 lg:p-section">
           {children}
         </main>
         <nav
-          aria-label="Primary"
+          aria-label={t('nav.primary')}
           className="fixed inset-x-0 bottom-0 z-20 border-t border-surface-container-high bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           <div className="grid h-16 grid-cols-5">
             {barLinks.map((link) => {
               const Icon = link.icon;
               const active = pathname === link.to;
+              const label = t(link.labelKey);
               return (
                 <Link
                   key={link.to}
@@ -167,7 +180,7 @@ export function AppShell({
                     strokeWidth={active ? 2.25 : 1.75}
                     aria-hidden="true"
                   />
-                  {link.label}
+                  {label}
                 </Link>
               );
             })}
@@ -197,18 +210,19 @@ function MobileMenu({
   onClose: () => void;
   onLogout: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="lg:hidden">
       <button
         type="button"
-        aria-label="Close menu"
+        aria-label={t('nav.closeMenu')}
         className="fixed inset-0 z-30 bg-surface/80"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label={t('nav.menu')}
         className="fixed top-0 right-0 bottom-0 z-40 flex w-[min(100%,280px)] flex-col justify-between border-l border-surface-container-high bg-surface-container p-gutter-lg"
       >
         <div className="flex flex-col gap-gutter-xl">
@@ -216,7 +230,7 @@ function MobileMenu({
             <Brand />
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label={t('nav.closeMenu')}
               onClick={onClose}
               className="inline-flex size-10 items-center justify-center rounded border border-surface-container-high"
             >
@@ -232,8 +246,11 @@ function MobileMenu({
 }
 
 function Brand({ collapsed = false }: { collapsed?: boolean }) {
+  const { t } = useTranslation();
   return (
-    <div
+    <Link
+      to="/dashboard"
+      aria-label={collapsed ? 'Home' : undefined}
       className={cn(
         'flex items-center gap-gutter-md',
         collapsed && 'justify-center',
@@ -248,11 +265,11 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
         <div className="flex flex-col">
           <span className="font-display text-title-md">RentFlow</span>
           <span className="font-body text-label-sm text-on-surface-variant">
-            Back Office
+            {t('nav.backOffice')}
           </span>
         </div>
       )}
-    </div>
+    </Link>
   );
 }
 
@@ -263,20 +280,22 @@ function Nav({
   pathname: string;
   collapsed?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <nav
-      aria-label="Sidebar navigation"
+      aria-label={t('nav.sidebar')}
       className="flex flex-col gap-gutter-xs"
     >
       {links.map((link) => {
         const Icon = link.icon;
         const active = pathname === link.to;
+        const label = t(link.labelKey);
         return (
           <Link
             key={link.to}
             to={link.to}
             aria-current={active ? 'page' : undefined}
-            title={collapsed ? link.label : undefined}
+            title={collapsed ? label : undefined}
             className={cn(
               'flex items-center gap-gutter-md rounded py-gutter-md',
               collapsed ? 'justify-center px-gutter-sm' : 'px-gutter-md',
@@ -286,11 +305,7 @@ function Nav({
             )}
           >
             <Icon className="size-5 shrink-0" aria-hidden="true" />
-            {collapsed ? (
-              <span className="sr-only">{link.label}</span>
-            ) : (
-              link.label
-            )}
+            {collapsed ? <span className="sr-only">{label}</span> : label}
           </Link>
         );
       })}
@@ -318,6 +333,7 @@ function UserFooter({
   onLogout: () => void;
   collapsed?: boolean;
 }) {
+  const { t } = useTranslation();
   if (collapsed) {
     return (
       <div className="flex flex-col items-center gap-gutter-md border-t border-surface-container-high pt-gutter-md">
@@ -327,7 +343,8 @@ function UserFooter({
         >
           {initials(user.fullName)}
         </span>
-        <button type="button" aria-label="Sign out" onClick={onLogout}>
+        <LanguageMenu />
+        <button type="button" aria-label={t('nav.signOut')} onClick={onLogout}>
           <LogOut className="size-5 text-on-surface-variant" />
         </button>
       </div>
@@ -335,16 +352,21 @@ function UserFooter({
   }
 
   return (
-    <div className="flex items-center justify-between gap-gutter-sm border-t border-surface-container-high pt-gutter-md">
-      <div className="min-w-0">
-        <p className="truncate font-headline text-label-md">{user.fullName}</p>
-        <p className="font-body text-body-sm text-on-surface-variant">
-          Administrator
-        </p>
+    <div className="flex flex-col gap-gutter-md border-t border-surface-container-high pt-gutter-md">
+      <LanguageMenu />
+      <div className="flex items-center justify-between gap-gutter-sm">
+        <div className="min-w-0">
+          <p className="truncate font-headline text-label-md">
+            {user.fullName}
+          </p>
+          <p className="font-body text-body-sm text-on-surface-variant">
+            {t('nav.administrator')}
+          </p>
+        </div>
+        <button type="button" aria-label={t('nav.signOut')} onClick={onLogout}>
+          <LogOut className="size-5 text-on-surface-variant" />
+        </button>
       </div>
-      <button type="button" aria-label="Sign out" onClick={onLogout}>
-        <LogOut className="size-5 text-on-surface-variant" />
-      </button>
     </div>
   );
 }

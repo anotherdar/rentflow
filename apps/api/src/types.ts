@@ -6,11 +6,12 @@ import type {
   RawServerDefault,
 } from 'fastify';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { ObjectStore } from './modules/media/object-store.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
     db: RentFlowDatabase;
-    storageDir: string;
+    objectStore: ObjectStore;
   }
 }
 

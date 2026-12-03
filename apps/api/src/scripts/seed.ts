@@ -21,6 +21,7 @@ const fleet = [
     model: 'Corolla',
     year: 2024,
     dailyRate: 4500,
+    currency: 'USD',
     status: 'AVAILABLE',
   },
   {
@@ -29,6 +30,7 @@ const fleet = [
     model: 'Civic',
     year: 2023,
     dailyRate: 5200,
+    currency: 'USD',
     status: 'AVAILABLE',
   },
   {
@@ -37,35 +39,35 @@ const fleet = [
     model: 'Transit',
     year: 2022,
     dailyRate: 8000,
+    currency: 'USD',
     status: 'MAINTENANCE',
   },
 ] as const;
 
 export async function seedDatabase(db: RentFlowDatabase): Promise<void> {
-  const existingAdmin = db
+  const [existingAdmin] = await db
     .select({ id: users.id })
     .from(users)
     .where(eq(users.email, seedAdmin.email))
-    .get();
+    .limit(1);
 
   if (!existingAdmin) {
-    db.insert(users)
-      .values({
-        id: randomUUID(),
-        fullName: seedAdmin.fullName,
-        email: seedAdmin.email,
-        passwordHash: await hashPassword(seedAdmin.password),
-        role: 'ADMIN',
-        phone: null,
-        createdAt: new Date().toISOString(),
-      })
-      .run();
+    await db.insert(users).values({
+      id: randomUUID(),
+      fullName: seedAdmin.fullName,
+      email: seedAdmin.email,
+      passwordHash: await hashPassword(seedAdmin.password),
+      role: 'ADMIN',
+      phone: null,
+      createdAt: new Date().toISOString(),
+    });
   }
 
   const createdAt = new Date().toISOString();
-  const categoryId = ensureSedanCategory(db, createdAt);
+  const categoryId = await ensureSedanCategory(db, createdAt);
   for (const vehicle of fleet) {
-    db.insert(vehicles)
+    await db
+      .insert(vehicles)
       .values({
         id: randomUUID(),
         ...vehicle,
@@ -73,43 +75,43 @@ export async function seedDatabase(db: RentFlowDatabase): Promise<void> {
         imageUrl: null,
         createdAt,
       })
-      .onConflictDoNothing()
-      .run();
+      .onConflictDoNothing();
   }
 }
 
-function ensureSedanCategory(db: RentFlowDatabase, createdAt: string): string {
-  const existing = db
+async function ensureSedanCategory(
+  db: RentFlowDatabase,
+  createdAt: string,
+): Promise<string> {
+  const [existing] = await db
     .select({ id: vehicleCategories.id })
     .from(vehicleCategories)
     .where(eq(vehicleCategories.name, 'Sedan'))
-    .get();
+    .limit(1);
   if (existing) return existing.id;
 
   const id = randomUUID();
-  db.insert(vehicleCategories)
-    .values({
-      id,
-      name: 'Sedan',
-      description: '',
-      status: 'ACTIVE',
-      createdAt,
-    })
-    .run();
+  await db.insert(vehicleCategories).values({
+    id,
+    name: 'Sedan',
+    description: '',
+    status: 'ACTIVE',
+    createdAt,
+  });
   return id;
 }
 
 const isDirectRun = process.argv[1]?.includes('seed');
 
 if (isDirectRun) {
-  const { createDatabase, runMigrations } = await import('@rentflow/database');
+  const { createDatabase } = await import('@rentflow/database');
   const { loadConfig } = await import('../config.js');
   const { loadEnvFile } = await import('../load-env.js');
 
   loadEnvFile();
   const config = loadConfig();
-  const connection = createDatabase(config.databasePath);
-  runMigrations(connection.db);
+  const connection = await createDatabase(config.databaseUrl);
+  await connection.migrate();
   await seedDatabase(connection.db);
-  connection.close();
+  await connection.close();
 }

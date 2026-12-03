@@ -1,4 +1,3 @@
-import { createReadStream } from 'node:fs';
 import { users, type RentFlowDatabase } from '@rentflow/database';
 import type { PublicUser, UserRole } from '@rentflow/shared';
 import { Type } from '@sinclair/typebox';
@@ -31,17 +30,17 @@ import {
   type ManagedUserInput,
 } from './service.js';
 
-function listUsers(db: RentFlowDatabase): PublicUser[] {
-  return db
-    .select()
-    .from(users)
-    .orderBy(desc(users.createdAt))
-    .all()
-    .map(toPublicUser);
+async function listUsers(db: RentFlowDatabase): Promise<PublicUser[]> {
+  const rows = await db.select().from(users).orderBy(desc(users.createdAt));
+  return rows.map(toPublicUser);
 }
 
-function getUser(db: RentFlowDatabase, id: string): PublicUser {
-  const user = db.select().from(users).where(eq(users.id, id)).get();
+async function getUser(db: RentFlowDatabase, id: string): Promise<PublicUser> {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
   if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
   return toPublicUser(user);
 }
@@ -101,7 +100,7 @@ async function storeDocument(
   document: { buffer: Buffer; mime: string },
 ): Promise<PublicUser> {
   await writeStoredImage(
-    app.storageDir,
+    app.objectStore,
     'documents',
     id,
     document.buffer,
@@ -172,18 +171,17 @@ export function registerUserRoutes(app: AppInstance): void {
       const document = await readDocument(request);
       const id = request.user.sub;
       await writeStoredImage(
-        app.storageDir,
+        app.objectStore,
         'documents',
         id,
         document.buffer,
         document.mime,
       );
-      const updated = app.db
+      const [updated] = await app.db
         .update(users)
         .set({ documentUrl: `/api/v1/users/${id}/document` })
         .where(eq(users.id, id))
-        .returning()
-        .get();
+        .returning();
       if (!updated) throw new AppError(404, 'NOT_FOUND', 'User not found');
       return toPublicUser(updated);
     },
@@ -200,11 +198,11 @@ export function registerUserRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      const user = app.db
+      const [user] = await app.db
         .select()
         .from(users)
         .where(eq(users.id, request.params.id))
-        .get();
+        .limit(1);
       if (
         !user?.documentUrl ||
         (request.user.role !== 'ADMIN' && request.user.sub !== user.id)
@@ -212,10 +210,14 @@ export function registerUserRoutes(app: AppInstance): void {
         throw new AppError(404, 'NOT_FOUND', 'Document not found');
       }
 
-      const image = await findStoredImage(app.storageDir, 'documents', user.id);
+      const image = await findStoredImage(
+        app.objectStore,
+        'documents',
+        user.id,
+      );
       if (!image) throw new AppError(404, 'NOT_FOUND', 'Document not found');
 
-      return reply.type(image.mime).send(createReadStream(image.filePath));
+      return reply.type(image.mime).send(image.body);
     },
   );
 
@@ -267,7 +269,7 @@ export function registerUserRoutes(app: AppInstance): void {
           const user = await storeDocument(app, created.id, form.document);
           return reply.code(201).send(user);
         } catch (error) {
-          deleteManagedUser(app.db, created.id, request.user.sub);
+          await deleteManagedUser(app.db, created.id, request.user.sub);
           throw error;
         }
       }
@@ -305,10 +307,10 @@ export function registerUserRoutes(app: AppInstance): void {
       }
 
       const form = await readUserForm(request);
-      getUser(app.db, request.params.id);
+      await getUser(app.db, request.params.id);
       if (form.document) {
         await writeStoredImage(
-          app.storageDir,
+          app.objectStore,
           'documents',
           request.params.id,
           form.document.buffer,
@@ -339,8 +341,8 @@ export function registerUserRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      deleteManagedUser(app.db, request.params.id, request.user.sub);
-      await removeStoredImage(app.storageDir, 'documents', request.params.id);
+      await deleteManagedUser(app.db, request.params.id, request.user.sub);
+      await removeStoredImage(app.objectStore, 'documents', request.params.id);
       return reply.code(204).send();
     },
   );

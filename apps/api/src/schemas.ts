@@ -5,6 +5,11 @@ export const UserRoleSchema = Type.Union([
   Type.Literal('ADMIN'),
 ]);
 
+export const CurrencySchema = Type.Union([
+  Type.Literal('DOP'),
+  Type.Literal('USD'),
+]);
+
 export const VehicleStatusSchema = Type.Union([
   Type.Literal('AVAILABLE'),
   Type.Literal('RENTED'),
@@ -47,7 +52,8 @@ export const VehicleSchema = Type.Object({
   brand: Type.String(),
   model: Type.String(),
   year: Type.Integer(),
-  dailyRate: Type.Integer({ description: 'Daily rate in USD cents' }),
+  dailyRate: Type.Integer({ description: 'Daily rate in cents' }),
+  currency: CurrencySchema,
   status: VehicleStatusSchema,
   categoryId: Type.String(),
   imageUrl: Type.Union([Type.String(), Type.Null()]),
@@ -61,8 +67,9 @@ export const ReservationSchema = Type.Object({
   startDate: Type.String(),
   endDate: Type.String(),
   totalCost: Type.Integer({
-    description: 'Server-calculated total in USD cents',
+    description: 'Server-calculated total in cents',
   }),
+  currency: CurrencySchema,
   status: ReservationStatusSchema,
   createdAt: Type.String(),
   vehicle: Type.Object({

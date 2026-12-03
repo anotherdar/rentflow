@@ -6,6 +6,7 @@ import type {
 import { reservationStatuses } from '@rentflow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { QueryBody } from '@/components/feedback.js';
@@ -19,15 +20,8 @@ import { api, errorMessage } from '@/lib/api.js';
 import { formatDateRange, formatMoney, shortId } from '@/lib/format.js';
 import { queryKeys } from '@/lib/query-keys.js';
 
-const filters: { value: ReservationStatus | 'ALL'; label: string }[] = [
-  { value: 'ALL', label: 'All' },
-  ...reservationStatuses.map((status) => ({
-    value: status,
-    label: status.charAt(0) + status.slice(1).toLowerCase(),
-  })),
-];
-
 export function ReservationsPage() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<ReservationStatus | 'ALL'>('ALL');
   const [selected, setSelected] = useState<Reservation | null>(null);
   const [pendingAction, setPendingAction] = useState<{
@@ -82,13 +76,19 @@ export function ReservationsPage() {
   return (
     <div className="flex flex-col gap-gutter-xl">
       <PageHeader
-        title="Reservations Inbox"
-        description="Review requests, approve bookings, and move rentals through their lifecycle."
+        title={t('reservations.title')}
+        description={t('reservations.description')}
       />
       <FilterPills
-        label="Reservation status filters"
+        label={t('reservations.filters')}
         value={status}
-        options={filters}
+        options={[
+          { value: 'ALL' as const, label: t('status.ALL') },
+          ...reservationStatuses.map((value) => ({
+            value,
+            label: t(`status.${value}`),
+          })),
+        ]}
         onChange={setStatus}
       />
       {approve.error || updateStatus.error ? (
@@ -101,10 +101,12 @@ export function ReservationsPage() {
         isError={Boolean(error)}
         errorMessage={error ? errorMessage(error) : undefined}
         isEmpty={!reservations.isLoading && rows.length === 0}
-        loadingLabel="Loading reservations…"
-        skeleton={<ListSkeleton label="Loading reservations…" columns={6} />}
-        emptyTitle="No reservations"
-        emptyDescription="Nothing matches this status."
+        loadingLabel={t('reservations.loading')}
+        skeleton={
+          <ListSkeleton label={t('reservations.loading')} columns={6} />
+        }
+        emptyTitle={t('reservations.emptyTitle')}
+        emptyDescription={t('reservations.emptyDescription')}
         onRetry={() => {
           void reservations.refetch();
           void users.refetch();
@@ -115,13 +117,13 @@ export function ReservationsPage() {
             table={
               <Table>
                 <THead>
-                  <Th>Reservation ID</Th>
-                  <Th>Client Name</Th>
-                  <Th>Vehicle and Plate</Th>
-                  <Th>Date Range</Th>
-                  <Th>Total Cost</Th>
-                  <Th>Status</Th>
-                  <Th className="text-right">Actions</Th>
+                  <Th>{t('reservations.id')}</Th>
+                  <Th>{t('reservations.client')}</Th>
+                  <Th>{t('reservations.vehiclePlate')}</Th>
+                  <Th>{t('reservations.dateRange')}</Th>
+                  <Th>{t('reservations.totalCost')}</Th>
+                  <Th>{t('common.status')}</Th>
+                  <Th className="text-right">{t('common.actions')}</Th>
                 </THead>
                 <tbody className="divide-y divide-surface-container-high">
                   {rows.map((reservation) => {
@@ -138,7 +140,7 @@ export function ReservationsPage() {
                           </button>
                         </Td>
                         <Td className="font-headline text-title-md">
-                          {client?.fullName ?? 'Unknown client'}
+                          {client?.fullName ?? t('common.unknownClient')}
                         </Td>
                         <Td className="text-on-surface-variant">
                           {reservation.vehicle.brand}{' '}
@@ -152,7 +154,7 @@ export function ReservationsPage() {
                           )}
                         </Td>
                         <Td className="font-mono text-mono-md tabular-nums">
-                          {formatMoney(reservation.totalCost)}
+                          {formatMoney(reservation.totalCost, reservation.currency)}
                         </Td>
                         <Td>
                           <StatusBadge status={reservation.status} />
@@ -188,7 +190,7 @@ export function ReservationsPage() {
                   <div className="flex items-start justify-between gap-gutter-md">
                     <div className="min-w-0">
                       <p className="font-headline text-title-md">
-                        {client?.fullName ?? 'Unknown client'}
+                        {client?.fullName ?? t('common.unknownClient')}
                       </p>
                       <button
                         type="button"
@@ -212,7 +214,7 @@ export function ReservationsPage() {
                       )}
                     </span>
                     <span className="font-mono text-mono-md text-on-surface">
-                      {formatMoney(reservation.totalCost)}
+                      {formatMoney(reservation.totalCost, reservation.currency)}
                     </span>
                   </div>
                   <ReservationActions
@@ -255,18 +257,18 @@ export function ReservationsPage() {
         open={pendingAction !== null}
         title={
           pendingAction?.kind === 'cancel'
-            ? 'Cancel reservation'
-            : 'Reject reservation'
+            ? t('reservations.cancelTitle')
+            : t('reservations.rejectTitle')
         }
         description={
           pendingAction?.kind === 'cancel'
-            ? 'This stops the rental. The reservation will be marked cancelled.'
-            : 'This cancels the pending request. The customer will need a new reservation.'
+            ? t('reservations.cancelDescription')
+            : t('reservations.rejectDescription')
         }
         confirmLabel={
           pendingAction?.kind === 'cancel'
-            ? 'Cancel reservation'
-            : 'Reject reservation'
+            ? t('reservations.cancelConfirm')
+            : t('reservations.rejectConfirm')
         }
         pending={reject.isPending || updateStatus.isPending}
         error={
@@ -308,34 +310,46 @@ function ReservationDetail({
   onOpenChange: (open: boolean) => void;
   onStatus: (status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED') => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={reservation !== null}
       onOpenChange={onOpenChange}
       title={
-        reservation ? `Reservation ${shortId(reservation.id)}` : 'Reservation'
+        reservation
+          ? t('reservations.detailTitle', { id: shortId(reservation.id) })
+          : t('reservations.detailFallback')
       }
-      description="Customer, vehicle, and rental lifecycle."
+      description={t('reservations.detailDescription')}
     >
       {reservation ? (
         <div className="flex flex-col gap-gutter-md font-body text-body-md">
           <Detail
-            label="Customer"
-            value={client?.fullName ?? 'Unknown client'}
+            label={t('common.customer')}
+            value={client?.fullName ?? t('common.unknownClient')}
           />
-          <Detail label="Email" value={client?.email ?? 'Unavailable'} />
-          <Detail label="Phone" value={client?.phone ?? 'No phone on file'} />
           <Detail
-            label="Vehicle"
+            label={t('common.email')}
+            value={client?.email ?? t('common.unavailable')}
+          />
+          <Detail
+            label={t('common.phone')}
+            value={client?.phone ?? t('common.noPhoneOnFile')}
+          />
+          <Detail
+            label={t('common.vehicle')}
             value={`${reservation.vehicle.brand} ${reservation.vehicle.model} · ${reservation.vehicle.licensePlate}`}
           />
           <Detail
-            label="Dates"
+            label={t('common.dates')}
             value={formatDateRange(reservation.startDate, reservation.endDate)}
           />
-          <Detail label="Total" value={formatMoney(reservation.totalCost)} />
+          <Detail
+            label={t('common.total')}
+            value={formatMoney(reservation.totalCost, reservation.currency)}
+          />
           <div className="flex items-center justify-between">
-            <span className="text-on-surface-variant">Status</span>
+            <span className="text-on-surface-variant">{t('common.status')}</span>
             <StatusBadge status={reservation.status} />
           </div>
           <div className="flex flex-col gap-gutter-sm border-t border-surface-container-high pt-gutter-md sm:flex-row sm:flex-wrap sm:justify-end">
@@ -346,7 +360,7 @@ function ReservationDetail({
                 disabled={pending}
                 onClick={() => onStatus('ACTIVE')}
               >
-                {pending ? 'Updating…' : 'Mark active'}
+                {pending ? t('common.updating') : t('reservations.markActive')}
               </Button>
             ) : null}
             {reservation.status === 'ACTIVE' ? (
@@ -356,7 +370,7 @@ function ReservationDetail({
                 disabled={pending}
                 onClick={() => onStatus('COMPLETED')}
               >
-                {pending ? 'Updating…' : 'Mark completed'}
+                {pending ? t('common.updating') : t('reservations.markCompleted')}
               </Button>
             ) : null}
             {reservation.status === 'APPROVED' ||
@@ -368,7 +382,7 @@ function ReservationDetail({
                 disabled={pending}
                 onClick={() => onStatus('CANCELLED')}
               >
-                Cancel reservation
+                {t('reservations.cancel')}
               </Button>
             ) : null}
           </div>
@@ -393,6 +407,7 @@ function ReservationActions({
   onReject: () => void;
   onInspect: () => void;
 }) {
+  const { t } = useTranslation();
   if (reservation.status === 'PENDING') {
     return (
       <div
@@ -409,7 +424,7 @@ function ReservationActions({
           disabled={pending}
           onClick={onApprove}
         >
-          {pending ? 'Approving…' : 'Approve'}
+          {pending ? t('reservations.approving') : t('reservations.approve')}
         </Button>
         <Button
           variant="danger"
@@ -417,7 +432,7 @@ function ReservationActions({
           className={stacked ? 'w-full' : undefined}
           onClick={onReject}
         >
-          Reject
+          {t('reservations.reject')}
         </Button>
       </div>
     );
@@ -429,7 +444,7 @@ function ReservationActions({
       className={stacked ? 'w-full' : undefined}
       onClick={onInspect}
     >
-      Inspect
+      {t('reservations.inspect')}
     </Button>
   );
 }

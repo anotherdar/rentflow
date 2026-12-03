@@ -26,6 +26,13 @@
   --color-on-success-container: #6bff8f;
   --color-error: #ff5451;
   --color-on-error: #410004;
+  --color-popover: #1e1e1e;
+  --color-popover-foreground: #ffffff;
+  --color-accent: #2a2a2a;
+  --color-accent-foreground: #ffffff;
+  --color-foreground: #ffffff;
+  --color-muted-foreground: #adabaa;
+  --color-border: #2a2a2a;
 
   --text-display-lg: 36px;
   --text-display-lg--line-height: 40px;

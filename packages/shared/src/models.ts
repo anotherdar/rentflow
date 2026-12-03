@@ -1,4 +1,5 @@
 import type {
+  Currency,
   ReservationStatus,
   UserRole,
   VehicleCategoryStatus,
@@ -36,6 +37,7 @@ export type Vehicle = {
   model: string;
   year: number;
   dailyRate: number;
+  currency: Currency;
   status: VehicleStatus;
   categoryId: string;
   imageUrl: string | null;
@@ -56,6 +58,7 @@ export type Reservation = {
   startDate: string;
   endDate: string;
   totalCost: number;
+  currency: Currency;
   status: ReservationStatus;
   createdAt: string;
   vehicle: ReservationVehicle;

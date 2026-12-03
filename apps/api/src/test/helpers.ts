@@ -1,11 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { users, vehicleCategories } from '@rentflow/database';
 import type { UserRole, VehicleCategoryStatus } from '@rentflow/shared';
 import { afterEach } from 'vitest';
 import { buildApp, type BuildAppOptions } from '../app.js';
+import { memoryObjectStore } from '../modules/media/object-store.js';
 import { hashPassword } from '../security/password.js';
 import type { AppInstance } from '../types.js';
 
@@ -16,60 +14,56 @@ export const tinyPng = Buffer.from(
 
 export type TestContext = {
   app: AppInstance;
-  storageDir: string;
 };
 
-export function createTestContext(options: BuildAppOptions = {}): TestContext {
-  const storageDir = mkdtempSync(join(tmpdir(), 'rentflow-'));
-  const app = buildApp({
-    databasePath: ':memory:',
+export async function createTestContext(
+  options: BuildAppOptions = {},
+): Promise<TestContext> {
+  const app = await buildApp({
+    databaseUrl: ':memory:',
     jwtSecret: 'test-secret',
-    storageDir,
+    objectStore: memoryObjectStore(),
     swagger: false,
     logger: false,
     ...options,
   });
 
-  return { app, storageDir };
+  return { app };
 }
 
-export function useTestApp(): { current: () => TestContext } {
+export function useTestApp(): { current: () => Promise<TestContext> } {
   let context: TestContext | undefined;
 
   afterEach(async () => {
     if (!context) return;
     await context.app.close();
-    rmSync(context.storageDir, { recursive: true, force: true });
     context = undefined;
   });
 
   return {
-    current() {
-      context = createTestContext();
+    async current() {
+      context = await createTestContext();
       return context;
     },
   };
 }
 
-export function insertCategory(
+export async function insertCategory(
   app: AppInstance,
   input: {
     name?: string;
     status?: VehicleCategoryStatus;
     description?: string;
   } = {},
-): string {
+): Promise<string> {
   const id = randomUUID();
-  app.db
-    .insert(vehicleCategories)
-    .values({
-      id,
-      name: input.name ?? 'Sedan',
-      description: input.description ?? '',
-      status: input.status ?? 'ACTIVE',
-      createdAt: new Date().toISOString(),
-    })
-    .run();
+  await app.db.insert(vehicleCategories).values({
+    id,
+    name: input.name ?? 'Sedan',
+    description: input.description ?? '',
+    status: input.status ?? 'ACTIVE',
+    createdAt: new Date().toISOString(),
+  });
   return id;
 }
 
@@ -77,7 +71,7 @@ export async function insertUser(
   app: AppInstance,
   input: { email: string; password: string; role: UserRole; fullName?: string },
 ) {
-  const user = app.db
+  const [user] = await app.db
     .insert(users)
     .values({
       id: randomUUID(),
@@ -88,8 +82,7 @@ export async function insertUser(
       phone: null,
       createdAt: new Date().toISOString(),
     })
-    .returning()
-    .get();
+    .returning();
 
   if (!user) throw new Error('user insert failed');
   return user;

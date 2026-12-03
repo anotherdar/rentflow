@@ -7,7 +7,7 @@ let app: AppInstance;
 let adminToken: string;
 
 beforeEach(async () => {
-  app = context.current().app;
+  app = (await context.current()).app;
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
@@ -103,6 +103,7 @@ it('refuses to delete a category that vehicles still use', async () => {
       model: 'Corolla',
       year: 2024,
       dailyRate: 4500,
+      currency: 'USD',
       categoryId: category.json().id,
     },
   });

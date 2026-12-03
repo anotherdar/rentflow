@@ -26,7 +26,6 @@
   },
   "devDependencies": {
     "@rentflow/config": "workspace:*",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "catalog:",
     "drizzle-kit": "^0.31.11",
     "eslint": "catalog:",
@@ -36,7 +35,8 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
-    "drizzle-orm": "^0.45.4"
+    "@electric-sql/pglite": "^0.3.14",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^3.4.7"
   }
 }

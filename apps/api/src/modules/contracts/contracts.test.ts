@@ -18,7 +18,7 @@ let otherToken: string;
 let categoryId: string;
 
 beforeEach(async () => {
-  app = context.current().app;
+  app = (await context.current()).app;
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
@@ -37,7 +37,7 @@ beforeEach(async () => {
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
   clientToken = await login(app, 'client@rentflow.local', 'password123');
   otherToken = await login(app, 'other@rentflow.local', 'password123');
-  categoryId = insertCategory(app);
+  categoryId = await insertCategory(app);
 });
 
 async function approvedReservation(): Promise<string> {
@@ -51,6 +51,7 @@ async function approvedReservation(): Promise<string> {
       model: 'Civic',
       year: 2023,
       dailyRate: 5200,
+      currency: 'DOP',
       categoryId,
     },
   });
@@ -84,6 +85,7 @@ it('creates one contract for an approved reservation and serves the PDF', async 
       model: 'Focus',
       year: 2022,
       dailyRate: 3000,
+      currency: 'USD',
       categoryId,
     },
   });

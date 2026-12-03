@@ -40,17 +40,17 @@ it('searches categories and deletes only an unused one', async () => {
   const user = userEvent.setup();
 
   expect(await screen.findByText('Sedan')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Delete Sedan' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Eliminar Sedan' })).toBeNull();
   expect(
-    screen.getByRole('button', { name: 'Delete Pickup' }),
+    screen.getByRole('button', { name: 'Eliminar Pickup' }),
   ).toBeInTheDocument();
 
-  await user.type(screen.getByLabelText('Search vehicle categories'), 'city');
+  await user.type(screen.getByLabelText('Buscar categorías'), 'city');
   expect(screen.getByText('Sedan')).toBeInTheDocument();
   expect(screen.queryByText('Pickup')).not.toBeInTheDocument();
 
-  await user.clear(screen.getByLabelText('Search vehicle categories'));
-  await user.click(screen.getByRole('button', { name: 'Delete Pickup' }));
+  await user.clear(screen.getByLabelText('Buscar categorías'));
+  await user.click(screen.getByRole('button', { name: 'Eliminar Pickup' }));
   await waitFor(() => {
     expect(
       calls.some(
@@ -83,10 +83,10 @@ it('creates a category from the side panel', async () => {
   renderApp('/categories', 'admin-token');
   const user = userEvent.setup();
 
-  expect(await screen.findByText('No categories')).toBeInTheDocument();
-  await user.type(screen.getByLabelText('Category Name'), 'Van');
-  await user.type(screen.getByLabelText('Short Description'), 'Passenger vans');
-  await user.click(screen.getByRole('button', { name: 'Save Category' }));
+  expect(await screen.findByText('No hay categorías')).toBeInTheDocument();
+  await user.type(screen.getByLabelText('Nombre'), 'Van');
+  await user.type(screen.getByLabelText('Descripción breve'), 'Passenger vans');
+  await user.click(screen.getByRole('button', { name: 'Guardar categoría' }));
 
   await waitFor(() =>
     expect(calls.some((call) => call.init?.method === 'POST')).toBe(true),

@@ -3,11 +3,12 @@ import {
   check,
   index,
   integer,
-  sqliteTable,
+  pgTable,
   text,
-} from 'drizzle-orm/sqlite-core';
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 
-export const users = sqliteTable(
+export const users = pgTable(
   'users',
   {
     id: text('id').primaryKey(),
@@ -27,7 +28,7 @@ export const users = sqliteTable(
   ],
 );
 
-export const vehicleCategories = sqliteTable(
+export const vehicleCategories = pgTable(
   'vehicle_categories',
   {
     id: text('id').primaryKey(),
@@ -49,10 +50,13 @@ export const vehicleCategories = sqliteTable(
       'vehicle_categories_description_check',
       sql`length(${table.description}) <= 240`,
     ),
+    uniqueIndex('vehicle_categories_name_lower_idx').on(
+      sql`lower(${table.name})`,
+    ),
   ],
 );
 
-export const vehicles = sqliteTable(
+export const vehicles = pgTable(
   'vehicles',
   {
     id: text('id').primaryKey(),
@@ -61,6 +65,9 @@ export const vehicles = sqliteTable(
     model: text('model').notNull(),
     year: integer('year').notNull(),
     dailyRate: integer('daily_rate').notNull(),
+    currency: text('currency', { enum: ['DOP', 'USD'] })
+      .notNull()
+      .default('USD'),
     status: text('status', {
       enum: ['AVAILABLE', 'RENTED', 'MAINTENANCE'],
     }).notNull(),
@@ -81,6 +88,7 @@ export const vehicles = sqliteTable(
       sql`${table.status} IN ('AVAILABLE', 'RENTED', 'MAINTENANCE')`,
     ),
     check('vehicles_daily_rate_check', sql`${table.dailyRate} > 0`),
+    check('vehicles_currency_check', sql`${table.currency} IN ('DOP', 'USD')`),
     check('vehicles_year_check', sql`${table.year} BETWEEN 1980 AND 2100`),
     check('vehicles_brand_check', sql`length(trim(${table.brand})) > 0`),
     check('vehicles_model_check', sql`length(trim(${table.model})) > 0`),
@@ -88,7 +96,7 @@ export const vehicles = sqliteTable(
   ],
 );
 
-export const reservations = sqliteTable(
+export const reservations = pgTable(
   'reservations',
   {
     id: text('id').primaryKey(),
@@ -107,6 +115,9 @@ export const reservations = sqliteTable(
     startDate: text('start_date').notNull(),
     endDate: text('end_date').notNull(),
     totalCost: integer('total_cost').notNull(),
+    currency: text('currency', { enum: ['DOP', 'USD'] })
+      .notNull()
+      .default('USD'),
     status: text('status', {
       enum: ['PENDING', 'APPROVED', 'ACTIVE', 'COMPLETED', 'CANCELLED'],
     }).notNull(),
@@ -129,10 +140,14 @@ export const reservations = sqliteTable(
       sql`${table.startDate} < ${table.endDate}`,
     ),
     check('reservations_total_cost_check', sql`${table.totalCost} > 0`),
+    check(
+      'reservations_currency_check',
+      sql`${table.currency} IN ('DOP', 'USD')`,
+    ),
   ],
 );
 
-export const contracts = sqliteTable(
+export const contracts = pgTable(
   'contracts',
   {
     id: text('id').primaryKey(),

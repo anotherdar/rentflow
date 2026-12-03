@@ -1,4 +1,3 @@
-import { createReadStream } from 'node:fs';
 import { Type } from '@sinclair/typebox';
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
@@ -9,7 +8,7 @@ import {
   ContractSummarySchema,
   IdParamsSchema,
 } from '../../schemas.js';
-import { contractPdfPath } from './storage.js';
+import { readContractPdf } from './storage.js';
 import { createContract, getContract, listContracts } from './service.js';
 
 const ContractListQuerySchema = Type.Object(
@@ -70,7 +69,7 @@ export function registerContractRoutes(app: AppInstance): void {
       const upload = await readContractForm(request);
       const contract = await createContract(
         app.db,
-        app.storageDir,
+        app.objectStore,
         request.user.sub,
         upload,
       );
@@ -112,7 +111,7 @@ export function registerContractRoutes(app: AppInstance): void {
       },
     },
     async (request) => {
-      const contract = getContract(app.db, request.params.id);
+      const contract = await getContract(app.db, request.params.id);
       if (
         !contract ||
         (request.user.role !== 'ADMIN' && contract.userId !== request.user.sub)
@@ -142,7 +141,7 @@ export function registerContractRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      const contract = getContract(app.db, request.params.id);
+      const contract = await getContract(app.db, request.params.id);
       if (
         !contract ||
         (request.user.role !== 'ADMIN' && contract.userId !== request.user.sub)
@@ -150,10 +149,13 @@ export function registerContractRoutes(app: AppInstance): void {
         throw new AppError(404, 'NOT_FOUND', 'Contract not found');
       }
 
+      const pdf = await readContractPdf(app.objectStore, contract.id);
+      if (!pdf) throw new AppError(404, 'NOT_FOUND', 'Contract not found');
+
       return reply
         .type('application/pdf')
         .header('content-disposition', `inline; filename="${contract.id}.pdf"`)
-        .send(createReadStream(contractPdfPath(app.storageDir, contract.id)));
+        .send(pdf);
     },
   );
 }

@@ -9,6 +9,7 @@ import {
 import type { Contract, ContractSummary } from '@rentflow/shared';
 import { desc, eq } from 'drizzle-orm';
 import { AppError, isUniqueViolation } from '../../errors.js';
+import type { ObjectStore } from '../media/object-store.js';
 import { renderContractPdf } from './pdf.js';
 import { removeFiles, writeContractFiles } from './storage.js';
 
@@ -45,11 +46,11 @@ function requireUpload(
   }
 }
 
-export function listContracts(
+export async function listContracts(
   db: RentFlowDatabase,
   userId?: string,
-): ContractSummary[] {
-  const rows = db
+): Promise<ContractSummary[]> {
+  const rows = await db
     .select({
       id: contracts.id,
       reservationId: contracts.reservationId,
@@ -60,8 +61,7 @@ export function listContracts(
     .from(contracts)
     .innerJoin(reservations, eq(contracts.reservationId, reservations.id))
     .where(userId ? eq(reservations.userId, userId) : undefined)
-    .orderBy(desc(contracts.signedAt))
-    .all();
+    .orderBy(desc(contracts.signedAt));
 
   return rows.map((row) => ({
     id: row.id,
@@ -71,11 +71,11 @@ export function listContracts(
   }));
 }
 
-export function getContract(
+export async function getContract(
   db: RentFlowDatabase,
   id: string,
-): ContractRecord | null {
-  const row = db
+): Promise<ContractRecord | null> {
+  const [row] = await db
     .select({
       id: contracts.id,
       reservationId: contracts.reservationId,
@@ -88,21 +88,21 @@ export function getContract(
     .from(contracts)
     .innerJoin(reservations, eq(contracts.reservationId, reservations.id))
     .where(eq(contracts.id, id))
-    .get();
+    .limit(1);
 
   return row ?? null;
 }
 
 export async function createContract(
   db: RentFlowDatabase,
-  storageDir: string,
+  store: ObjectStore,
   userId: string,
   upload: ContractUpload,
 ): Promise<Contract> {
   requireUpload(upload.license, 'Driver license', licenseMimes);
   requireUpload(upload.signature, 'Signature', signatureMimes);
 
-  const reservation = db
+  const [reservation] = await db
     .select({
       id: reservations.id,
       userId: reservations.userId,
@@ -110,6 +110,7 @@ export async function createContract(
       startDate: reservations.startDate,
       endDate: reservations.endDate,
       totalCost: reservations.totalCost,
+      currency: reservations.currency,
       customerName: users.fullName,
       customerEmail: users.email,
       brand: vehicles.brand,
@@ -120,7 +121,7 @@ export async function createContract(
     .innerJoin(users, eq(reservations.userId, users.id))
     .innerJoin(vehicles, eq(reservations.vehicleId, vehicles.id))
     .where(eq(reservations.id, upload.reservationId))
-    .get();
+    .limit(1);
 
   if (!reservation || reservation.userId !== userId) {
     throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
@@ -145,12 +146,13 @@ export async function createContract(
     startDate: reservation.startDate,
     endDate: reservation.endDate,
     totalCost: reservation.totalCost,
+    currency: reservation.currency,
     signedAt,
     signature: upload.signature.buffer,
     signatureMime,
   });
 
-  const paths = await writeContractFiles(storageDir, id, {
+  const paths = await writeContractFiles(store, id, {
     pdf,
     license: upload.license.buffer,
     licenseMime: upload.license.mime,
@@ -159,12 +161,12 @@ export async function createContract(
   });
 
   try {
-    const created = db.transaction((tx) => {
-      const current = tx
+    const created = await db.transaction(async (tx) => {
+      const [current] = await tx
         .select()
         .from(reservations)
         .where(eq(reservations.id, upload.reservationId))
-        .get();
+        .limit(1);
       if (!current || current.userId !== userId) {
         throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
       }
@@ -176,7 +178,7 @@ export async function createContract(
         );
       }
 
-      return tx
+      const [row] = await tx
         .insert(contracts)
         .values({
           id,
@@ -186,8 +188,8 @@ export async function createContract(
           pdfUrl: `/api/v1/contracts/${id}/pdf`,
           signedAt,
         })
-        .returning()
-        .get();
+        .returning();
+      return row;
     });
 
     if (!created)
@@ -201,7 +203,7 @@ export async function createContract(
       signatureBase64: created.signatureBase64,
     };
   } catch (error) {
-    await removeFiles(paths);
+    await removeFiles(store, paths);
     if (error instanceof AppError) throw error;
     if (isUniqueViolation(error)) {
       throw new AppError(

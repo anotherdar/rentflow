@@ -12,8 +12,8 @@ import type { AppInstance } from '../../types.js';
 const context = useTestApp();
 let app: AppInstance;
 
-beforeEach(() => {
-  app = context.current().app;
+beforeEach(async () => {
+  app = (await context.current()).app;
 });
 
 it('stores one driver license and serves it from a url', async () => {

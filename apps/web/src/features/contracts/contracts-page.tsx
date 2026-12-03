@@ -6,6 +6,7 @@ import type {
 } from '@rentflow/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { EmptyState, ErrorState } from '@/components/feedback.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
@@ -23,6 +24,7 @@ import { mediaPreview } from '@/lib/media.js';
 import { queryKeys } from '@/lib/query-keys.js';
 
 export function ContractsPage() {
+  const { t } = useTranslation();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const contracts = useQuery({
     queryKey: queryKeys.contracts,
@@ -55,11 +57,11 @@ export function ContractsPage() {
   return (
     <div className="flex flex-col gap-gutter-xl">
       <PageHeader
-        title="Signed Contracts Audit"
-        description="Inspect signatures, driver licenses, and the generated agreement."
+        title={t('contracts.title')}
+        description={t('contracts.description')}
       />
       {isLoading ? (
-        <ListSkeleton label="Loading contracts…" columns={5} />
+        <ListSkeleton label={t('contracts.loading')} columns={5} />
       ) : null}
       {error ? (
         <ErrorState
@@ -73,8 +75,8 @@ export function ContractsPage() {
       ) : null}
       {!isLoading && !error && rows.length === 0 ? (
         <EmptyState
-          title="No contracts"
-          description="Signed agreements will appear here."
+          title={t('contracts.emptyTitle')}
+          description={t('contracts.emptyDescription')}
         />
       ) : null}
       {!isLoading && !error && rows.length > 0 ? (
@@ -84,11 +86,11 @@ export function ContractsPage() {
               table={
                 <Table>
                   <THead>
-                    <Th>Contract ID</Th>
-                    <Th>Client</Th>
-                    <Th>Vehicle</Th>
-                    <Th>Signed Date</Th>
-                    <Th>Status</Th>
+                    <Th>{t('contracts.id')}</Th>
+                    <Th>{t('common.client')}</Th>
+                    <Th>{t('common.vehicle')}</Th>
+                    <Th>{t('contracts.signedDate')}</Th>
+                    <Th>{t('common.status')}</Th>
                   </THead>
                   <tbody className="divide-y divide-surface-container-high">
                     {rows.map((contract) => {
@@ -116,12 +118,12 @@ export function ContractsPage() {
                             </button>
                           </Td>
                           <Td className="font-headline text-title-md">
-                            {client?.fullName ?? 'Unknown client'}
+                            {client?.fullName ?? t('common.unknownClient')}
                           </Td>
                           <Td className="text-on-surface-variant">
                             {reservation
                               ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
-                              : 'Unknown vehicle'}
+                              : t('common.unknownVehicle')}
                           </Td>
                           <Td className="tabular-nums text-on-surface-variant">
                             {formatDate(contract.signedAt)}
@@ -154,14 +156,14 @@ export function ContractsPage() {
                     >
                       <div className="flex items-start justify-between gap-gutter-md">
                         <p className="min-w-0 font-headline text-title-md">
-                          {client?.fullName ?? 'Unknown client'}
+                          {client?.fullName ?? t('common.unknownClient')}
                         </p>
                         <StatusBadge status="SIGNED" />
                       </div>
                       <p className="font-body text-body-md text-on-surface-variant">
                         {reservation
                           ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
-                          : 'Unknown vehicle'}
+                          : t('common.unknownVehicle')}
                       </p>
                       <p className="font-mono text-mono-md text-primary tabular-nums">
                         {shortId(contract.id)} · {formatDate(contract.signedAt)}
@@ -214,6 +216,7 @@ function Inspection({
   reservation?: Reservation;
   client?: PublicUser;
 }) {
+  const { t } = useTranslation();
   const detail = useQuery({
     queryKey: queryKeys.contract(contractId),
     queryFn: () => api.contract(contractId),
@@ -243,7 +246,7 @@ function Inspection({
 
   return (
     <aside
-      aria-label="Contract inspection"
+      aria-label={t('contracts.inspection')}
       className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl xl:col-span-5"
     >
       <header className="flex flex-col gap-gutter-sm border-b border-surface-container-high pb-gutter-md sm:flex-row sm:items-start sm:justify-between">
@@ -252,7 +255,7 @@ function Inspection({
             {shortId(contractId)}
           </p>
           <h2 className="font-display text-headline-md break-words">
-            {client?.fullName ?? 'Unknown client'}
+            {client?.fullName ?? t('common.unknownClient')}
             {reservation
               ? ` · ${reservation.vehicle.brand} ${reservation.vehicle.model}`
               : ''}
@@ -260,7 +263,9 @@ function Inspection({
         </div>
         <StatusBadge status="SIGNED" />
       </header>
-      {detail.isLoading ? <DetailSkeleton label="Loading contract…" /> : null}
+      {detail.isLoading ? (
+        <DetailSkeleton label={t('contracts.loadingDetail')} />
+      ) : null}
       {detail.error ? (
         <ErrorState
           message={errorMessage(detail.error)}
@@ -276,7 +281,7 @@ function Inspection({
       ) : null}
       {summary ? (
         <p className="font-body text-body-sm text-on-surface-variant">
-          Signed {formatDate(summary.signedAt)}
+          {t('contracts.signedOn', { date: formatDate(summary.signedAt) })}
         </p>
       ) : null}
       {pdfError ? (
@@ -289,7 +294,7 @@ function Inspection({
         onClick={() => void openPdf()}
         disabled={pdfPending}
       >
-        {pdfPending ? 'Preparing PDF…' : 'Download PDF'}
+        {pdfPending ? t('contracts.preparing') : t('contracts.download')}
       </Button>
     </aside>
   );
@@ -304,25 +309,28 @@ function ContractPreview({
   reservation?: Reservation;
   client?: PublicUser;
 }) {
+  const { t } = useTranslation();
   const license = mediaPreview(contract.driverLicenseBase64);
   const signature = mediaPreview(contract.signatureBase64);
 
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div className="flex flex-col gap-gutter-xs font-body text-body-md">
-        <span className="text-label-md text-on-surface-variant">Customer</span>
-        <span>{client?.fullName ?? 'Unknown client'}</span>
+        <span className="text-label-md text-on-surface-variant">
+          {t('common.customer')}
+        </span>
+        <span>{client?.fullName ?? t('common.unknownClient')}</span>
         <span className="text-on-surface-variant">
-          {client?.email ?? 'No email'}
+          {client?.email ?? t('common.noEmail')}
         </span>
         <span className="font-mono text-mono-md text-on-surface-variant">
-          {client?.phone ?? 'No phone on file'}
+          {client?.phone ?? t('common.noPhoneOnFile')}
         </span>
       </div>
       {reservation ? (
         <div className="flex flex-col gap-gutter-xs font-body text-body-md">
           <span className="text-label-md text-on-surface-variant">
-            Reservation
+            {t('reservations.detailFallback')}
           </span>
           <span>
             {reservation.vehicle.brand} {reservation.vehicle.model} ·{' '}
@@ -330,16 +338,17 @@ function ContractPreview({
           </span>
           <span className="tabular-nums text-on-surface-variant">
             {formatDateRange(reservation.startDate, reservation.endDate)} ·{' '}
-            {formatMoney(reservation.totalCost)}
+            {formatMoney(reservation.totalCost, reservation.currency)}
           </span>
           <StatusBadge status={reservation.status} />
         </div>
       ) : null}
-      <Preview label="Driver license" media={license} alt="Driver license" />
+      <Preview label={t('contracts.license')} media={license} alt={t('contracts.license')} />
       <Preview
-        label="Customer signature"
+        label={t('contracts.signature')}
         media={signature}
-        alt="Customer signature"
+        alt={t('contracts.signature')}
+        signature
       />
     </div>
   );
@@ -349,11 +358,14 @@ function Preview({
   label,
   media,
   alt,
+  signature = false,
 }: {
   label: string;
   media: ReturnType<typeof mediaPreview>;
   alt: string;
+  signature?: boolean;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-gutter-xs">
       <span className="font-body text-label-md text-on-surface-variant">
@@ -366,14 +378,14 @@ function Preview({
           rel="noreferrer"
           className="font-body text-body-md text-primary"
         >
-          Open {label.toLowerCase()} PDF
+          {t('contracts.openPdf', { label })}
         </a>
       ) : (
         <img
           src={media.src}
           alt={alt}
           className={
-            alt === 'Customer signature'
+            signature
               ? 'h-32 w-full rounded border border-surface-container-high bg-signature-canvas object-contain p-gutter-md'
               : 'max-h-48 w-full rounded border border-surface-container-high bg-surface object-contain'
           }

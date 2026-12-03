@@ -16,7 +16,7 @@ let adminToken: string;
 let categoryId: string;
 
 beforeEach(async () => {
-  app = context.current().app;
+  app = (await context.current()).app;
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
@@ -28,7 +28,7 @@ beforeEach(async () => {
     role: 'CLIENT',
   });
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
-  categoryId = insertCategory(app);
+  categoryId = await insertCategory(app);
 });
 
 function vehicleBody(extra: Record<string, unknown> = {}) {
@@ -38,6 +38,7 @@ function vehicleBody(extra: Record<string, unknown> = {}) {
     model: 'Corolla',
     year: 2024,
     dailyRate: 4500,
+    currency: 'USD',
     categoryId,
     ...extra,
   };
@@ -104,6 +105,31 @@ it('lets an admin manage vehicles and keeps the catalog public', async () => {
   expect(missing.statusCode).toBe(404);
 });
 
+it('stores DOP or USD on the vehicle and returns it', async () => {
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ currency: 'DOP' }),
+  });
+  expect(created.statusCode).toBe(201);
+  expect(created.json().currency).toBe('DOP');
+
+  const listed = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles',
+  });
+  expect(listed.json()[0].currency).toBe('DOP');
+
+  const rejected = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ licensePlate: 'badcur', currency: 'EUR' }),
+  });
+  expect(rejected.statusCode).toBe(400);
+});
+
 it('registers a vehicle from a pasted image url', async () => {
   const created = await app.inject({
     method: 'POST',
@@ -123,6 +149,7 @@ it('registers a vehicle from an image file and serves that url', async () => {
     { name: 'model', value: 'Corolla' },
     { name: 'year', value: '2024' },
     { name: 'dailyRate', value: '4500' },
+    { name: 'currency', value: 'USD' },
     { name: 'categoryId', value: categoryId },
     {
       name: 'image',
@@ -150,7 +177,7 @@ it('registers a vehicle from an image file and serves that url', async () => {
 });
 
 it('rejects a new inactive category and keeps one already assigned', async () => {
-  const inactiveId = insertCategory(app, {
+  const inactiveId = await insertCategory(app, {
     name: 'Pickup',
     status: 'INACTIVE',
   });

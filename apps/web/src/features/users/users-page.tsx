@@ -2,6 +2,7 @@ import type { PublicUser, UserRole } from '@rentflow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { Dialog } from '@/components/dialog.js';
@@ -19,12 +20,6 @@ import { UserFormDialog } from './user-form.js';
 
 type RoleFilter = 'ALL' | UserRole;
 
-const roleFilters: { value: RoleFilter; label: string }[] = [
-  { value: 'ALL', label: 'All' },
-  { value: 'CLIENT', label: 'Clients' },
-  { value: 'ADMIN', label: 'Admins' },
-];
-
 function initials(name: string): string {
   const letters = name
     .trim()
@@ -40,6 +35,7 @@ function licenseStatus(user: PublicUser): 'VERIFIED' | 'MISSING' | 'NA' {
 }
 
 export function UsersPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [role, setRole] = useState<RoleFilter>('ALL');
@@ -90,13 +86,13 @@ export function UsersPage() {
     <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
       <div className="flex flex-col gap-gutter-lg">
         <PageHeader
-          title="Users & Access Management"
-          description="Manage client accounts, administrators, and driver's license verification."
+          title={t('users.title')}
+          description={t('users.description')}
           action={
-            <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md">
+            <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
               <Button onClick={openCreate}>
                 <Plus className="size-4" />
-                New User
+                {t('users.create')}
               </Button>
             </div>
           }
@@ -107,15 +103,21 @@ export function UsersPage() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search users"
-            placeholder="Search name, email, phone..."
+            aria-label={t('users.searchLabel')}
+            placeholder={t('users.searchPlaceholder')}
             className="w-full rounded border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-md pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
           />
         </label>
         <FilterPills
-          label="Filter users by role"
+          label={t('users.filters')}
           value={role}
-          options={roleFilters}
+          options={(
+            [
+              ['ALL', 'common.all'],
+              ['CLIENT', 'users.clients'],
+              ['ADMIN', 'users.admins'],
+            ] as const
+          ).map(([value, key]) => ({ value, label: t(key) }))}
           onChange={setRole}
         />
       </div>
@@ -124,13 +126,13 @@ export function UsersPage() {
         isError={users.isError}
         errorMessage={users.error ? errorMessage(users.error) : undefined}
         isEmpty={!users.isLoading && rows.length === 0}
-        loadingLabel="Loading users…"
-        skeleton={<ListSkeleton label="Loading users…" columns={6} />}
-        emptyTitle="No users"
+        loadingLabel={t('users.loading')}
+        skeleton={<ListSkeleton label={t('users.loading')} columns={6} />}
+        emptyTitle={t('users.emptyTitle')}
         emptyDescription={
           search || role !== 'ALL'
-            ? 'No users match that filter.'
-            : 'Add an administrator or client to get started.'
+            ? t('users.emptyFilter')
+            : t('users.emptyDefault')
         }
         onRetry={() => void users.refetch()}
       >
@@ -139,12 +141,12 @@ export function UsersPage() {
             table={
               <Table>
                 <THead>
-                  <Th>User</Th>
-                  <Th>Email & Phone</Th>
-                  <Th>Role</Th>
-                  <Th>Driver&apos;s License</Th>
-                  <Th>Joined Date</Th>
-                  <Th className="text-right">Actions</Th>
+                  <Th>{t('users.user')}</Th>
+                  <Th>{t('users.contact')}</Th>
+                  <Th>{t('common.role')}</Th>
+                  <Th>{t('users.license')}</Th>
+                  <Th>{t('users.joined')}</Th>
+                  <Th className="text-right">{t('common.actions')}</Th>
                 </THead>
                 <tbody className="divide-y divide-surface-container-high">
                   {rows.map((user) => (
@@ -214,7 +216,10 @@ export function UsersPage() {
                   <RoleBadge role={user.role} />
                 </div>
                 <p className="font-mono text-body-sm text-on-surface-variant">
-                  {user.phone ?? 'No phone'} · {formatDate(user.createdAt)}
+                  {t('users.meta', {
+                    phone: user.phone ?? t('common.noPhone'),
+                    date: formatDate(user.createdAt),
+                  })}
                 </p>
                 <LicenseLabel user={user} />
                 <UserActions
@@ -249,13 +254,13 @@ export function UsersPage() {
       />
       <ConfirmDialog
         open={deleting !== null}
-        title="Delete user"
+        title={t('users.deleteTitle')}
         description={
           deleting
-            ? `${deleting.fullName} will lose access. This cannot be undone.`
+            ? t('users.deleteDescription', { name: deleting.fullName })
             : ''
         }
-        confirmLabel="Delete user"
+        confirmLabel={t('users.deleteConfirm')}
         pending={remove.isPending}
         error={remove.error ? errorMessage(remove.error) : null}
         onConfirm={() => {
@@ -289,6 +294,7 @@ function Avatar({ name, admin }: { name: string; admin: boolean }) {
 }
 
 function RoleBadge({ role }: { role: UserRole }) {
+  const { t } = useTranslation();
   return (
     <span
       className={cn(
@@ -298,17 +304,18 @@ function RoleBadge({ role }: { role: UserRole }) {
           : 'border border-outline-variant bg-surface-container-high text-on-surface',
       )}
     >
-      {role === 'ADMIN' ? 'Admin' : 'Client'}
+      {t(`status.${role}`)}
     </span>
   );
 }
 
 function LicenseLabel({ user }: { user: PublicUser }) {
+  const { t } = useTranslation();
   const status = licenseStatus(user);
   if (status === 'NA') {
     return (
       <span className="font-mono text-mono-md text-on-surface-variant">
-        N/A
+        {t('common.na')}
       </span>
     );
   }
@@ -330,6 +337,7 @@ function UserActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
   const canView = licenseStatus(user) === 'VERIFIED';
   return (
     <div
@@ -338,7 +346,7 @@ function UserActions({
       <Button
         size="icon"
         variant="ghost"
-        aria-label={`View ${user.fullName} license`}
+        aria-label={t('common.viewLicenseNamed', { name: user.fullName })}
         disabled={!canView}
         onClick={onView}
       >
@@ -347,7 +355,7 @@ function UserActions({
       <Button
         size="icon"
         variant="ghost"
-        aria-label={`Edit ${user.fullName}`}
+        aria-label={t('common.editNamed', { name: user.fullName })}
         onClick={onEdit}
       >
         <Pencil className="size-4" />
@@ -355,7 +363,7 @@ function UserActions({
       <Button
         size="icon"
         variant="ghost"
-        aria-label={`Delete ${user.fullName}`}
+        aria-label={t('common.deleteNamed', { name: user.fullName })}
         disabled={self}
         onClick={onDelete}
         className="text-on-surface-variant hover:bg-error hover:text-on-error"
@@ -373,6 +381,7 @@ function LicenseDialog({
   user: PublicUser | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const document = useQuery({
     queryKey: ['users', user?.id ?? 'none', 'document'],
     queryFn: () => api.userDocument(user?.id ?? ''),
@@ -393,12 +402,12 @@ function LicenseDialog({
     <Dialog
       open={user !== null}
       onOpenChange={onOpenChange}
-      title={user?.fullName ?? 'License'}
-      description="Uploaded driver's license."
+      title={user?.fullName ?? t('users.licenseTitle')}
+      description={t('users.licenseDescription')}
     >
       {document.isLoading ? (
         <p className="font-body text-body-md text-on-surface-variant">
-          Loading license…
+          {t('users.loadingLicense')}
         </p>
       ) : document.error ? (
         <ErrorState
@@ -408,12 +417,12 @@ function LicenseDialog({
       ) : src && image ? (
         <img
           src={src}
-          alt="Driver license"
+          alt={t('users.licenseAlt')}
           className="max-h-80 w-full rounded border border-surface-container-high bg-surface object-contain"
         />
       ) : (
         <p className="font-body text-body-md text-on-surface-variant">
-          No license image is available.
+          {t('users.noLicenseImage')}
         </p>
       )}
     </Dialog>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from './button.js';
 
 export function LoadingState({ label }: { label: string }) {
@@ -37,6 +38,7 @@ export function ErrorState({
   message: string;
   onRetry?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div
       role="alert"
@@ -45,7 +47,7 @@ export function ErrorState({
       <p className="font-body text-body-md text-error">{message}</p>
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
-          Try again
+          {t('common.tryAgain')}
         </Button>
       ) : null}
     </div>
@@ -75,13 +77,14 @@ export function QueryBody({
   onRetry?: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   if (isLoading) {
     return skeleton ?? <LoadingState label={loadingLabel} />;
   }
   if (isError) {
     return (
       <ErrorState
-        message={errorMessage ?? 'Could not load this page.'}
+        message={errorMessage ?? t('common.loadError')}
         onRetry={onRetry}
       />
     );

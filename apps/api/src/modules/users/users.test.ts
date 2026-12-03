@@ -17,7 +17,7 @@ let app: AppInstance;
 let adminToken: string;
 
 beforeEach(async () => {
-  app = context.current().app;
+  app = (await context.current()).app;
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
@@ -186,33 +186,27 @@ it('blocks deleting the signed-in admin or a user with reservations', async () =
     role: 'CLIENT',
   });
   const vehicleId = randomUUID();
-  app.db
-    .insert(vehicles)
-    .values({
-      id: vehicleId,
-      licensePlate: 'USR001',
-      brand: 'Test',
-      model: 'Car',
-      year: 2024,
-      dailyRate: 1000,
-      status: 'AVAILABLE',
-      categoryId: insertCategory(app),
-      createdAt: new Date().toISOString(),
-    })
-    .run();
-  app.db
-    .insert(reservations)
-    .values({
-      id: randomUUID(),
-      userId: client.id,
-      vehicleId,
-      startDate: '2026-12-01',
-      endDate: '2026-12-03',
-      totalCost: 2000,
-      status: 'PENDING',
-      createdAt: new Date().toISOString(),
-    })
-    .run();
+  await app.db.insert(vehicles).values({
+    id: vehicleId,
+    licensePlate: 'USR001',
+    brand: 'Test',
+    model: 'Car',
+    year: 2024,
+    dailyRate: 1000,
+    status: 'AVAILABLE',
+    categoryId: await insertCategory(app),
+    createdAt: new Date().toISOString(),
+  });
+  await app.db.insert(reservations).values({
+    id: randomUUID(),
+    userId: client.id,
+    vehicleId,
+    startDate: '2026-12-01',
+    endDate: '2026-12-03',
+    totalCost: 2000,
+    status: 'PENDING',
+    createdAt: new Date().toISOString(),
+  });
 
   const blocked = await app.inject({
     method: 'DELETE',

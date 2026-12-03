@@ -1,6 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn.js';
 
 const layouts = {
@@ -27,6 +28,7 @@ export function Dialog({
   className?: string;
   layout?: keyof typeof layouts;
 }) {
+  const { t } = useTranslation();
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -48,7 +50,7 @@ export function Dialog({
               )}
             </div>
             <DialogPrimitive.Close
-              aria-label="Close"
+              aria-label={t('common.close')}
               className="inline-flex size-10 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high"
             >
               <X className="size-5" />

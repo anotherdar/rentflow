@@ -7,8 +7,8 @@ import type { AppInstance } from '../../types.js';
 const context = useTestApp();
 let app: AppInstance;
 
-beforeEach(() => {
-  app = context.current().app;
+beforeEach(async () => {
+  app = (await context.current()).app;
 });
 
 it('registers a client and never returns the password hash', async () => {
@@ -35,11 +35,11 @@ it('registers a client and never returns the password hash', async () => {
   expect(created.body).not.toContain('password123');
   expect(body.accessToken).toEqual(expect.any(String));
 
-  const stored = app.db
+  const [stored] = await app.db
     .select()
     .from(users)
     .where(eq(users.email, 'ada@rentflow.local'))
-    .get();
+    .limit(1);
   expect(stored?.passwordHash.startsWith('$argon2')).toBe(true);
   expect(stored?.passwordHash).not.toBe('password123');
 });

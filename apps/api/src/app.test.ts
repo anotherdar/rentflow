@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { createTestContext } from './test/helpers.js';
 
 it('responds to GET /health', async () => {
-  const { app } = createTestContext();
+  const { app } = await createTestContext();
   const response = await app.inject({ method: 'GET', url: '/health' });
 
   expect(response.statusCode).toBe(200);
@@ -14,7 +14,7 @@ it('responds to GET /health', async () => {
 });
 
 it('serves the OpenAPI document', async () => {
-  const { app } = createTestContext({ swagger: true });
+  const { app } = await createTestContext({ swagger: true });
   const response = await app.inject({ method: 'GET', url: '/docs/json' });
 
   expect(response.statusCode).toBe(200);

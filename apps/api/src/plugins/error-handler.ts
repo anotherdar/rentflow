@@ -35,7 +35,7 @@ export function registerErrorHandler(app: AppInstance): void {
       return reply.code(413).send({
         error: {
           code: 'FILE_TOO_LARGE',
-          message: 'Upload exceeds the 5MB limit',
+          message: 'Upload exceeds the 10MB limit',
         },
       });
     }

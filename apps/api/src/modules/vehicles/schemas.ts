@@ -1,5 +1,9 @@
 import { Type } from '@sinclair/typebox';
-import { VehicleSchema, VehicleStatusSchema } from '../../schemas.js';
+import {
+  CurrencySchema,
+  VehicleSchema,
+  VehicleStatusSchema,
+} from '../../schemas.js';
 
 const vehicleFields = {
   licensePlate: Type.String({ minLength: 1, maxLength: 32 }),
@@ -8,8 +12,9 @@ const vehicleFields = {
   year: Type.Integer({ minimum: 1980, maximum: 2100 }),
   dailyRate: Type.Integer({
     minimum: 1,
-    description: 'Daily rate in USD cents',
+    description: 'Daily rate in cents',
   }),
+  currency: CurrencySchema,
   status: VehicleStatusSchema,
   categoryId: Type.String({ minLength: 1 }),
   imageUrl: Type.Union([Type.String({ maxLength: 500 }), Type.Null()]),
@@ -31,6 +36,7 @@ export const UpdateVehicleBodySchema = Type.Object(
     model: Type.Optional(vehicleFields.model),
     year: Type.Optional(vehicleFields.year),
     dailyRate: Type.Optional(vehicleFields.dailyRate),
+    currency: Type.Optional(vehicleFields.currency),
     status: Type.Optional(VehicleStatusSchema),
     categoryId: Type.Optional(vehicleFields.categoryId),
     imageUrl: Type.Optional(vehicleFields.imageUrl),

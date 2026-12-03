@@ -34,27 +34,24 @@ it('filters users and creates one', async () => {
   const user = userEvent.setup();
 
   expect(await screen.findByText('Alex Mercer')).toBeInTheDocument();
-  expect(screen.getByText('Verified')).toBeInTheDocument();
-  expect(screen.getByText('Missing')).toBeInTheDocument();
-  expect(screen.getAllByText('N/A').length).toBeGreaterThan(0);
+  expect(screen.getByText('Verificada')).toBeInTheDocument();
+  expect(screen.getByText('Falta')).toBeInTheDocument();
+  expect(screen.getAllByText('N/D').length).toBeGreaterThan(0);
 
-  await user.click(screen.getByRole('button', { name: 'Admins' }));
+  await user.click(screen.getByRole('button', { name: 'Administradores' }));
   expect(screen.queryByText('Alex Mercer')).not.toBeInTheDocument();
   expect(screen.queryByText('Jordan Cole')).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'All' }));
-  await user.type(screen.getByLabelText('Search users'), 'alex');
+  await user.click(screen.getByRole('button', { name: 'Todos' }));
+  await user.type(screen.getByLabelText('Buscar usuarios'), 'alex');
   expect(screen.getByText('Alex Mercer')).toBeInTheDocument();
   expect(screen.queryByText('Jordan Cole')).not.toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'New User' }));
-  await user.type(screen.getByLabelText('Full Name'), 'Maya Lin');
-  await user.type(
-    screen.getByLabelText('Email Address'),
-    'maya@rentflow.local',
-  );
-  await user.type(screen.getByLabelText('Temporary Password'), 'temporary1');
-  await user.click(screen.getByRole('button', { name: 'Save User' }));
+  await user.click(screen.getByRole('button', { name: 'Nuevo usuario' }));
+  await user.type(screen.getByLabelText('Nombre'), 'Maya Lin');
+  await user.type(screen.getByLabelText('Correo'), 'maya@rentflow.local');
+  await user.type(screen.getByLabelText('Contraseña temporal'), 'temporary1');
+  await user.click(screen.getByRole('button', { name: 'Guardar usuario' }));
 
   await waitFor(() => {
     const post = calls.find((call) => call.init?.method === 'POST');
@@ -86,11 +83,11 @@ it('deletes a user after confirmation', async () => {
 
   expect(await screen.findByText('Jordan Cole')).toBeInTheDocument();
   expect(
-    screen.getByRole('button', { name: 'Delete Elena Vance' }),
+    screen.getByRole('button', { name: 'Eliminar Elena Vance' }),
   ).toBeDisabled();
 
-  await user.click(screen.getByRole('button', { name: 'Delete Jordan Cole' }));
-  await user.click(screen.getByRole('button', { name: 'Delete user' }));
+  await user.click(screen.getByRole('button', { name: 'Eliminar Jordan Cole' }));
+  await user.click(screen.getByRole('button', { name: 'Eliminar usuario' }));
 
   await waitFor(() => {
     expect(

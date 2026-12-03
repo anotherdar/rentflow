@@ -1,10 +1,11 @@
 export type AppConfig = {
   host: string;
   port: number;
-  databasePath: string;
+  databaseUrl: string;
+  supabaseUrl: string;
+  supabaseServiceRoleKey: string;
   jwtSecret: string;
   jwtExpiresIn: number;
-  storageDir: string;
   logLevel: string;
   corsOrigin: string;
   seedOnStart: boolean;
@@ -34,7 +35,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   return {
     host: env.HOST || '0.0.0.0',
     port: integerSetting(env.PORT, 3001, 'PORT', 1, 65535),
-    databasePath: env.DATABASE_PATH || 'data/rentflow.sqlite',
+    databaseUrl: env.DATABASE_URL || '',
+    supabaseUrl: env.SUPABASE_URL || '',
+    supabaseServiceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY || '',
     jwtSecret,
     jwtExpiresIn: integerSetting(
       env.JWT_EXPIRES_IN,
@@ -43,7 +46,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       60,
       60 * 60 * 24 * 30,
     ),
-    storageDir: env.STORAGE_DIR || 'data/storage',
     logLevel: env.LOG_LEVEL || 'info',
     corsOrigin: env.CORS_ORIGIN || '*',
     seedOnStart: env.SEED_ON_START === 'true',

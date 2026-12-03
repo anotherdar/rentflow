@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { vehicleStatuses } from '@rentflow/shared';
+import { currencies, vehicleStatuses } from '@rentflow/shared';
 import type { Vehicle } from '@rentflow/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImagePlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input, Select } from '@/components/field.js';
@@ -26,6 +27,7 @@ export function VehicleFormDialog({
   vehicle: Vehicle | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const categories = useQuery({
     queryKey: queryKeys.categories,
@@ -85,7 +87,7 @@ export function VehicleFormDialog({
       open={open}
       onOpenChange={onOpenChange}
       layout="drawer"
-      title={vehicle ? 'Edit Vehicle' : 'Register New Vehicle'}
+      title={vehicle ? t('vehicles.editTitle') : t('vehicles.createTitle')}
     >
       <form
         className="flex min-h-0 flex-1 flex-col"
@@ -94,42 +96,54 @@ export function VehicleFormDialog({
         <div className="flex min-h-0 flex-1 flex-col gap-gutter-md overflow-y-auto">
           <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
             <Field
-              label="License Plate"
+              label={t('vehicles.plate')}
               error={form.formState.errors.licensePlate?.message}
             >
               <Input
                 className="font-mono"
-                placeholder="e.g. 9RF-4021"
+                placeholder={t('vehicles.platePlaceholder')}
                 {...form.register('licensePlate')}
               />
             </Field>
-            <Field label="Year" error={form.formState.errors.year?.message}>
+            <Field
+              label={t('vehicles.year')}
+              error={form.formState.errors.year?.message}
+            >
               <Input
                 className="font-mono"
                 inputMode="numeric"
-                placeholder="2026"
+                placeholder={t('vehicles.yearPlaceholder')}
                 {...form.register('year')}
               />
             </Field>
           </div>
           <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
-            <Field label="Brand" error={form.formState.errors.brand?.message}>
-              <Input placeholder="e.g. Polestar" {...form.register('brand')} />
-            </Field>
-            <Field label="Model" error={form.formState.errors.model?.message}>
+            <Field
+              label={t('vehicles.brand')}
+              error={form.formState.errors.brand?.message}
+            >
               <Input
-                placeholder="e.g. Polestar 4"
+                placeholder={t('vehicles.brandPlaceholder')}
+                {...form.register('brand')}
+              />
+            </Field>
+            <Field
+              label={t('vehicles.model')}
+              error={form.formState.errors.model?.message}
+            >
+              <Input
+                placeholder={t('vehicles.modelPlaceholder')}
                 {...form.register('model')}
               />
             </Field>
           </div>
-          <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-gutter-md md:grid-cols-2">
             <Field
-              label="Category"
+              label={t('vehicles.category')}
               error={form.formState.errors.categoryId?.message}
             >
               <Select {...form.register('categoryId')}>
-                <option value="">Choose a category</option>
+                <option value="">{t('vehicles.chooseCategory')}</option>
                 {categoryOptions.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -138,21 +152,36 @@ export function VehicleFormDialog({
               </Select>
             </Field>
             <Field
-              label="Daily Rate ($/day)"
+              label={t('vehicles.currency')}
+              error={form.formState.errors.currency?.message}
+            >
+              <Select {...form.register('currency')}>
+                {currencies.map((currency) => (
+                  <option key={currency} value={currency}>
+                    {t(`currency.${currency}`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field
+              label={t('vehicles.rate')}
               error={form.formState.errors.dailyRate?.message}
             >
               <Input
                 className="font-mono"
                 inputMode="decimal"
-                placeholder="95"
+                placeholder={t('vehicles.ratePlaceholder')}
                 {...form.register('dailyRate')}
               />
             </Field>
-            <Field label="Status" error={form.formState.errors.status?.message}>
+            <Field
+              label={t('common.status')}
+              error={form.formState.errors.status?.message}
+            >
               <Select {...form.register('status')}>
                 {vehicleStatuses.map((status) => (
                   <option key={status} value={status}>
-                    {status.charAt(0) + status.slice(1).toLowerCase()}
+                    {t(`status.${status}`)}
                   </option>
                 ))}
               </Select>
@@ -169,15 +198,15 @@ export function VehicleFormDialog({
               <ImagePlus className="size-6 text-primary" aria-hidden="true" />
             )}
             <span className="font-body text-label-md text-on-surface">
-              Upload Vehicle Studio Photo
+              {t('vehicles.upload')}
             </span>
             <span className="font-body text-body-sm text-on-surface-variant">
-              {photo ? photo.name : 'PNG or JPG, 16:9 recommended'}
+              {photo ? photo.name : t('vehicles.uploadHint')}
             </span>
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              aria-label="Upload Vehicle Studio Photo"
+              aria-label={t('vehicles.upload')}
               className="sr-only"
               onChange={(event) => {
                 const file = event.target.files?.[0] ?? null;
@@ -202,14 +231,14 @@ export function VehicleFormDialog({
             onClick={() => onOpenChange(false)}
             disabled={save.isPending}
           >
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             type="submit"
             className="w-full md:w-auto"
             disabled={save.isPending}
           >
-            {save.isPending ? 'Saving…' : 'Save Vehicle'}
+            {save.isPending ? t('common.saving') : t('vehicles.save')}
           </Button>
         </footer>
       </form>
