@@ -27,6 +27,31 @@ export const users = sqliteTable(
   ],
 );
 
+export const vehicleCategories = sqliteTable(
+  'vehicle_categories',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    description: text('description').notNull().default(''),
+    status: text('status', { enum: ['ACTIVE', 'INACTIVE'] }).notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    check(
+      'vehicle_categories_status_check',
+      sql`${table.status} IN ('ACTIVE', 'INACTIVE')`,
+    ),
+    check(
+      'vehicle_categories_name_check',
+      sql`length(trim(${table.name})) > 0 AND length(${table.name}) <= 80`,
+    ),
+    check(
+      'vehicle_categories_description_check',
+      sql`length(${table.description}) <= 240`,
+    ),
+  ],
+);
+
 export const vehicles = sqliteTable(
   'vehicles',
   {
@@ -39,21 +64,21 @@ export const vehicles = sqliteTable(
     status: text('status', {
       enum: ['AVAILABLE', 'RENTED', 'MAINTENANCE'],
     }).notNull(),
-    category: text('category', { enum: ['SEDAN', 'SUV', 'COMPACT'] })
+    categoryId: text('category_id')
       .notNull()
-      .default('SEDAN'),
+      .references(() => vehicleCategories.id, {
+        onDelete: 'restrict',
+        onUpdate: 'cascade',
+      }),
     imageUrl: text('image_url'),
     createdAt: text('created_at').notNull(),
   },
   (table) => [
     index('vehicles_status_idx').on(table.status),
+    index('vehicles_category_idx').on(table.categoryId),
     check(
       'vehicles_status_check',
       sql`${table.status} IN ('AVAILABLE', 'RENTED', 'MAINTENANCE')`,
-    ),
-    check(
-      'vehicles_category_check',
-      sql`${table.category} IN ('SEDAN', 'SUV', 'COMPACT')`,
     ),
     check('vehicles_daily_rate_check', sql`${table.dailyRate} > 0`),
     check('vehicles_year_check', sql`${table.year} BETWEEN 1980 AND 2100`),

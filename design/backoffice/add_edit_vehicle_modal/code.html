@@ -122,9 +122,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </div>
 
-  <!-- Flat Modal Scrim + Centered #1E1E1E Modal Card -->
-  <div class="fixed inset-0 z-30 bg-surface/80 flex items-center justify-center p-gutter-xl" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <section class="w-full max-w-xl bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+  <!-- Scrim. Bottom sheet below md, right drawer from tablet up. -->
+  <div class="fixed inset-0 z-30 bg-surface/80 flex items-end md:items-stretch md:justify-end md:py-gutter-sm md:pl-gutter-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <section class="w-full max-h-[92vh] overflow-y-auto bg-surface-container border border-surface-container-high rounded-t-md p-gutter-lg shadow-none flex flex-col gap-gutter-lg md:h-full md:max-h-none md:max-w-xl md:rounded-l-md md:rounded-r-none md:border-r-0 md:p-gutter-xl">
       <header class="flex items-center justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
         <h1 id="modal-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Register New Vehicle</h1>
         <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close modal" class="w-10 h-10 inline-flex items-center justify-center rounded-DEFAULT bg-surface-container hover:bg-surface-container-high border border-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
@@ -133,7 +133,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </header>
 
       <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
-        <div class="grid grid-cols-2 gap-gutter-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">License Plate</span>
             <input type="text" placeholder="e.g. 9RF-4021" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-mono text-mono-md px-gutter-md py-gutter-sm rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
@@ -145,7 +145,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </label>
         </div>
 
-        <div class="grid grid-cols-2 gap-gutter-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Brand</span>
             <input type="text" placeholder="e.g. Polestar" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
@@ -157,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </label>
         </div>
 
-        <div class="grid grid-cols-3 gap-gutter-md">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
           <label class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Category</span>
             <select class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
@@ -191,7 +191,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </label>
 
         <!-- Flat Cancel & #FFAA00 Save Vehicle Buttons -->
-        <footer class="flex items-center justify-end gap-gutter-md pt-gutter-md border-t border-surface-container-high">
+        <footer class="flex flex-col-reverse md:flex-row md:items-center md:justify-end gap-gutter-md pt-gutter-md border-t border-surface-container-high">
           <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
             <span data-design-text-token="label-lg">Cancel</span>
           </button>

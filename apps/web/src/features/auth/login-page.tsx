@@ -71,8 +71,8 @@ export function LoginPage() {
         : null);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-gutter-xl py-section">
-      <section className="flex w-full max-w-md flex-col gap-gutter-xl rounded-md border border-surface-container-high bg-surface-container p-gutter-xl shadow-none">
+    <main className="flex min-h-screen items-center justify-center bg-surface px-gutter-md py-gutter-xl sm:px-gutter-xl sm:py-section">
+      <section className="flex w-full max-w-md flex-col gap-gutter-xl rounded-md border border-surface-container-high bg-surface-container p-gutter-lg shadow-none sm:p-gutter-xl">
         <header className="flex flex-col items-center gap-gutter-md text-center">
           <img
             src="/logo.png"

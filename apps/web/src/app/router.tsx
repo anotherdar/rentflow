@@ -16,7 +16,7 @@ import {
 import type { RouterHistory } from '@tanstack/react-router';
 import { useLayoutEffect } from 'react';
 import { AppShell } from '@/components/app-shell.js';
-import { LoadingState } from '@/components/feedback.js';
+import { ShellSkeleton } from '@/components/skeleton.js';
 import { ErrorState } from '@/components/feedback.js';
 import { LoginPage } from '@/features/auth/login-page.js';
 import { ClientsPage } from '@/features/clients/clients-page.js';
@@ -24,6 +24,8 @@ import { ContractsPage } from '@/features/contracts/contracts-page.js';
 import { DashboardPage } from '@/features/dashboard/dashboard-page.js';
 import { ProfilePage } from '@/features/profile/profile-page.js';
 import { ReservationsPage } from '@/features/reservations/reservations-page.js';
+import { UsersPage } from '@/features/users/users-page.js';
+import { CategoriesPage } from '@/features/categories/categories-page.js';
 import { VehiclesPage } from '@/features/vehicles/vehicles-page.js';
 import { api, errorMessage, setUnauthorizedHandler } from '@/lib/api.js';
 import { createQueryClient } from '@/lib/query-client.js';
@@ -62,7 +64,7 @@ function AuthenticatedLayout() {
     }
   }, [me.data, router]);
 
-  if (me.isLoading) return <LoadingState label="Checking access…" />;
+  if (me.isLoading) return <ShellSkeleton />;
   if (me.isError) {
     return (
       <div className="p-section">
@@ -74,7 +76,7 @@ function AuthenticatedLayout() {
     );
   }
   if (!me.data || me.data.role !== 'ADMIN') {
-    return <LoadingState label="Checking access…" />;
+    return <ShellSkeleton />;
   }
 
   return (
@@ -126,6 +128,11 @@ export function createAppRouter(history?: RouterHistory) {
     path: '/vehicles',
     component: VehiclesPage,
   });
+  const categoriesRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/categories',
+    component: CategoriesPage,
+  });
   const reservationsRoute = createRoute({
     getParentRoute: () => authenticatedRoute,
     path: '/reservations',
@@ -141,6 +148,11 @@ export function createAppRouter(history?: RouterHistory) {
     path: '/clients',
     component: ClientsPage,
   });
+  const usersRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/users',
+    component: UsersPage,
+  });
   const profileRoute = createRoute({
     getParentRoute: () => authenticatedRoute,
     path: '/profile',
@@ -153,9 +165,11 @@ export function createAppRouter(history?: RouterHistory) {
     authenticatedRoute.addChildren([
       dashboardRoute,
       vehiclesRoute,
+      categoriesRoute,
       reservationsRoute,
       contractsRoute,
       clientsRoute,
+      usersRoute,
       profileRoute,
     ]),
   ]);

@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
+  insertCategory,
   insertUser,
   login,
   multipart,
@@ -12,6 +13,7 @@ import type { AppInstance } from '../../types.js';
 const context = useTestApp();
 let app: AppInstance;
 let adminToken: string;
+let categoryId: string;
 
 beforeEach(async () => {
   app = context.current().app;
@@ -26,15 +28,20 @@ beforeEach(async () => {
     role: 'CLIENT',
   });
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
+  categoryId = insertCategory(app);
 });
 
-const vehiclePayload = {
-  licensePlate: 'abc123',
-  brand: 'Toyota',
-  model: 'Corolla',
-  year: 2024,
-  dailyRate: 4500,
-};
+function vehicleBody(extra: Record<string, unknown> = {}) {
+  return {
+    licensePlate: 'abc123',
+    brand: 'Toyota',
+    model: 'Corolla',
+    year: 2024,
+    dailyRate: 4500,
+    categoryId,
+    ...extra,
+  };
+}
 
 it('lets an admin manage vehicles and keeps the catalog public', async () => {
   const clientToken = await login(app, 'client@rentflow.local', 'password123');
@@ -42,14 +49,14 @@ it('lets an admin manage vehicles and keeps the catalog public', async () => {
     method: 'POST',
     url: '/api/v1/vehicles',
     headers: bearer(clientToken),
-    payload: vehiclePayload,
+    payload: vehicleBody(),
   });
   expect(forbidden.statusCode).toBe(403);
 
   const unauthenticated = await app.inject({
     method: 'POST',
     url: '/api/v1/vehicles',
-    payload: vehiclePayload,
+    payload: vehicleBody(),
   });
   expect(unauthenticated.statusCode).toBe(401);
 
@@ -57,7 +64,7 @@ it('lets an admin manage vehicles and keeps the catalog public', async () => {
     method: 'POST',
     url: '/api/v1/vehicles',
     headers: bearer(adminToken),
-    payload: vehiclePayload,
+    payload: vehicleBody(),
   });
   expect(created.statusCode).toBe(201);
   expect(created.json()).toMatchObject({
@@ -102,7 +109,7 @@ it('registers a vehicle from a pasted image url', async () => {
     method: 'POST',
     url: '/api/v1/vehicles',
     headers: bearer(adminToken),
-    payload: { ...vehiclePayload, imageUrl: 'https://cdn.example/car.jpg' },
+    payload: vehicleBody({ imageUrl: 'https://cdn.example/car.jpg' }),
   });
 
   expect(created.statusCode).toBe(201);
@@ -116,6 +123,7 @@ it('registers a vehicle from an image file and serves that url', async () => {
     { name: 'model', value: 'Corolla' },
     { name: 'year', value: '2024' },
     { name: 'dailyRate', value: '4500' },
+    { name: 'categoryId', value: categoryId },
     {
       name: 'image',
       value: tinyPng,
@@ -139,4 +147,51 @@ it('registers a vehicle from an image file and serves that url', async () => {
   expect(image.statusCode).toBe(200);
   expect(image.headers['content-type']).toContain('image/png');
   expect(image.rawPayload.equals(tinyPng)).toBe(true);
+});
+
+it('rejects a new inactive category and keeps one already assigned', async () => {
+  const inactiveId = insertCategory(app, {
+    name: 'Pickup',
+    status: 'INACTIVE',
+  });
+  const rejected = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ licensePlate: 'inact1', categoryId: inactiveId }),
+  });
+  expect(rejected.statusCode).toBe(400);
+
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ licensePlate: 'keep01' }),
+  });
+  expect(created.statusCode).toBe(201);
+
+  const retired = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/vehicle-categories/${categoryId}`,
+    headers: bearer(adminToken),
+    payload: { status: 'INACTIVE' },
+  });
+  expect(retired.statusCode).toBe(200);
+
+  const kept = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/vehicles/${created.json().id}`,
+    headers: bearer(adminToken),
+    payload: { brand: 'Honda' },
+  });
+  expect(kept.statusCode).toBe(200);
+  expect(kept.json().categoryId).toBe(categoryId);
+
+  const switched = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/vehicles/${created.json().id}`,
+    headers: bearer(adminToken),
+    payload: { categoryId: inactiveId },
+  });
+  expect(switched.statusCode).toBe(400);
 });

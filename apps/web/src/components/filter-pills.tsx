@@ -13,7 +13,7 @@ export function FilterPills<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex flex-wrap gap-gutter-sm"
+      className="-mx-gutter-lg flex gap-gutter-sm overflow-x-auto px-gutter-lg pb-gutter-xs md:mx-0 md:flex-wrap md:overflow-visible md:px-0"
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -25,8 +25,8 @@ export function FilterPills<T extends string>({
             onClick={() => onChange(option.value)}
             className={
               selected
-                ? 'rounded-full bg-primary px-gutter-lg py-gutter-sm font-headline text-label-md text-on-primary shadow-none'
-                : 'rounded-full border border-surface-container-high bg-surface-container px-gutter-lg py-gutter-sm font-body text-label-md text-on-surface-variant shadow-none hover:bg-surface-container-high hover:text-on-surface'
+                ? 'shrink-0 rounded-full bg-primary px-gutter-md py-gutter-xs font-body text-label-sm text-on-primary shadow-none'
+                : 'shrink-0 rounded-full border border-surface-container-high bg-surface-container px-gutter-md py-gutter-xs font-body text-label-sm text-on-surface-variant shadow-none hover:bg-surface-container-high hover:text-on-surface'
             }
           >
             {option.label}

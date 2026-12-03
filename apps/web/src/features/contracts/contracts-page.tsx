@@ -7,7 +7,9 @@ import type {
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/button.js';
-import { EmptyState, ErrorState, LoadingState } from '@/components/feedback.js';
+import { EmptyState, ErrorState } from '@/components/feedback.js';
+import { ResponsiveRecords } from '@/components/responsive-records.js';
+import { DetailSkeleton, ListSkeleton } from '@/components/skeleton.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
 import { Table, Td, Th, THead } from '@/components/table.js';
 import { api, errorMessage, fetchContractPdf } from '@/lib/api.js';
@@ -56,7 +58,9 @@ export function ContractsPage() {
         title="Signed Contracts Audit"
         description="Inspect signatures, driver licenses, and the generated agreement."
       />
-      {isLoading ? <LoadingState label="Loading contracts…" /> : null}
+      {isLoading ? (
+        <ListSkeleton label="Loading contracts…" columns={5} />
+      ) : null}
       {error ? (
         <ErrorState
           message={errorMessage(error)}
@@ -76,58 +80,97 @@ export function ContractsPage() {
       {!isLoading && !error && rows.length > 0 ? (
         <div className="grid items-start gap-gutter-xl xl:grid-cols-12">
           <Panel className="xl:col-span-7">
-            <Table>
-              <THead>
-                <Th>Contract ID</Th>
-                <Th>Client</Th>
-                <Th>Vehicle</Th>
-                <Th>Signed Date</Th>
-                <Th>Status</Th>
-              </THead>
-              <tbody className="divide-y divide-surface-container-high">
-                {rows.map((contract) => {
-                  const reservation = reservationById.get(
-                    contract.reservationId,
-                  );
-                  const client = reservation
-                    ? userById.get(reservation.userId)
-                    : undefined;
-                  const selected = contract.id === activeId;
-                  return (
-                    <tr
-                      key={contract.id}
+            <ResponsiveRecords
+              table={
+                <Table>
+                  <THead>
+                    <Th>Contract ID</Th>
+                    <Th>Client</Th>
+                    <Th>Vehicle</Th>
+                    <Th>Signed Date</Th>
+                    <Th>Status</Th>
+                  </THead>
+                  <tbody className="divide-y divide-surface-container-high">
+                    {rows.map((contract) => {
+                      const reservation = reservationById.get(
+                        contract.reservationId,
+                      );
+                      const client = reservation
+                        ? userById.get(reservation.userId)
+                        : undefined;
+                      const selected = contract.id === activeId;
+                      return (
+                        <tr
+                          key={contract.id}
+                          className={
+                            selected ? 'bg-surface-container-high' : undefined
+                          }
+                        >
+                          <Td>
+                            <button
+                              type="button"
+                              className="font-mono text-mono-md text-primary tabular-nums"
+                              onClick={() => setSelectedId(contract.id)}
+                            >
+                              {shortId(contract.id)}
+                            </button>
+                          </Td>
+                          <Td className="font-headline text-title-md">
+                            {client?.fullName ?? 'Unknown client'}
+                          </Td>
+                          <Td className="text-on-surface-variant">
+                            {reservation
+                              ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
+                              : 'Unknown vehicle'}
+                          </Td>
+                          <Td className="tabular-nums text-on-surface-variant">
+                            {formatDate(contract.signedAt)}
+                          </Td>
+                          <Td>
+                            <StatusBadge status="SIGNED" />
+                          </Td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </Table>
+              }
+              cards={rows.map((contract) => {
+                const reservation = reservationById.get(contract.reservationId);
+                const client = reservation
+                  ? userById.get(reservation.userId)
+                  : undefined;
+                const selected = contract.id === activeId;
+                return (
+                  <li key={contract.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(contract.id)}
                       className={
-                        selected ? 'bg-surface-container-high' : undefined
+                        selected
+                          ? 'flex w-full flex-col gap-gutter-sm bg-surface-container-high px-gutter-lg py-gutter-lg text-left'
+                          : 'flex w-full flex-col gap-gutter-sm px-gutter-lg py-gutter-lg text-left'
                       }
                     >
-                      <Td>
-                        <button
-                          type="button"
-                          className="font-mono text-mono-md text-primary tabular-nums"
-                          onClick={() => setSelectedId(contract.id)}
-                        >
-                          {shortId(contract.id)}
-                        </button>
-                      </Td>
-                      <Td className="font-headline text-title-md">
-                        {client?.fullName ?? 'Unknown client'}
-                      </Td>
-                      <Td className="text-on-surface-variant">
+                      <div className="flex items-start justify-between gap-gutter-md">
+                        <p className="min-w-0 font-headline text-title-md">
+                          {client?.fullName ?? 'Unknown client'}
+                        </p>
+                        <StatusBadge status="SIGNED" />
+                      </div>
+                      <p className="font-body text-body-md text-on-surface-variant">
                         {reservation
                           ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
                           : 'Unknown vehicle'}
-                      </Td>
-                      <Td className="tabular-nums text-on-surface-variant">
-                        {formatDate(contract.signedAt)}
-                      </Td>
-                      <Td>
-                        <StatusBadge status="SIGNED" />
-                      </Td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </Table>
+                      </p>
+                      <p className="font-mono text-mono-md text-primary tabular-nums">
+                        {shortId(contract.id)} · {formatDate(contract.signedAt)}
+                      </p>
+                    </button>
+                  </li>
+                );
+              })}
+            />
           </Panel>
           {activeId ? (
             <Inspection
@@ -201,14 +244,14 @@ function Inspection({
   return (
     <aside
       aria-label="Contract inspection"
-      className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-xl xl:col-span-5"
+      className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl xl:col-span-5"
     >
-      <header className="flex items-start justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
-        <div>
+      <header className="flex flex-col gap-gutter-sm border-b border-surface-container-high pb-gutter-md sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <p className="font-mono text-mono-md text-primary tabular-nums">
             {shortId(contractId)}
           </p>
-          <h2 className="font-display text-headline-md">
+          <h2 className="font-display text-headline-md break-words">
             {client?.fullName ?? 'Unknown client'}
             {reservation
               ? ` · ${reservation.vehicle.brand} ${reservation.vehicle.model}`
@@ -217,7 +260,7 @@ function Inspection({
         </div>
         <StatusBadge status="SIGNED" />
       </header>
-      {detail.isLoading ? <LoadingState label="Loading contract…" /> : null}
+      {detail.isLoading ? <DetailSkeleton label="Loading contract…" /> : null}
       {detail.error ? (
         <ErrorState
           message={errorMessage(detail.error)}

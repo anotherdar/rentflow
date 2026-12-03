@@ -17,7 +17,7 @@ it('converts the daily rate from dollars to cents', () => {
       year: '2024',
       dailyRate: '45.5',
       status: 'AVAILABLE',
-      category: 'SEDAN',
+      categoryId: 'cat-sedan',
     }).dailyRate,
   ).toBe(4550);
 });
@@ -36,8 +36,31 @@ it('requires a license plate before saving', async () => {
   ).toBeInTheDocument();
 });
 
+const categories = [
+  {
+    id: 'cat-sedan',
+    name: 'Sedan',
+    description: '',
+    status: 'ACTIVE',
+    vehicleCount: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'cat-suv',
+    name: 'SUV',
+    description: '',
+    status: 'ACTIVE',
+    vehicleCount: 0,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
 it('submits a new vehicle in API cents', async () => {
   const calls = installFetch([
+    {
+      match: (url) => url.endsWith('/vehicle-categories'),
+      body: categories,
+    },
     {
       method: 'POST',
       match: (url) => url.endsWith('/vehicles'),
@@ -58,10 +81,18 @@ it('submits a new vehicle in API cents', async () => {
   await user.type(screen.getByLabelText('Brand'), 'Polestar');
   await user.type(screen.getByLabelText('Model'), '4');
   await user.type(screen.getByLabelText('Daily Rate ($/day)'), '95');
+  expect(
+    await screen.findByRole('option', { name: 'Sedan' }),
+  ).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Save Vehicle' }));
 
-  await waitFor(() => expect(calls).toHaveLength(1));
-  const body = JSON.parse(String(calls[0]?.init?.body));
+  await waitFor(() =>
+    expect(calls.filter((call) => call.init?.method === 'POST')).toHaveLength(
+      1,
+    ),
+  );
+  const post = calls.find((call) => call.init?.method === 'POST');
+  const body = JSON.parse(String(post?.init?.body));
   expect(body).toMatchObject({
     licensePlate: '9RF-4021',
     brand: 'Polestar',
@@ -69,13 +100,17 @@ it('submits a new vehicle in API cents', async () => {
     year: 2026,
     dailyRate: 9500,
     status: 'AVAILABLE',
-    category: 'SEDAN',
+    categoryId: 'cat-sedan',
     imageUrl: null,
   });
 });
 
 it('sends a studio photo as a file', async () => {
   const calls = installFetch([
+    {
+      match: (url) => url.endsWith('/vehicle-categories'),
+      body: categories,
+    },
     {
       method: 'POST',
       match: (url) => url.endsWith('/vehicles'),
@@ -95,17 +130,25 @@ it('sends a studio photo as a file', async () => {
   await user.type(screen.getByLabelText('Brand'), 'Polestar');
   await user.type(screen.getByLabelText('Model'), '4');
   await user.type(screen.getByLabelText('Daily Rate ($/day)'), '95');
-  await user.selectOptions(screen.getByLabelText('Category'), 'SUV');
+  expect(
+    await screen.findByRole('option', { name: 'SUV' }),
+  ).toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText('Category'), 'cat-suv');
   await user.upload(
     screen.getByLabelText('Upload Vehicle Studio Photo'),
     new File(['photo'], 'studio.png', { type: 'image/png' }),
   );
   await user.click(screen.getByRole('button', { name: 'Save Vehicle' }));
 
-  await waitFor(() => expect(calls).toHaveLength(1));
-  const body = calls[0]?.init?.body;
+  await waitFor(() =>
+    expect(calls.filter((call) => call.init?.method === 'POST')).toHaveLength(
+      1,
+    ),
+  );
+  const post = calls.find((call) => call.init?.method === 'POST');
+  const body = post?.init?.body;
   expect(body).toBeInstanceOf(FormData);
   const form = body as FormData;
-  expect(form.get('category')).toBe('SUV');
+  expect(form.get('categoryId')).toBe('cat-suv');
   expect(form.get('image')).toBeInstanceOf(File);
 });

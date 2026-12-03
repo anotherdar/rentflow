@@ -1,7 +1,7 @@
 import type {
   ReservationStatus,
   UserRole,
-  VehicleCategory,
+  VehicleCategoryStatus,
   VehicleStatus,
 } from './domain.js';
 
@@ -20,6 +20,15 @@ export type AuthResult = {
   user: PublicUser;
 };
 
+export type VehicleCategory = {
+  id: string;
+  name: string;
+  description: string;
+  status: VehicleCategoryStatus;
+  vehicleCount: number;
+  createdAt: string;
+};
+
 export type Vehicle = {
   id: string;
   licensePlate: string;
@@ -28,7 +37,7 @@ export type Vehicle = {
   year: number;
   dailyRate: number;
   status: VehicleStatus;
-  category: VehicleCategory;
+  categoryId: string;
   imageUrl: string | null;
   createdAt: string;
 };

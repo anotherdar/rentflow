@@ -1,0 +1,416 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Categories — RentFlow Back Office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Fixed Sidebar Navigation -->
+    <aside class="w-56 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+          <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
+            <img src="data:image/png;base64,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" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Back Office</span>
+          </div>
+        </div>
+
+        <nav aria-label="Sidebar navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="#fleet" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md">Fleet</span>
+          </a>
+          <a href="#categories" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">category</span>
+            <span data-design-text-token="label-lg">Categories</span>
+          </a>
+          <a href="#reservations" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">event_note</span>
+            <span data-design-text-token="label-md">Reservations</span>
+          </a>
+          <a href="#contracts" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Contracts</span>
+          </a>
+          <a href="#clients" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Clients</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-surface-container-high pt-gutter-md">
+        <a href="#logout" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-xl min-w-0">
+      <!-- Header -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Vehicle Categories</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Organize fleet classifications and category status</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="w-60 relative flex items-center">
+            <span class="material-symbols-outlined text-on-surface-variant absolute left-gutter-md pointer-events-none text-title-md" aria-hidden="true">search</span>
+            <input id="category-search" type="search" placeholder="Search categories..." aria-label="Search vehicle categories" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+          </label>
+
+          <button id="new-category-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">New Category</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Categories Table + Inline Add / Edit Drawer -->
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-gutter-lg items-start">
+        <!-- Categories Data Table (#1E1E1E flat container) -->
+        <section aria-label="Vehicle categories table" class="bg-surface-container border border-surface-container-high rounded-md shadow-none overflow-hidden min-w-0">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-surface-container-high text-on-surface-variant">
+                  <th class="px-gutter-sm py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Icon</th>
+                  <th class="px-gutter-sm py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Category</th>
+                  <th class="px-gutter-sm py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Description</th>
+                  <th class="px-gutter-sm py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Assigned</th>
+                  <th class="px-gutter-sm py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Status</th>
+                  <th class="px-gutter-sm py-gutter-md font-label text-label-sm uppercase text-right" data-design-text-token="label-sm">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="categories-tbody" class="divide-y divide-surface-container-high">
+                <!-- Row 1: Sedan -->
+                <tr class="category-row" data-name="Sedan" data-desc="4-door comfortable city &amp; highway cars" data-rate="50" data-status="Active">
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="w-10 h-8 rounded bg-surface border border-surface-container-high flex items-center justify-center" aria-hidden="true">
+                      <svg width="26" height="14" viewBox="0 0 32 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 10C2 8.8 2.9 8 4 8H27C28.7 8 30 9.1 30 10.5V12H2V10Z" fill="#FFAA00"></path>
+                        <path d="M7 8L10.5 3.5C11.1 2.8 12 2.5 13 2.5H20.5C21.6 2.5 22.6 3 23.2 3.9L26 8H7Z" fill="#FFAA00"></path>
+                        <circle cx="8" cy="12.5" r="2.5" fill="#121212" stroke="#FFAA00" stroke-width="1.5"></circle>
+                        <circle cx="24" cy="12.5" r="2.5" fill="#121212" stroke="#FFAA00" stroke-width="1.5"></circle>
+                      </svg>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Sedan</td>
+                  <td class="px-gutter-sm py-gutter-md font-body text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">4-door comfortable city &amp; highway cars</td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-surface-container-high text-on-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums" data-design-text-token="label-sm">12 vehicles</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Active</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="edit-cat-btn w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-outline-variant text-on-surface transition-colors duration-state-change ease-state-change" aria-label="Edit Sedan">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-error hover:text-on-error text-on-surface-variant transition-colors duration-state-change ease-state-change" aria-label="Delete Sedan">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2: SUV -->
+                <tr class="category-row" data-name="SUV" data-desc="Spacious all-weather family &amp; cargo utility" data-rate="95" data-status="Active">
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="w-10 h-8 rounded bg-surface border border-surface-container-high flex items-center justify-center" aria-hidden="true">
+                      <svg width="26" height="14" viewBox="0 0 32 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 7.5C2 6.7 2.7 6 3.5 6H27.5C28.9 6 30 7.1 30 8.5V12H2V7.5Z" fill="#FFAA00"></path>
+                        <path d="M5 6L7.5 2H22.5C23.6 2 24.6 2.7 25 3.7L26 6H5Z" fill="#FFAA00"></path>
+                        <circle cx="8" cy="12.5" r="2.5" fill="#121212" stroke="#FFAA00" stroke-width="1.5"></circle>
+                        <circle cx="24" cy="12.5" r="2.5" fill="#121212" stroke="#FFAA00" stroke-width="1.5"></circle>
+                      </svg>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">SUV</td>
+                  <td class="px-gutter-sm py-gutter-md font-body text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">Spacious all-weather family &amp; cargo utility</td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-surface-container-high text-on-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums" data-design-text-token="label-sm">14 vehicles</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Active</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="edit-cat-btn w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-outline-variant text-on-surface transition-colors duration-state-change ease-state-change" aria-label="Edit SUV">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-error hover:text-on-error text-on-surface-variant transition-colors duration-state-change ease-state-change" aria-label="Delete SUV">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Compact -->
+                <tr class="category-row" data-name="Compact" data-desc="Agile electric &amp; urban hatchbacks" data-rate="42" data-status="Active">
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="w-10 h-8 rounded bg-surface border border-surface-container-high flex items-center justify-center" aria-hidden="true">
+                      <svg width="24" height="14" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 9C3 7.9 3.9 7 5 7H23C24.7 7 26 8.3 26 10V12H3V9Z" fill="#FFAA00"></path>
+                        <path d="M6.5 7L9.5 3H18.5C19.6 3 20.6 3.7 21 4.7L22 7H6.5Z" fill="#FFAA00"></path>
+                        <circle cx="8" cy="12.5" r="2.3" fill="#121212" stroke="#FFAA00" stroke-width="1.5"></circle>
+                        <circle cx="20.5" cy="12.5" r="2.3" fill="#121212" stroke="#FFAA00" stroke-width="1.5"></circle>
+                      </svg>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Compact</td>
+                  <td class="px-gutter-sm py-gutter-md font-body text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">Agile electric &amp; urban hatchbacks</td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-surface-container-high text-on-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums" data-design-text-token="label-sm">11 vehicles</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Active</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="edit-cat-btn w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-outline-variant text-on-surface transition-colors duration-state-change ease-state-change" aria-label="Edit Compact">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-error hover:text-on-error text-on-surface-variant transition-colors duration-state-change ease-state-change" aria-label="Delete Compact">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Pickup -->
+                <tr class="category-row" data-name="Pickup" data-desc="Heavy-duty utility &amp; open-bed haulers" data-rate="88" data-status="Inactive">
+                  <td class="px-gutter-sm py-gutter-md">
+                    <div class="w-10 h-8 rounded bg-surface border border-surface-container-high flex items-center justify-center" aria-hidden="true">
+                      <svg width="26" height="14" viewBox="0 0 32 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M2 7H17V12H2V7Z" fill="#ADABAA"></path>
+                        <path d="M17 3H23.5C24.5 3 25.4 3.6 25.8 4.5L27 7H30V12H17V3Z" fill="#ADABAA"></path>
+                        <circle cx="8" cy="12.5" r="2.5" fill="#121212" stroke="#ADABAA" stroke-width="1.5"></circle>
+                        <circle cx="24" cy="12.5" r="2.5" fill="#121212" stroke="#ADABAA" stroke-width="1.5"></circle>
+                      </svg>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Pickup</td>
+                  <td class="px-gutter-sm py-gutter-md font-body text-body-sm text-on-surface-variant max-w-xs" data-design-text-token="body-sm">Heavy-duty utility &amp; open-bed haulers</td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-surface-container-high text-on-surface px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm tabular-nums" data-design-text-token="label-sm">8 vehicles</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md whitespace-nowrap">
+                    <span class="inline-flex items-center bg-surface-container-high text-on-surface-variant px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Inactive</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-md text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-gutter-xs">
+                      <button type="button" class="edit-cat-btn w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-outline-variant text-on-surface transition-colors duration-state-change ease-state-change" aria-label="Edit Pickup">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                      </button>
+                      <button type="button" class="w-8 h-8 inline-flex items-center justify-center rounded bg-surface-container-high hover:bg-error hover:text-on-error text-on-surface-variant transition-colors duration-state-change ease-state-change" aria-label="Delete Pickup">
+                        <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Right Inline Side Panel: Add / Edit Category -->
+        <aside aria-labelledby="drawer-title" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between gap-gutter-sm border-b border-surface-container-high pb-gutter-md">
+            <h2 id="drawer-title" class="font-display text-title-md text-on-surface" data-design-text-token="title-md">Add / Edit Category</h2>
+            <span class="font-mono text-mono-md text-primary" data-design-text-token="mono-md">EDIT</span>
+          </header>
+
+          <form id="category-form" class="flex flex-col gap-gutter-md" onsubmit="return false;">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Category Name</span>
+              <input id="cat-name-input" type="text" value="Sedan" placeholder="e.g. Sedan" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Short Description</span>
+              <textarea id="cat-desc-input" rows="3" placeholder="Brief classification summary..." class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none resize-none">4-door comfortable city &amp; highway cars</textarea>
+            </label>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Status</span>
+              <div class="grid grid-cols-2 gap-gutter-xs bg-surface border border-surface-container-high p-gutter-xs rounded" role="group" aria-label="Category status">
+                <button type="button" id="status-active-btn" aria-pressed="true" class="py-gutter-xs px-gutter-sm rounded font-label text-label-md bg-success-container text-on-success-container transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Active</span>
+                </button>
+                <button type="button" id="status-inactive-btn" aria-pressed="false" class="py-gutter-xs px-gutter-sm rounded font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Inactive</span>
+                </button>
+              </div>
+            </div>
+
+            <footer class="flex items-center gap-gutter-sm pt-gutter-md border-t border-surface-container-high">
+              <button id="cancel-cat-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface border border-outline-variant font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Cancel</span>
+              </button>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="flex-1 inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+                <span data-design-text-token="label-lg">Save Category</span>
+              </button>
+            </footer>
+          </form>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('category-search');
+      const rows = Array.from(document.querySelectorAll('.category-row'));
+      const nameInput = document.getElementById('cat-name-input');
+      const descInput = document.getElementById('cat-desc-input');
+      const activeBtn = document.getElementById('status-active-btn');
+      const inactiveBtn = document.getElementById('status-inactive-btn');
+
+      function setStatusToggle(status) {
+        const isActive = status === 'Active';
+        activeBtn.setAttribute('aria-pressed', String(isActive));
+        inactiveBtn.setAttribute('aria-pressed', String(!isActive));
+        activeBtn.className = isActive
+          ? 'py-gutter-xs px-gutter-sm rounded font-label text-label-md bg-success-container text-on-success-container transition-colors duration-state-change ease-state-change'
+          : 'py-gutter-xs px-gutter-sm rounded font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change';
+        inactiveBtn.className = !isActive
+          ? 'py-gutter-xs px-gutter-sm rounded font-label text-label-md bg-surface-container-high text-on-surface transition-colors duration-state-change ease-state-change'
+          : 'py-gutter-xs px-gutter-sm rounded font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change';
+      }
+
+      activeBtn.addEventListener('click', () => setStatusToggle('Active'));
+      inactiveBtn.addEventListener('click', () => setStatusToggle('Inactive'));
+
+      document.querySelectorAll('.edit-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const row = btn.closest('.category-row');
+          nameInput.value = row.dataset.name;
+          descInput.value = row.dataset.desc;
+          setStatusToggle(row.dataset.status);
+        });
+      });
+
+      document.getElementById('new-category-btn').addEventListener('click', () => {
+        nameInput.value = '';
+        descInput.value = '';
+        setStatusToggle('Active');
+        nameInput.focus();
+      });
+
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        rows.forEach((row) => {
+          const match = !q || row.dataset.name.toLowerCase().includes(q) || row.dataset.desc.toLowerCase().includes(q);
+          row.classList.toggle('hidden', !match);
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

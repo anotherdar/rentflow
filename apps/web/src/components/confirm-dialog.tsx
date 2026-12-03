@@ -32,15 +32,21 @@ export function ConfirmDialog({
           {error}
         </p>
       ) : null}
-      <footer className="flex justify-end gap-gutter-md">
+      <footer className="flex flex-col-reverse gap-gutter-sm sm:flex-row sm:justify-end">
         <Button
           variant="secondary"
+          className="w-full sm:w-auto"
           onClick={() => onOpenChange(false)}
           disabled={pending}
         >
           Cancel
         </Button>
-        <Button variant="danger" onClick={onConfirm} disabled={pending}>
+        <Button
+          variant="danger"
+          className="w-full sm:w-auto"
+          onClick={onConfirm}
+          disabled={pending}
+        >
           {pending ? 'Working…' : confirmLabel}
         </Button>
       </footer>

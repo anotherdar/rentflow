@@ -1,7 +1,7 @@
 import { createReadStream } from 'node:fs';
 import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
-import type { VehicleCategory, VehicleStatus } from '@rentflow/shared';
+import type { VehicleStatus } from '@rentflow/shared';
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
@@ -28,8 +28,6 @@ const vehicleStatuses = new Set<VehicleStatus>([
   'MAINTENANCE',
 ]);
 
-const vehicleCategories = new Set<VehicleCategory>(['SEDAN', 'SUV', 'COMPACT']);
-
 async function readVehicleForm(request: FastifyRequest) {
   const fields = new Map<string, string>();
   let image: { buffer: Buffer; mime: string } | null = null;
@@ -47,7 +45,7 @@ async function readVehicleForm(request: FastifyRequest) {
   const year = Number(fields.get('year'));
   const dailyRate = Number(fields.get('dailyRate'));
   const status = fields.get('status');
-  const category = fields.get('category');
+  const categoryId = fields.get('categoryId');
   if (
     !fields.get('licensePlate') ||
     !fields.get('brand') ||
@@ -55,8 +53,7 @@ async function readVehicleForm(request: FastifyRequest) {
     !Number.isInteger(year) ||
     !Number.isInteger(dailyRate) ||
     (status !== undefined && !vehicleStatuses.has(status as VehicleStatus)) ||
-    (category !== undefined &&
-      !vehicleCategories.has(category as VehicleCategory))
+    categoryId === ''
   ) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Vehicle data is invalid');
   }
@@ -68,7 +65,7 @@ async function readVehicleForm(request: FastifyRequest) {
     year,
     dailyRate,
     status: status as VehicleStatus | undefined,
-    category: category as VehicleCategory | undefined,
+    categoryId,
     imageUrl: fields.get('imageUrl') || null,
     image,
   };
@@ -217,7 +214,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
         year: form.year,
         dailyRate: form.dailyRate,
         status: form.status,
-        category: form.category,
+        categoryId: form.categoryId,
         imageUrl: form.image
           ? `/api/v1/vehicles/${request.params.id}/image`
           : form.imageUrl,

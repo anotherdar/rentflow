@@ -11,12 +11,6 @@ export const VehicleStatusSchema = Type.Union([
   Type.Literal('MAINTENANCE'),
 ]);
 
-export const VehicleCategorySchema = Type.Union([
-  Type.Literal('SEDAN'),
-  Type.Literal('SUV'),
-  Type.Literal('COMPACT'),
-]);
-
 export const ReservationStatusSchema = Type.Union([
   Type.Literal('PENDING'),
   Type.Literal('APPROVED'),
@@ -55,7 +49,7 @@ export const VehicleSchema = Type.Object({
   year: Type.Integer(),
   dailyRate: Type.Integer({ description: 'Daily rate in USD cents' }),
   status: VehicleStatusSchema,
-  category: VehicleCategorySchema,
+  categoryId: Type.String(),
   imageUrl: Type.Union([Type.String(), Type.Null()]),
   createdAt: Type.String(),
 });

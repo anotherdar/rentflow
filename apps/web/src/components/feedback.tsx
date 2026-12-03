@@ -58,6 +58,7 @@ export function QueryBody({
   errorMessage,
   isEmpty,
   loadingLabel,
+  skeleton,
   emptyTitle,
   emptyDescription,
   onRetry,
@@ -68,12 +69,15 @@ export function QueryBody({
   errorMessage?: string;
   isEmpty: boolean;
   loadingLabel: string;
+  skeleton?: ReactNode;
   emptyTitle: string;
   emptyDescription: string;
   onRetry?: () => void;
   children: ReactNode;
 }) {
-  if (isLoading) return <LoadingState label={loadingLabel} />;
+  if (isLoading) {
+    return skeleton ?? <LoadingState label={loadingLabel} />;
+  }
   if (isError) {
     return (
       <ErrorState

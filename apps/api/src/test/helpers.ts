@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { users } from '@rentflow/database';
-import type { UserRole } from '@rentflow/shared';
+import { users, vehicleCategories } from '@rentflow/database';
+import type { UserRole, VehicleCategoryStatus } from '@rentflow/shared';
 import { afterEach } from 'vitest';
 import { buildApp, type BuildAppOptions } from '../app.js';
 import { hashPassword } from '../security/password.js';
@@ -49,6 +49,28 @@ export function useTestApp(): { current: () => TestContext } {
       return context;
     },
   };
+}
+
+export function insertCategory(
+  app: AppInstance,
+  input: {
+    name?: string;
+    status?: VehicleCategoryStatus;
+    description?: string;
+  } = {},
+): string {
+  const id = randomUUID();
+  app.db
+    .insert(vehicleCategories)
+    .values({
+      id,
+      name: input.name ?? 'Sedan',
+      description: input.description ?? '',
+      status: input.status ?? 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    })
+    .run();
+  return id;
 }
 
 export async function insertUser(

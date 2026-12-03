@@ -4,8 +4,8 @@ export type UserRole = (typeof userRoles)[number];
 export const vehicleStatuses = ['AVAILABLE', 'RENTED', 'MAINTENANCE'] as const;
 export type VehicleStatus = (typeof vehicleStatuses)[number];
 
-export const vehicleCategories = ['SEDAN', 'SUV', 'COMPACT'] as const;
-export type VehicleCategory = (typeof vehicleCategories)[number];
+export const vehicleCategoryStatuses = ['ACTIVE', 'INACTIVE'] as const;
+export type VehicleCategoryStatus = (typeof vehicleCategoryStatuses)[number];
 
 export const reservationStatuses = [
   'PENDING',

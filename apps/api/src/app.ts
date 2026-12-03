@@ -9,6 +9,7 @@ import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerContractRoutes } from './modules/contracts/routes.js';
 import { registerReservationRoutes } from './modules/reservations/routes.js';
 import { registerUserRoutes } from './modules/users/routes.js';
+import { registerVehicleCategoryRoutes } from './modules/vehicle-categories/routes.js';
 import { registerVehicleRoutes } from './modules/vehicles/routes.js';
 import { registerErrorHandler } from './plugins/error-handler.js';
 import { registerSwagger } from './plugins/swagger.js';
@@ -90,6 +91,7 @@ export function buildApp(options: BuildAppOptions = {}): AppInstance {
     (instance) => {
       registerAuthRoutes(instance);
       registerUserRoutes(instance);
+      registerVehicleCategoryRoutes(instance);
       registerVehicleRoutes(instance);
       registerReservationRoutes(instance);
       registerContractRoutes(instance);

@@ -34,7 +34,7 @@ export const corolla: Vehicle = {
   year: 2024,
   dailyRate: 4500,
   status: 'AVAILABLE',
-  category: 'SEDAN',
+  categoryId: 'category-sedan',
   imageUrl: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 };
@@ -47,7 +47,7 @@ export const transit: Vehicle = {
   year: 2022,
   dailyRate: 8000,
   status: 'MAINTENANCE',
-  category: 'SUV',
+  categoryId: 'category-suv',
   imageUrl: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 };

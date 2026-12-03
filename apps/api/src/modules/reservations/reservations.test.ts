@@ -1,5 +1,11 @@
 import { beforeEach, expect, it } from 'vitest';
-import { bearer, insertUser, login, useTestApp } from '../../test/helpers.js';
+import {
+  bearer,
+  insertCategory,
+  insertUser,
+  login,
+  useTestApp,
+} from '../../test/helpers.js';
 import type { AppInstance } from '../../types.js';
 
 const context = useTestApp();
@@ -7,6 +13,7 @@ let app: AppInstance;
 let adminToken: string;
 let clientToken: string;
 let otherToken: string;
+let categoryId: string;
 
 async function createVehicle(
   status = 'AVAILABLE',
@@ -23,6 +30,7 @@ async function createVehicle(
       year: 2024,
       dailyRate,
       status,
+      categoryId,
     },
   });
   expect(response.statusCode).toBe(201);
@@ -49,6 +57,7 @@ beforeEach(async () => {
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
   clientToken = await login(app, 'client@rentflow.local', 'password123');
   otherToken = await login(app, 'other@rentflow.local', 'password123');
+  categoryId = insertCategory(app);
 });
 
 it('validates dates, blocks unavailable vehicles, and calculates cost on the server', async () => {

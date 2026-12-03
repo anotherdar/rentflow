@@ -71,8 +71,25 @@ body,
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: #121212;
   color: #ffffff;
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+}
+
+@keyframes rentflow-skeleton {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.skeleton {
+  animation: rentflow-skeleton 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
 }

@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/button.js';
-import { ErrorState, LoadingState } from '@/components/feedback.js';
+import { ErrorState } from '@/components/feedback.js';
+import { ProfileSkeleton } from '@/components/skeleton.js';
 import { Field, Input } from '@/components/field.js';
 import { PageHeader } from '@/components/status.js';
 import { api, errorMessage } from '@/lib/api.js';
@@ -64,7 +65,7 @@ export function ProfilePage() {
     onSuccess: () => passwordForm.reset(),
   });
 
-  if (me.isLoading) return <LoadingState label="Loading profile…" />;
+  if (me.isLoading) return <ProfileSkeleton />;
   if (me.error || !me.data) {
     return (
       <ErrorState
@@ -81,8 +82,8 @@ export function ProfilePage() {
         description="Manage your administrator profile and Back Office password."
       />
       <div className="flex w-full max-w-2xl flex-col gap-gutter-xl">
-        <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-xl">
-          <div className="flex items-center justify-between border-b border-surface-container-high pb-gutter-md">
+        <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-surface-container-high pb-gutter-md">
             <h2 className="font-headline text-headline-md">Admin Profile</h2>
             <span className="inline-flex items-center rounded-full bg-primary-container px-gutter-md py-gutter-xs font-body text-label-sm uppercase text-on-primary-container">
               Administrator
@@ -105,11 +106,15 @@ export function ProfilePage() {
                 <Input value={me.data.email} readOnly aria-readonly="true" />
               </Field>
             </div>
-            <div className="flex items-center justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-md sm:flex-row sm:items-center sm:justify-between">
               <span className="font-body text-body-sm text-on-surface-variant">
                 Role: Administrator
               </span>
-              <Button type="submit" disabled={saveProfile.isPending}>
+              <Button
+                type="submit"
+                className="w-full sm:w-auto"
+                disabled={saveProfile.isPending}
+              >
                 {saveProfile.isPending ? 'Saving…' : 'Save Changes'}
               </Button>
             </div>
@@ -125,7 +130,7 @@ export function ProfilePage() {
             ) : null}
           </form>
         </section>
-        <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-xl">
+        <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl">
           <h2 className="border-b border-surface-container-high pb-gutter-md font-headline text-headline-md">
             Security and Password
           </h2>
@@ -170,8 +175,12 @@ export function ProfilePage() {
                 />
               </Field>
             </div>
-            <div className="flex justify-end">
-              <Button type="submit" disabled={changePassword.isPending}>
+            <div className="flex sm:justify-end">
+              <Button
+                type="submit"
+                className="w-full sm:w-auto"
+                disabled={changePassword.isPending}
+              >
                 {changePassword.isPending ? 'Updating…' : 'Update Password'}
               </Button>
             </div>

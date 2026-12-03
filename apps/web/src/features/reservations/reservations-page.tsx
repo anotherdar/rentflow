@@ -11,6 +11,8 @@ import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { FilterPills } from '@/components/filter-pills.js';
 import { Dialog } from '@/components/dialog.js';
+import { ResponsiveRecords } from '@/components/responsive-records.js';
+import { ListSkeleton } from '@/components/skeleton.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
 import { Table, Td, Th, THead } from '@/components/table.js';
 import { api, errorMessage } from '@/lib/api.js';
@@ -100,6 +102,7 @@ export function ReservationsPage() {
         errorMessage={error ? errorMessage(error) : undefined}
         isEmpty={!reservations.isLoading && rows.length === 0}
         loadingLabel="Loading reservations…"
+        skeleton={<ListSkeleton label="Loading reservations…" columns={6} />}
         emptyTitle="No reservations"
         emptyDescription="Nothing matches this status."
         onRetry={() => {
@@ -108,89 +111,127 @@ export function ReservationsPage() {
         }}
       >
         <Panel>
-          <Table>
-            <THead>
-              <Th>Reservation ID</Th>
-              <Th>Client Name</Th>
-              <Th>Vehicle and Plate</Th>
-              <Th>Date Range</Th>
-              <Th>Total Cost</Th>
-              <Th>Status</Th>
-              <Th className="text-right">Actions</Th>
-            </THead>
-            <tbody className="divide-y divide-surface-container-high">
-              {rows.map((reservation) => {
-                const client = names.get(reservation.userId);
-                return (
-                  <tr key={reservation.id}>
-                    <Td className="font-mono text-mono-md tabular-nums">
+          <ResponsiveRecords
+            table={
+              <Table>
+                <THead>
+                  <Th>Reservation ID</Th>
+                  <Th>Client Name</Th>
+                  <Th>Vehicle and Plate</Th>
+                  <Th>Date Range</Th>
+                  <Th>Total Cost</Th>
+                  <Th>Status</Th>
+                  <Th className="text-right">Actions</Th>
+                </THead>
+                <tbody className="divide-y divide-surface-container-high">
+                  {rows.map((reservation) => {
+                    const client = names.get(reservation.userId);
+                    return (
+                      <tr key={reservation.id}>
+                        <Td className="font-mono text-mono-md tabular-nums">
+                          <button
+                            type="button"
+                            className="text-primary"
+                            onClick={() => setSelected(reservation)}
+                          >
+                            {shortId(reservation.id)}
+                          </button>
+                        </Td>
+                        <Td className="font-headline text-title-md">
+                          {client?.fullName ?? 'Unknown client'}
+                        </Td>
+                        <Td className="text-on-surface-variant">
+                          {reservation.vehicle.brand}{' '}
+                          {reservation.vehicle.model} ·{' '}
+                          {reservation.vehicle.licensePlate}
+                        </Td>
+                        <Td className="tabular-nums text-on-surface-variant">
+                          {formatDateRange(
+                            reservation.startDate,
+                            reservation.endDate,
+                          )}
+                        </Td>
+                        <Td className="font-mono text-mono-md tabular-nums">
+                          {formatMoney(reservation.totalCost)}
+                        </Td>
+                        <Td>
+                          <StatusBadge status={reservation.status} />
+                        </Td>
+                        <Td className="text-right">
+                          <ReservationActions
+                            reservation={reservation}
+                            pending={
+                              approve.isPending &&
+                              approve.variables === reservation.id
+                            }
+                            onApprove={() => approve.mutate(reservation.id)}
+                            onReject={() => {
+                              reject.reset();
+                              setPendingAction({ kind: 'reject', reservation });
+                            }}
+                            onInspect={() => setSelected(reservation)}
+                          />
+                        </Td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </Table>
+            }
+            cards={rows.map((reservation) => {
+              const client = names.get(reservation.userId);
+              return (
+                <li
+                  key={reservation.id}
+                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+                >
+                  <div className="flex items-start justify-between gap-gutter-md">
+                    <div className="min-w-0">
+                      <p className="font-headline text-title-md">
+                        {client?.fullName ?? 'Unknown client'}
+                      </p>
                       <button
                         type="button"
-                        className="text-primary"
+                        className="font-mono text-mono-md text-primary"
                         onClick={() => setSelected(reservation)}
                       >
                         {shortId(reservation.id)}
                       </button>
-                    </Td>
-                    <Td className="font-headline text-title-md">
-                      {client?.fullName ?? 'Unknown client'}
-                    </Td>
-                    <Td className="text-on-surface-variant">
-                      {reservation.vehicle.brand} {reservation.vehicle.model} ·{' '}
-                      {reservation.vehicle.licensePlate}
-                    </Td>
-                    <Td className="tabular-nums text-on-surface-variant">
+                    </div>
+                    <StatusBadge status={reservation.status} />
+                  </div>
+                  <p className="font-body text-body-md text-on-surface-variant">
+                    {reservation.vehicle.brand} {reservation.vehicle.model} ·{' '}
+                    {reservation.vehicle.licensePlate}
+                  </p>
+                  <div className="flex items-center justify-between gap-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums">
+                    <span>
                       {formatDateRange(
                         reservation.startDate,
                         reservation.endDate,
                       )}
-                    </Td>
-                    <Td className="font-mono text-mono-md tabular-nums">
+                    </span>
+                    <span className="font-mono text-mono-md text-on-surface">
                       {formatMoney(reservation.totalCost)}
-                    </Td>
-                    <Td>
-                      <StatusBadge status={reservation.status} />
-                    </Td>
-                    <Td className="text-right">
-                      {reservation.status === 'PENDING' ? (
-                        <div className="inline-flex gap-gutter-xs">
-                          <Button
-                            variant="success"
-                            size="sm"
-                            disabled={approve.isPending}
-                            onClick={() => approve.mutate(reservation.id)}
-                          >
-                            {approve.isPending &&
-                            approve.variables === reservation.id
-                              ? 'Approving…'
-                              : 'Approve'}
-                          </Button>
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={() => {
-                              reject.reset();
-                              setPendingAction({ kind: 'reject', reservation });
-                            }}
-                          >
-                            Reject
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setSelected(reservation)}
-                        >
-                          Inspect
-                        </Button>
-                      )}
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+                    </span>
+                  </div>
+                  <ReservationActions
+                    reservation={reservation}
+                    pending={
+                      approve.isPending && approve.variables === reservation.id
+                    }
+                    stacked
+                    onApprove={() => approve.mutate(reservation.id)}
+                    onReject={() => {
+                      reject.reset();
+                      setPendingAction({ kind: 'reject', reservation });
+                    }}
+                    onInspect={() => setSelected(reservation)}
+                  />
+                </li>
+              );
+            })}
+          />
         </Panel>
       </QueryBody>
       <ReservationDetail
@@ -297,10 +338,11 @@ function ReservationDetail({
             <span className="text-on-surface-variant">Status</span>
             <StatusBadge status={reservation.status} />
           </div>
-          <div className="flex flex-wrap justify-end gap-gutter-sm border-t border-surface-container-high pt-gutter-md">
+          <div className="flex flex-col gap-gutter-sm border-t border-surface-container-high pt-gutter-md sm:flex-row sm:flex-wrap sm:justify-end">
             {reservation.status === 'APPROVED' ? (
               <Button
                 size="sm"
+                className="w-full sm:w-auto"
                 disabled={pending}
                 onClick={() => onStatus('ACTIVE')}
               >
@@ -310,6 +352,7 @@ function ReservationDetail({
             {reservation.status === 'ACTIVE' ? (
               <Button
                 size="sm"
+                className="w-full sm:w-auto"
                 disabled={pending}
                 onClick={() => onStatus('COMPLETED')}
               >
@@ -321,6 +364,7 @@ function ReservationDetail({
               <Button
                 variant="danger"
                 size="sm"
+                className="w-full sm:w-auto"
                 disabled={pending}
                 onClick={() => onStatus('CANCELLED')}
               >
@@ -334,11 +378,67 @@ function ReservationDetail({
   );
 }
 
+function ReservationActions({
+  reservation,
+  pending,
+  stacked = false,
+  onApprove,
+  onReject,
+  onInspect,
+}: {
+  reservation: Reservation;
+  pending: boolean;
+  stacked?: boolean;
+  onApprove: () => void;
+  onReject: () => void;
+  onInspect: () => void;
+}) {
+  if (reservation.status === 'PENDING') {
+    return (
+      <div
+        className={
+          stacked
+            ? 'grid grid-cols-2 gap-gutter-sm'
+            : 'inline-flex gap-gutter-xs'
+        }
+      >
+        <Button
+          variant="success"
+          size="sm"
+          className={stacked ? 'w-full' : undefined}
+          disabled={pending}
+          onClick={onApprove}
+        >
+          {pending ? 'Approving…' : 'Approve'}
+        </Button>
+        <Button
+          variant="danger"
+          size="sm"
+          className={stacked ? 'w-full' : undefined}
+          onClick={onReject}
+        >
+          Reject
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className={stacked ? 'w-full' : undefined}
+      onClick={onInspect}
+    >
+      Inspect
+    </Button>
+  );
+}
+
 function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-gutter-md">
-      <span className="text-on-surface-variant">{label}</span>
-      <span className="text-right">{value}</span>
+    <div className="flex flex-col gap-gutter-xs sm:flex-row sm:items-start sm:justify-between sm:gap-gutter-md">
+      <span className="shrink-0 text-on-surface-variant">{label}</span>
+      <span className="min-w-0 break-words sm:text-right">{value}</span>
     </div>
   );
 }

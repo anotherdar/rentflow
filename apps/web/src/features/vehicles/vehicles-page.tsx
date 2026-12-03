@@ -6,6 +6,8 @@ import { Button } from '@/components/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { FilterPills } from '@/components/filter-pills.js';
+import { ResponsiveRecords } from '@/components/responsive-records.js';
+import { ListSkeleton } from '@/components/skeleton.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
 import { Table, Td, Th, THead } from '@/components/table.js';
 import { api, errorMessage, mediaUrl } from '@/lib/api.js';
@@ -43,16 +45,18 @@ export function VehiclesPage() {
   }, [vehicles.data, search]);
 
   return (
-    <div className="flex flex-col gap-gutter-xl">
+    <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
       <PageHeader
         title="Fleet Management"
         description="Add, edit, and monitor vehicle availability."
         action={
-          <Button onClick={() => setEditor('create')}>Add Vehicle</Button>
+          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md">
+            <Button onClick={() => setEditor('create')}>Add Vehicle</Button>
+          </div>
         }
       />
       <div className="flex flex-col gap-gutter-lg lg:flex-row lg:items-center lg:justify-between">
-        <label className="relative w-full max-w-xs">
+        <label className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant" />
           <input
             type="search"
@@ -76,6 +80,7 @@ export function VehiclesPage() {
         errorMessage={vehicles.error ? errorMessage(vehicles.error) : undefined}
         isEmpty={!vehicles.isLoading && rows.length === 0}
         loadingLabel="Loading fleet…"
+        skeleton={<ListSkeleton label="Loading fleet…" columns={6} />}
         emptyTitle="No vehicles"
         emptyDescription={
           search
@@ -85,74 +90,87 @@ export function VehiclesPage() {
         onRetry={() => void vehicles.refetch()}
       >
         <Panel>
-          <Table>
-            <THead>
-              <Th>Thumbnail</Th>
-              <Th>Plate</Th>
-              <Th>Brand and Model</Th>
-              <Th>Year</Th>
-              <Th>Daily Rate</Th>
-              <Th>Status</Th>
-              <Th className="text-right">Actions</Th>
-            </THead>
-            <tbody className="divide-y divide-surface-container-high">
-              {rows.map((vehicle) => (
-                <tr key={vehicle.id}>
-                  <Td>
-                    {vehicle.imageUrl ? (
-                      <img
-                        src={mediaUrl(vehicle.imageUrl) ?? undefined}
-                        alt={`${vehicle.brand} ${vehicle.model}`}
-                        className="h-10 w-16 rounded-sm bg-surface-container-high object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-16 items-center justify-center rounded-sm bg-surface-container-high">
-                        <Car className="size-4 text-on-surface-variant" />
-                      </div>
-                    )}
-                  </Td>
-                  <Td className="font-mono text-mono-md tabular-nums">
-                    {vehicle.licensePlate}
-                  </Td>
-                  <Td className="font-headline text-title-md">
-                    {vehicle.brand} {vehicle.model}
-                  </Td>
-                  <Td className="tabular-nums text-on-surface-variant">
-                    {vehicle.year}
-                  </Td>
-                  <Td className="font-mono text-mono-md tabular-nums">
-                    {formatDailyRate(vehicle.dailyRate)}
-                  </Td>
-                  <Td>
-                    <StatusBadge status={vehicle.status} />
-                  </Td>
-                  <Td className="text-right">
-                    <div className="inline-flex gap-gutter-xs">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Edit ${vehicle.brand} ${vehicle.model}`}
-                        onClick={() => setEditor(vehicle)}
-                      >
-                        <Pencil className="size-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`Delete ${vehicle.brand} ${vehicle.model}`}
-                        onClick={() => {
-                          remove.reset();
-                          setPendingDelete(vehicle);
-                        }}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+          <ResponsiveRecords
+            table={
+              <Table>
+                <THead>
+                  <Th>Thumbnail</Th>
+                  <Th>Plate</Th>
+                  <Th>Brand and Model</Th>
+                  <Th>Year</Th>
+                  <Th>Daily Rate</Th>
+                  <Th>Status</Th>
+                  <Th className="text-right">Actions</Th>
+                </THead>
+                <tbody className="divide-y divide-surface-container-high">
+                  {rows.map((vehicle) => (
+                    <tr key={vehicle.id}>
+                      <Td>
+                        <VehicleThumb vehicle={vehicle} />
+                      </Td>
+                      <Td className="font-mono text-mono-md tabular-nums">
+                        {vehicle.licensePlate}
+                      </Td>
+                      <Td className="font-headline text-title-md">
+                        {vehicle.brand} {vehicle.model}
+                      </Td>
+                      <Td className="tabular-nums text-on-surface-variant">
+                        {vehicle.year}
+                      </Td>
+                      <Td className="font-mono text-mono-md tabular-nums">
+                        {formatDailyRate(vehicle.dailyRate)}
+                      </Td>
+                      <Td>
+                        <StatusBadge status={vehicle.status} />
+                      </Td>
+                      <Td className="text-right">
+                        <VehicleActions
+                          vehicle={vehicle}
+                          onEdit={() => setEditor(vehicle)}
+                          onDelete={() => {
+                            remove.reset();
+                            setPendingDelete(vehicle);
+                          }}
+                        />
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            }
+            cards={rows.map((vehicle) => (
+              <li
+                key={vehicle.id}
+                className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+              >
+                <div className="flex items-start gap-gutter-md">
+                  <VehicleThumb vehicle={vehicle} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-headline text-title-md">
+                      {vehicle.brand} {vehicle.model}
+                    </p>
+                    <p className="font-mono text-mono-md text-on-surface-variant">
+                      {vehicle.licensePlate}
+                    </p>
+                  </div>
+                  <StatusBadge status={vehicle.status} />
+                </div>
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                    {vehicle.year} · {formatDailyRate(vehicle.dailyRate)}
+                  </p>
+                  <VehicleActions
+                    vehicle={vehicle}
+                    onEdit={() => setEditor(vehicle)}
+                    onDelete={() => {
+                      remove.reset();
+                      setPendingDelete(vehicle);
+                    }}
+                  />
+                </div>
+              </li>
+            ))}
+          />
         </Panel>
       </QueryBody>
       <VehicleFormDialog
@@ -180,6 +198,54 @@ export function VehiclesPage() {
           if (pendingDelete) remove.mutate(pendingDelete.id);
         }}
       />
+    </div>
+  );
+}
+
+function VehicleThumb({ vehicle }: { vehicle: Vehicle }) {
+  if (vehicle.imageUrl) {
+    return (
+      <img
+        src={mediaUrl(vehicle.imageUrl) ?? undefined}
+        alt={`${vehicle.brand} ${vehicle.model}`}
+        className="h-10 w-16 shrink-0 rounded-sm bg-surface-container-high object-cover"
+      />
+    );
+  }
+  return (
+    <div className="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
+      <Car className="size-4 text-on-surface-variant" />
+    </div>
+  );
+}
+
+function VehicleActions({
+  vehicle,
+  onEdit,
+  onDelete,
+}: {
+  vehicle: Vehicle;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="inline-flex gap-gutter-xs">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`Edit ${vehicle.brand} ${vehicle.model}`}
+        onClick={onEdit}
+      >
+        <Pencil className="size-4" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`Delete ${vehicle.brand} ${vehicle.model}`}
+        onClick={onDelete}
+      >
+        <Trash2 className="size-4" />
+      </Button>
     </div>
   );
 }

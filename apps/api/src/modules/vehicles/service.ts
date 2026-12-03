@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { vehicles, type RentFlowDatabase } from '@rentflow/database';
-import type { Vehicle, VehicleCategory, VehicleStatus } from '@rentflow/shared';
+import {
+  vehicleCategories,
+  vehicles,
+  type RentFlowDatabase,
+} from '@rentflow/database';
+import type { Vehicle, VehicleStatus } from '@rentflow/shared';
 import { desc, eq } from 'drizzle-orm';
 import {
   AppError,
@@ -16,7 +20,7 @@ type VehicleInput = {
   year: number;
   dailyRate: number;
   status?: VehicleStatus;
-  category?: VehicleCategory;
+  categoryId?: string;
   imageUrl?: string | null;
 };
 
@@ -29,7 +33,7 @@ function toVehicle(vehicle: typeof vehicles.$inferSelect): Vehicle {
     year: vehicle.year,
     dailyRate: vehicle.dailyRate,
     status: vehicle.status,
-    category: vehicle.category,
+    categoryId: vehicle.categoryId,
     imageUrl: vehicle.imageUrl,
     createdAt: vehicle.createdAt,
   };
@@ -40,6 +44,24 @@ function normalizePlate(licensePlate: string): string {
   if (!plate)
     throw new AppError(400, 'VALIDATION_ERROR', 'License plate is required');
   return plate;
+}
+
+function assertAssignableCategory(
+  db: RentFlowDatabase,
+  categoryId: string,
+  currentId?: string,
+): void {
+  const category = db
+    .select()
+    .from(vehicleCategories)
+    .where(eq(vehicleCategories.id, categoryId))
+    .get();
+  if (!category) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Category not found');
+  }
+  if (category.status !== 'ACTIVE' && categoryId !== currentId) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Category is inactive');
+  }
 }
 
 function translateVehicleError(error: unknown): never {
@@ -85,6 +107,10 @@ export function createVehicle(
   db: RentFlowDatabase,
   input: VehicleInput,
 ): Vehicle {
+  if (!input.categoryId) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Category is required');
+  }
+  assertAssignableCategory(db, input.categoryId);
   try {
     const vehicle = db
       .insert(vehicles)
@@ -96,7 +122,7 @@ export function createVehicle(
         year: input.year,
         dailyRate: input.dailyRate,
         status: input.status ?? 'AVAILABLE',
-        category: input.category ?? 'SEDAN',
+        categoryId: input.categoryId,
         imageUrl: input.imageUrl ?? null,
         createdAt: new Date().toISOString(),
       })
@@ -118,6 +144,9 @@ export function updateVehicle(
 ): Vehicle {
   const existing = db.select().from(vehicles).where(eq(vehicles.id, id)).get();
   if (!existing) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
+  if (patch.categoryId !== undefined) {
+    assertAssignableCategory(db, patch.categoryId, existing.categoryId);
+  }
 
   try {
     const vehicle = db
@@ -132,7 +161,7 @@ export function updateVehicle(
         year: patch.year ?? existing.year,
         dailyRate: patch.dailyRate ?? existing.dailyRate,
         status: patch.status ?? existing.status,
-        category: patch.category ?? existing.category,
+        categoryId: patch.categoryId ?? existing.categoryId,
         imageUrl:
           patch.imageUrl === undefined ? existing.imageUrl : patch.imageUrl,
       })

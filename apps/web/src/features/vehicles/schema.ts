@@ -1,5 +1,4 @@
 import {
-  vehicleCategories,
   vehicleStatuses,
   type Vehicle,
   type VehicleStatus,
@@ -32,7 +31,7 @@ export const vehicleFormSchema = z.object({
       return Number.isFinite(amount) && amount > 0;
     }, 'Enter a daily rate greater than 0'),
   status: z.enum(vehicleStatuses),
-  category: z.enum(vehicleCategories),
+  categoryId: z.string().min(1, 'Choose a category'),
 });
 
 export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
@@ -47,7 +46,7 @@ export function toVehicleWrite(
     year: Number(values.year),
     dailyRate: Math.round(Number(values.dailyRate) * 100),
     status: values.status,
-    category: values.category,
+    categoryId: values.categoryId,
   };
 }
 
@@ -59,7 +58,7 @@ export function toFormValues(vehicle?: Vehicle | null): VehicleFormValues {
     year: vehicle ? String(vehicle.year) : '',
     dailyRate: vehicle ? String(vehicle.dailyRate / 100) : '',
     status: vehicle?.status ?? 'AVAILABLE',
-    category: vehicle?.category ?? 'SEDAN',
+    categoryId: vehicle?.categoryId ?? '',
   };
 }
 

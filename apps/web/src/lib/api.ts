@@ -6,7 +6,10 @@ import type {
   PublicUser,
   Reservation,
   ReservationStatus,
+  UserRole,
   Vehicle,
+  VehicleCategory,
+  VehicleCategoryStatus,
   VehicleStatus,
 } from '@rentflow/shared';
 import { clearSession, getAccessToken } from './session.js';
@@ -31,7 +34,7 @@ export type VehicleWrite = Pick<
   | 'year'
   | 'dailyRate'
   | 'status'
-  | 'category'
+  | 'categoryId'
   | 'imageUrl'
 >;
 
@@ -154,6 +157,38 @@ function vehicleFormData(body: Partial<VehicleWrite>, image: File): FormData {
   return form;
 }
 
+async function fetchBlob(path: string): Promise<Blob> {
+  const headers = new Headers();
+  const token = getAccessToken();
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`${apiUrl()}${path}`, { headers });
+  if (!response.ok) {
+    const payload = await parseBody(response);
+    if (response.status === 401 && token) onUnauthorized();
+    throw errorFrom(response, payload);
+  }
+  return response.blob();
+}
+
+function userFormData(
+  body: {
+    fullName?: string;
+    email?: string;
+    phone?: string | null;
+    role?: UserRole;
+    password?: string;
+  },
+  document?: File | null,
+): FormData {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(body)) {
+    if (value === undefined || value === null) continue;
+    form.set(key, value);
+  }
+  if (document) form.set('document', document);
+  return form;
+}
+
 export async function fetchContractPdf(id: string): Promise<Blob> {
   const token = getAccessToken();
   const headers = new Headers();
@@ -202,6 +237,38 @@ export const api = {
       body,
       invalidateSession: false,
     });
+  },
+  vehicleCategories() {
+    return request<VehicleCategory[]>('/api/v1/vehicle-categories');
+  },
+  createVehicleCategory(body: {
+    name: string;
+    description: string;
+    status: VehicleCategoryStatus;
+  }) {
+    return request<VehicleCategory>('/api/v1/vehicle-categories', {
+      method: 'POST',
+      body,
+    });
+  },
+  updateVehicleCategory(
+    id: string,
+    body: {
+      name: string;
+      description: string;
+      status: VehicleCategoryStatus;
+    },
+  ) {
+    return request<VehicleCategory>(
+      `/api/v1/vehicle-categories/${encodeURIComponent(id)}`,
+      { method: 'PATCH', body },
+    );
+  },
+  deleteVehicleCategory(id: string) {
+    return request<void>(
+      `/api/v1/vehicle-categories/${encodeURIComponent(id)}`,
+      { method: 'DELETE' },
+    );
   },
   vehicles(status?: VehicleStatus) {
     return request<Vehicle[]>(`/api/v1/vehicles${queryString({ status })}`);
@@ -260,6 +327,48 @@ export const api = {
   },
   users() {
     return request<PublicUser[]>('/api/v1/users');
+  },
+  createUser(
+    body: {
+      fullName: string;
+      email: string;
+      password: string;
+      phone?: string | null;
+      role: UserRole;
+    },
+    document?: File | null,
+  ) {
+    if (!document) {
+      return request<PublicUser>('/api/v1/users', { method: 'POST', body });
+    }
+    return sendForm<PublicUser>(
+      '/api/v1/users',
+      'POST',
+      userFormData(body, document),
+    );
+  },
+  updateUser(
+    id: string,
+    body: {
+      fullName?: string;
+      email?: string;
+      password?: string;
+      phone?: string | null;
+      role?: UserRole;
+    },
+    document?: File | null,
+  ) {
+    const path = `/api/v1/users/${encodeURIComponent(id)}`;
+    if (!document) return request<PublicUser>(path, { method: 'PATCH', body });
+    return sendForm<PublicUser>(path, 'PATCH', userFormData(body, document));
+  },
+  deleteUser(id: string) {
+    return request<void>(`/api/v1/users/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+  userDocument(id: string) {
+    return fetchBlob(`/api/v1/users/${encodeURIComponent(id)}/document`);
   },
   contracts() {
     return request<ContractSummary[]>('/api/v1/contracts');

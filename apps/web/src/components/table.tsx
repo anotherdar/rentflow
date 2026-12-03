@@ -3,8 +3,10 @@ import { cn } from '@/lib/cn.js';
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left">{children}</table>
+    <div className="max-w-full overflow-x-auto">
+      <table className="w-full min-w-max border-collapse text-left">
+        {children}
+      </table>
     </div>
   );
 }
@@ -26,7 +28,7 @@ export function Th({
   return (
     <th
       className={cn(
-        'px-gutter-lg py-gutter-md font-body text-label-sm font-semibold uppercase',
+        'px-gutter-lg py-gutter-md font-body text-label-sm font-semibold whitespace-nowrap uppercase',
         className,
       )}
       {...props}
@@ -40,7 +42,10 @@ export function Td({
 }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={cn('px-gutter-lg py-gutter-md align-middle', className)}
+      className={cn(
+        'px-gutter-lg py-gutter-md align-middle whitespace-nowrap',
+        className,
+      )}
       {...props}
     />
   );

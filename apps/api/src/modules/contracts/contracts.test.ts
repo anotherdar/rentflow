@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
+  insertCategory,
   insertUser,
   login,
   multipart,
@@ -14,6 +15,7 @@ let app: AppInstance;
 let adminToken: string;
 let clientToken: string;
 let otherToken: string;
+let categoryId: string;
 
 beforeEach(async () => {
   app = context.current().app;
@@ -35,6 +37,7 @@ beforeEach(async () => {
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
   clientToken = await login(app, 'client@rentflow.local', 'password123');
   otherToken = await login(app, 'other@rentflow.local', 'password123');
+  categoryId = insertCategory(app);
 });
 
 async function approvedReservation(): Promise<string> {
@@ -48,6 +51,7 @@ async function approvedReservation(): Promise<string> {
       model: 'Civic',
       year: 2023,
       dailyRate: 5200,
+      categoryId,
     },
   });
   const reservation = await app.inject({
@@ -80,6 +84,7 @@ it('creates one contract for an approved reservation and serves the PDF', async 
       model: 'Focus',
       year: 2022,
       dailyRate: 3000,
+      categoryId,
     },
   });
   const pending = await app.inject({

@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { users, vehicles, type RentFlowDatabase } from '@rentflow/database';
+import {
+  users,
+  vehicleCategories,
+  vehicles,
+  type RentFlowDatabase,
+} from '@rentflow/database';
 import { eq } from 'drizzle-orm';
 import { hashPassword } from '../security/password.js';
 
@@ -58,17 +63,40 @@ export async function seedDatabase(db: RentFlowDatabase): Promise<void> {
   }
 
   const createdAt = new Date().toISOString();
+  const categoryId = ensureSedanCategory(db, createdAt);
   for (const vehicle of fleet) {
     db.insert(vehicles)
       .values({
         id: randomUUID(),
         ...vehicle,
+        categoryId,
         imageUrl: null,
         createdAt,
       })
       .onConflictDoNothing()
       .run();
   }
+}
+
+function ensureSedanCategory(db: RentFlowDatabase, createdAt: string): string {
+  const existing = db
+    .select({ id: vehicleCategories.id })
+    .from(vehicleCategories)
+    .where(eq(vehicleCategories.name, 'Sedan'))
+    .get();
+  if (existing) return existing.id;
+
+  const id = randomUUID();
+  db.insert(vehicleCategories)
+    .values({
+      id,
+      name: 'Sedan',
+      description: '',
+      status: 'ACTIVE',
+      createdAt,
+    })
+    .run();
+  return id;
 }
 
 const isDirectRun = process.argv[1]?.includes('seed');

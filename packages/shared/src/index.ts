@@ -4,13 +4,13 @@ export {
   blockingReservationStatuses,
   reservationStatuses,
   userRoles,
-  vehicleCategories,
+  vehicleCategoryStatuses,
   vehicleStatuses,
 } from './domain.js';
 export type {
   ReservationStatus,
   UserRole,
-  VehicleCategory,
+  VehicleCategoryStatus,
   VehicleStatus,
 } from './domain.js';
 export {
@@ -29,6 +29,7 @@ export type {
   Reservation,
   ReservationVehicle,
   Vehicle,
+  VehicleCategory,
 } from './models.js';
 
 export const packageName = '@rentflow/shared' as const;

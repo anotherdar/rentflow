@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { utcToday } from '@rentflow/shared';
 import { QueryBody } from '@/components/feedback.js';
+import { ResponsiveRecords } from '@/components/responsive-records.js';
+import { DashboardSkeleton } from '@/components/skeleton.js';
 import { StatusBadge } from '@/components/status.js';
 import { Table, Td, Th, THead } from '@/components/table.js';
 import { api, errorMessage } from '@/lib/api.js';
@@ -43,9 +45,11 @@ export function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-gutter-xl">
-      <header className="flex items-start justify-between gap-gutter-md">
-        <div>
-          <h1 className="font-display text-headline-lg">Operations Overview</h1>
+      <header className="flex flex-col gap-gutter-sm sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-headline-md sm:text-headline-lg">
+            Operations Overview
+          </h1>
           <p className="font-body text-body-md text-on-surface-variant">
             Live fleet availability, active contracts, and recent reservations.
           </p>
@@ -60,6 +64,7 @@ export function DashboardPage() {
         errorMessage={error ? errorMessage(error) : undefined}
         isEmpty={false}
         loadingLabel="Loading operations…"
+        skeleton={<DashboardSkeleton />}
         emptyTitle=""
         emptyDescription=""
         onRetry={() => {
@@ -112,7 +117,7 @@ function DashboardContent({
     <>
       <section
         aria-label="Key metrics"
-        className="grid grid-cols-2 gap-gutter-lg xl:grid-cols-5"
+        className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-5"
       >
         <Metric
           label="Available Vehicles"
@@ -166,7 +171,7 @@ function DashboardContent({
           />
         </div>
       </section>
-      <section className="overflow-hidden rounded-md border border-surface-container-high bg-surface-container">
+      <section className="min-w-0 overflow-hidden rounded-md border border-surface-container-high bg-surface-container">
         <div className="flex items-center justify-between border-b border-surface-container-high px-gutter-lg py-gutter-md">
           <h2 className="font-headline text-title-md">Recent Reservations</h2>
           <Link
@@ -181,42 +186,76 @@ function DashboardContent({
             No reservations yet.
           </p>
         ) : (
-          <Table>
-            <THead>
-              <Th>Booking ID</Th>
-              <Th>Client</Th>
-              <Th>Vehicle</Th>
-              <Th>Dates</Th>
-              <Th>Total</Th>
-              <Th>Status</Th>
-            </THead>
-            <tbody className="divide-y divide-surface-container-high">
-              {reservations.slice(0, 6).map((reservation) => (
-                <tr key={reservation.id}>
-                  <Td className="font-mono text-mono-md tabular-nums">
+          <ResponsiveRecords
+            table={
+              <Table>
+                <THead>
+                  <Th>Booking ID</Th>
+                  <Th>Client</Th>
+                  <Th>Vehicle</Th>
+                  <Th>Dates</Th>
+                  <Th>Total</Th>
+                  <Th>Status</Th>
+                </THead>
+                <tbody className="divide-y divide-surface-container-high">
+                  {reservations.slice(0, 6).map((reservation) => (
+                    <tr key={reservation.id}>
+                      <Td className="font-mono text-mono-md tabular-nums">
+                        {shortId(reservation.id)}
+                      </Td>
+                      <Td>
+                        {names.get(reservation.userId) ?? 'Unknown client'}
+                      </Td>
+                      <Td className="text-on-surface-variant">
+                        {reservation.vehicle.brand} {reservation.vehicle.model}{' '}
+                        ({reservation.vehicle.licensePlate})
+                      </Td>
+                      <Td className="text-on-surface-variant tabular-nums">
+                        {formatDateRange(
+                          reservation.startDate,
+                          reservation.endDate,
+                        )}
+                      </Td>
+                      <Td className="font-mono text-mono-md tabular-nums">
+                        {formatMoney(reservation.totalCost)}
+                      </Td>
+                      <Td>
+                        <StatusBadge status={reservation.status} />
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </Table>
+            }
+            cards={reservations.slice(0, 6).map((reservation) => (
+              <li
+                key={reservation.id}
+                className="flex flex-col gap-gutter-sm px-gutter-lg py-gutter-lg"
+              >
+                <div className="flex items-start justify-between gap-gutter-md">
+                  <p className="min-w-0 font-headline text-title-md">
+                    {names.get(reservation.userId) ?? 'Unknown client'}
+                  </p>
+                  <StatusBadge status={reservation.status} />
+                </div>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  {reservation.vehicle.brand} {reservation.vehicle.model} (
+                  {reservation.vehicle.licensePlate})
+                </p>
+                <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                  {formatDateRange(reservation.startDate, reservation.endDate)}
+                </p>
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <span className="font-mono text-mono-md text-on-surface-variant">
                     {shortId(reservation.id)}
-                  </Td>
-                  <Td>{names.get(reservation.userId) ?? 'Unknown client'}</Td>
-                  <Td className="text-on-surface-variant">
-                    {reservation.vehicle.brand} {reservation.vehicle.model} (
-                    {reservation.vehicle.licensePlate})
-                  </Td>
-                  <Td className="text-on-surface-variant tabular-nums">
-                    {formatDateRange(
-                      reservation.startDate,
-                      reservation.endDate,
-                    )}
-                  </Td>
-                  <Td className="font-mono text-mono-md tabular-nums">
+                  </span>
+                  <span className="font-mono text-mono-md tabular-nums">
                     {formatMoney(reservation.totalCost)}
-                  </Td>
-                  <Td>
-                    <StatusBadge status={reservation.status} />
-                  </Td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
+                  </span>
+                </div>
+              </li>
+            ))}
+          />
         )}
       </section>
     </>
@@ -235,7 +274,7 @@ function Metric({
   accent?: boolean;
 }) {
   return (
-    <article className="flex flex-col justify-between gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg shadow-none">
+    <article className="flex min-w-0 flex-col justify-between gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg shadow-none">
       <span className="font-body text-label-md text-on-surface-variant">
         {label}
       </span>
@@ -243,8 +282,8 @@ function Metric({
         <span
           className={
             accent
-              ? 'font-display text-display-lg text-primary tabular-nums'
-              : 'font-display text-display-lg tabular-nums'
+              ? 'font-display text-headline-lg text-primary tabular-nums sm:text-display-lg'
+              : 'font-display text-headline-lg tabular-nums sm:text-display-lg'
           }
         >
           {value}

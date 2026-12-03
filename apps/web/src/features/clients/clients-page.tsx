@@ -8,9 +8,12 @@ import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/button.js';
 import { Dialog } from '@/components/dialog.js';
-import { ErrorState, LoadingState, QueryBody } from '@/components/feedback.js';
+import { ErrorState, QueryBody } from '@/components/feedback.js';
+import { ResponsiveRecords } from '@/components/responsive-records.js';
+import { DetailSkeleton, ListSkeleton } from '@/components/skeleton.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
 import { Table, Td, Th, THead } from '@/components/table.js';
+import { useCompact } from '@/lib/use-compact.js';
 import { api, errorMessage } from '@/lib/api.js';
 import { formatDateRange, formatMoney, shortId } from '@/lib/format.js';
 import { mediaPreview } from '@/lib/media.js';
@@ -76,7 +79,7 @@ export function ClientsPage() {
         title="Clients and Driver Verification"
         description="Review rental history and the license attached to a signed contract."
         action={
-          <label className="relative w-full max-w-xs">
+          <label className="relative w-full sm:max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant" />
             <input
               type="search"
@@ -95,6 +98,7 @@ export function ClientsPage() {
         errorMessage={error ? errorMessage(error) : undefined}
         isEmpty={!isLoading && rows.length === 0}
         loadingLabel="Loading clients…"
+        skeleton={<ListSkeleton label="Loading clients…" columns={5} />}
         emptyTitle="No clients"
         emptyDescription={
           search
@@ -108,52 +112,89 @@ export function ClientsPage() {
         }}
       >
         <Panel>
-          <Table>
-            <THead>
-              <Th>Full Name</Th>
-              <Th>Email</Th>
-              <Th>Phone Number</Th>
-              <Th>Total Rentals</Th>
-              <Th>Driver License</Th>
-              <Th className="text-right">Action</Th>
-            </THead>
-            <tbody className="divide-y divide-surface-container-high">
-              {rows.map((client) => {
-                const rentals = (reservations.data ?? []).filter(
-                  (reservation) => reservation.userId === client.id,
-                );
-                const verified = latestContract.has(client.id);
-                return (
-                  <tr key={client.id}>
-                    <Td className="font-headline text-title-md">
-                      {client.fullName}
-                    </Td>
-                    <Td className="text-on-surface-variant">{client.email}</Td>
-                    <Td className="font-mono text-mono-md text-on-surface-variant">
-                      {client.phone ?? '—'}
-                    </Td>
-                    <Td className="font-mono text-mono-md tabular-nums">
-                      {rentals.length}
-                    </Td>
-                    <Td>
-                      <StatusBadge
-                        status={verified ? 'VERIFIED' : 'NOT_SUBMITTED'}
-                      />
-                    </Td>
-                    <Td className="text-right">
-                      <Button
-                        variant={verified ? 'primary' : 'ghost'}
-                        size="sm"
-                        onClick={() => setSelected(client)}
-                      >
-                        {verified ? 'View License' : 'View history'}
-                      </Button>
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+          <ResponsiveRecords
+            table={
+              <Table>
+                <THead>
+                  <Th>Full Name</Th>
+                  <Th>Email</Th>
+                  <Th>Phone Number</Th>
+                  <Th>Total Rentals</Th>
+                  <Th>Driver License</Th>
+                  <Th className="text-right">Action</Th>
+                </THead>
+                <tbody className="divide-y divide-surface-container-high">
+                  {rows.map((client) => {
+                    const rentals = (reservations.data ?? []).filter(
+                      (reservation) => reservation.userId === client.id,
+                    );
+                    const verified = latestContract.has(client.id);
+                    return (
+                      <tr key={client.id}>
+                        <Td className="font-headline text-title-md">
+                          {client.fullName}
+                        </Td>
+                        <Td className="text-on-surface-variant">
+                          {client.email}
+                        </Td>
+                        <Td className="font-mono text-mono-md text-on-surface-variant">
+                          {client.phone ?? '—'}
+                        </Td>
+                        <Td className="font-mono text-mono-md tabular-nums">
+                          {rentals.length}
+                        </Td>
+                        <Td>
+                          <StatusBadge
+                            status={verified ? 'VERIFIED' : 'NOT_SUBMITTED'}
+                          />
+                        </Td>
+                        <Td className="text-right">
+                          <ClientAction
+                            verified={verified}
+                            onOpen={() => setSelected(client)}
+                          />
+                        </Td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </Table>
+            }
+            cards={rows.map((client) => {
+              const rentals = (reservations.data ?? []).filter(
+                (reservation) => reservation.userId === client.id,
+              );
+              const verified = latestContract.has(client.id);
+              return (
+                <li
+                  key={client.id}
+                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+                >
+                  <div className="flex items-start justify-between gap-gutter-md">
+                    <div className="min-w-0">
+                      <p className="font-headline text-title-md">
+                        {client.fullName}
+                      </p>
+                      <p className="break-all font-body text-body-sm text-on-surface-variant">
+                        {client.email}
+                      </p>
+                    </div>
+                    <StatusBadge
+                      status={verified ? 'VERIFIED' : 'NOT_SUBMITTED'}
+                    />
+                  </div>
+                  <p className="font-mono text-body-sm text-on-surface-variant">
+                    {client.phone ?? 'No phone'} · {rentals.length} rentals
+                  </p>
+                  <ClientAction
+                    verified={verified}
+                    wide
+                    onOpen={() => setSelected(client)}
+                  />
+                </li>
+              );
+            })}
+          />
         </Panel>
       </QueryBody>
       <ClientDialog
@@ -165,6 +206,27 @@ export function ClientsPage() {
         }}
       />
     </div>
+  );
+}
+
+function ClientAction({
+  verified,
+  wide = false,
+  onOpen,
+}: {
+  verified: boolean;
+  wide?: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <Button
+      variant={verified ? 'primary' : 'ghost'}
+      size="sm"
+      className={wide ? 'w-full' : undefined}
+      onClick={onOpen}
+    >
+      {verified ? 'View License' : 'View history'}
+    </Button>
   );
 }
 
@@ -184,6 +246,7 @@ function ClientDialog({
     queryFn: () => api.contract(contractId ?? ''),
     enabled: Boolean(contractId),
   });
+  const compact = useCompact();
   const preview = license.data
     ? mediaPreview(license.data.driverLicenseBase64)
     : null;
@@ -198,7 +261,7 @@ function ClientDialog({
     >
       {contractId ? (
         license.isLoading ? (
-          <LoadingState label="Loading license…" />
+          <DetailSkeleton label="Loading license…" />
         ) : license.error ? (
           <ErrorState
             message={errorMessage(license.error)}
@@ -231,6 +294,29 @@ function ClientDialog({
           <p className="font-body text-body-md text-on-surface-variant">
             No rentals yet.
           </p>
+        ) : compact ? (
+          <ul className="flex flex-col divide-y divide-surface-container-high">
+            {history.map((reservation) => (
+              <li
+                key={reservation.id}
+                className="flex flex-col gap-gutter-xs py-gutter-md"
+              >
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <span className="font-mono text-mono-md">
+                    {shortId(reservation.id)}
+                  </span>
+                  <StatusBadge status={reservation.status} />
+                </div>
+                <span className="font-body text-body-md">
+                  {reservation.vehicle.brand} {reservation.vehicle.model}
+                </span>
+                <span className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                  {formatDateRange(reservation.startDate, reservation.endDate)}{' '}
+                  · {formatMoney(reservation.totalCost)}
+                </span>
+              </li>
+            ))}
+          </ul>
         ) : (
           <Table>
             <THead>
