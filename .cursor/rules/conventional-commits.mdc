@@ -1,0 +1,80 @@
+---
+description: >-
+  Non-negotiable git commits for RentFlow: Conventional Commits, single -m,
+  English subjects, explicit file staging only (never git add .). Applies whenever
+  the user or agent stages, commits, amends, or says e.g. "let's commit", "commit this".
+alwaysApply: true
+---
+
+# Conventional commits (RentFlow)
+
+These rules are **non-negotiable** whenever you stage, commit, or amend.
+
+## Rules
+
+1. **Conventional Commits** — Every message matches:
+
+   ```
+   <type>[optional scope]: <short description>
+   ```
+
+2. **Single message only** — Use exactly one `-m`:
+
+   ```bash
+   git commit -m "feat(auth): add refresh token handling"
+   ```
+
+   **Do not** add a second `-m` for a body, do not use `git commit` with a here-doc or `-F` file for a long description, and do not pass `--trailer` or similar. The full commit is that one line.
+
+3. **Spanish is for the app, not for commit messages** — Commit subjects stay in English (imperative, concise).
+
+4. **Explicit staging only** — Do **not** use `git add .`, `git add -A`, or other commands that stage the whole working tree without naming files. Stage **only** the files you intentionally touched for this commit, by path:
+
+   ```bash
+   git add path/to/file1.tsx path/to/file2.ts
+   ```
+
+   If you need to stage part of a file, use `git add -p` on that file.
+
+## Types
+
+| Type | Use for |
+|------|---------|
+| `feat` | New user-facing capability |
+| `fix` | Bug fix |
+| `refactor` | Internal change, same behavior |
+| `docs` | Documentation only |
+| `style` | Formatting, no logic change |
+| `test` | Tests only |
+| `chore` | Tooling, deps, misc maintenance |
+| `perf` | Performance improvement |
+| `build` | Build system or bundler |
+| `ci` | CI configuration |
+
+## Scope (optional)
+
+- Lowercase, short noun (e.g. `auth`, `api`, `chat`, `maps`, `payments`).
+- Omit scope when the change is broad or unclear.
+
+## Subject line
+
+- Imperative mood: **add**, **fix**, **update** (not "added", "fixes").
+- No trailing period.
+- ~72 characters max for the whole line when practical.
+
+## Examples
+
+```text
+feat(chat): show proposal card in message bubble
+fix(maps): correct marker clustering on zoom
+refactor(api): normalize order message pagination
+chore(deps): bump expo sdk patch
+docs(agents): clarify formSheet modal placement
+```
+
+## Workflow
+
+1. Review `git status` / diff; group related changes or commit atomically when asked.
+2. Stage **explicit paths only** — never `git add .` or `git add -A` without paths.
+3. Pick `type`, optional `scope`, and imperative description.
+4. Run `git commit -m "<type>(<scope>): <description>"` (omit parentheses when no scope: `fix: handle null profile avatar`).
