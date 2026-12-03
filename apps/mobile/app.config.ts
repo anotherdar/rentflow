@@ -8,11 +8,37 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version: '0.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
-  plugins: ['expo-router'],
+  icon: './assets/images/icon.png',
+  plugins: [
+    'expo-router',
+    [
+      'expo-splash-screen',
+      {
+        backgroundColor: '#F3AE3D',
+        image: './assets/images/splash-icon.png',
+        dark: {
+          image: './assets/images/splash-icon-dark.png',
+          backgroundColor: '#121212',
+        },
+        imageWidth: 200,
+      },
+    ],
+  ],
   ios: {
     bundleIdentifier: 'com.rentflow.mobile',
+    icon: {
+      light: './assets/images/icon.png',
+      dark: './assets/images/icon-dark.png',
+      tinted: './assets/images/icon-tinted.png',
+    },
   },
   android: {
     package: 'com.rentflow.mobile',
+    icon: './assets/images/icon.png',
+    adaptiveIcon: {
+      foregroundImage: './assets/images/android-foreground.png',
+      backgroundColor: '#F3AE3D',
+      monochromeImage: './assets/images/android-monochrome.png',
+    },
   },
 });
