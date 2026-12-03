@@ -1,13 +1,7 @@
-import type {
-  PublicUser,
-  Reservation,
-  ReservationStatus,
-} from '@rentflow/shared';
+import type { PublicUser, Reservation } from '@rentflow/shared';
 import { reservationStatuses } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { FilterPills } from '@/components/filter-pills.js';
@@ -15,63 +9,42 @@ import { Dialog } from '@/components/dialog.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
-import { Table, Td, Th, THead } from '@/components/table.js';
-import { api, errorMessage } from '@/lib/api.js';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table.js';
+import { errorMessage } from '@/lib/api.js';
 import { formatDateRange, formatMoney, shortId } from '@/lib/format.js';
-import { queryKeys } from '@/lib/query-keys.js';
+import { useReservationsPage } from './use-reservations-page.js';
 
 export function ReservationsPage() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<ReservationStatus | 'ALL'>('ALL');
-  const [selected, setSelected] = useState<Reservation | null>(null);
-  const [pendingAction, setPendingAction] = useState<{
-    kind: 'reject' | 'cancel';
-    reservation: Reservation;
-  } | null>(null);
-  const queryClient = useQueryClient();
-  const reservations = useQuery({
-    queryKey: queryKeys.reservations(status === 'ALL' ? undefined : status),
-    queryFn: () => api.reservations(status === 'ALL' ? undefined : { status }),
-  });
-  const users = useQuery({
-    queryKey: queryKeys.users,
-    queryFn: () => api.users(),
-  });
-  const names = useMemo(
-    () => new Map((users.data ?? []).map((user) => [user.id, user])),
-    [users.data],
-  );
-
-  const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-  };
-
-  const approve = useMutation({
-    mutationFn: (id: string) => api.approveReservation(id),
-    onSuccess: invalidate,
-  });
-  const reject = useMutation({
-    mutationFn: (id: string) => api.rejectReservation(id),
-    onSuccess: async () => {
-      setPendingAction(null);
-      setSelected(null);
-      await invalidate();
-    },
-  });
-  const updateStatus = useMutation({
-    mutationFn: (input: {
-      id: string;
-      status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
-    }) => api.setReservationStatus(input.id, input.status),
-    onSuccess: async (reservation) => {
-      setPendingAction(null);
-      setSelected(reservation.status === 'CANCELLED' ? null : reservation);
-      await invalidate();
-    },
-  });
-
-  const error = reservations.error ?? users.error;
-  const rows = reservations.data ?? [];
+  const {
+    status,
+    setStatus,
+    selected,
+    setSelected,
+    pendingAction,
+    names,
+    reservations,
+    users,
+    approve,
+    reject,
+    updateStatus,
+    error,
+    rows,
+    refetch,
+    approveReservation,
+    requestReject,
+    onDetailOpenChange,
+    onStatus,
+    onPendingOpenChange,
+    confirmPending,
+  } = useReservationsPage();
 
   return (
     <div className="flex flex-col gap-gutter-xl">
@@ -107,30 +80,31 @@ export function ReservationsPage() {
         }
         emptyTitle={t('reservations.emptyTitle')}
         emptyDescription={t('reservations.emptyDescription')}
-        onRetry={() => {
-          void reservations.refetch();
-          void users.refetch();
-        }}
+        onRetry={refetch}
       >
         <Panel>
           <ResponsiveRecords
             table={
               <Table>
-                <THead>
-                  <Th>{t('reservations.id')}</Th>
-                  <Th>{t('reservations.client')}</Th>
-                  <Th>{t('reservations.vehiclePlate')}</Th>
-                  <Th>{t('reservations.dateRange')}</Th>
-                  <Th>{t('reservations.totalCost')}</Th>
-                  <Th>{t('common.status')}</Th>
-                  <Th className="text-right">{t('common.actions')}</Th>
-                </THead>
-                <tbody className="divide-y divide-surface-container-high">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('reservations.id')}</TableHead>
+                    <TableHead>{t('reservations.client')}</TableHead>
+                    <TableHead>{t('reservations.vehiclePlate')}</TableHead>
+                    <TableHead>{t('reservations.dateRange')}</TableHead>
+                    <TableHead>{t('reservations.totalCost')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                    <TableHead className="text-right">
+                      {t('common.actions')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-surface-container-high">
                   {rows.map((reservation) => {
                     const client = names.get(reservation.userId);
                     return (
-                      <tr key={reservation.id}>
-                        <Td className="font-mono text-mono-md tabular-nums">
+                      <TableRow key={reservation.id}>
+                        <TableCell className="font-mono text-mono-md tabular-nums">
                           <button
                             type="button"
                             className="text-primary"
@@ -138,46 +112,46 @@ export function ReservationsPage() {
                           >
                             {shortId(reservation.id)}
                           </button>
-                        </Td>
-                        <Td className="font-headline text-title-md">
+                        </TableCell>
+                        <TableCell className="font-headline text-title-md">
                           {client?.fullName ?? t('common.unknownClient')}
-                        </Td>
-                        <Td className="text-on-surface-variant">
+                        </TableCell>
+                        <TableCell className="text-on-surface-variant">
                           {reservation.vehicle.brand}{' '}
                           {reservation.vehicle.model} ·{' '}
                           {reservation.vehicle.licensePlate}
-                        </Td>
-                        <Td className="tabular-nums text-on-surface-variant">
+                        </TableCell>
+                        <TableCell className="tabular-nums text-on-surface-variant">
                           {formatDateRange(
                             reservation.startDate,
                             reservation.endDate,
                           )}
-                        </Td>
-                        <Td className="font-mono text-mono-md tabular-nums">
-                          {formatMoney(reservation.totalCost, reservation.currency)}
-                        </Td>
-                        <Td>
+                        </TableCell>
+                        <TableCell className="font-mono text-mono-md tabular-nums">
+                          {formatMoney(
+                            reservation.totalCost,
+                            reservation.currency,
+                          )}
+                        </TableCell>
+                        <TableCell>
                           <StatusBadge status={reservation.status} />
-                        </Td>
-                        <Td className="text-right">
+                        </TableCell>
+                        <TableCell className="text-right">
                           <ReservationActions
                             reservation={reservation}
                             pending={
                               approve.isPending &&
                               approve.variables === reservation.id
                             }
-                            onApprove={() => approve.mutate(reservation.id)}
-                            onReject={() => {
-                              reject.reset();
-                              setPendingAction({ kind: 'reject', reservation });
-                            }}
+                            onApprove={() => approveReservation(reservation.id)}
+                            onReject={() => requestReject(reservation)}
                             onInspect={() => setSelected(reservation)}
                           />
-                        </Td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     );
                   })}
-                </tbody>
+                </TableBody>
               </Table>
             }
             cards={rows.map((reservation) => {
@@ -223,11 +197,8 @@ export function ReservationsPage() {
                       approve.isPending && approve.variables === reservation.id
                     }
                     stacked
-                    onApprove={() => approve.mutate(reservation.id)}
-                    onReject={() => {
-                      reject.reset();
-                      setPendingAction({ kind: 'reject', reservation });
-                    }}
+                    onApprove={() => approveReservation(reservation.id)}
+                    onReject={() => requestReject(reservation)}
                     onInspect={() => setSelected(reservation)}
                   />
                 </li>
@@ -240,18 +211,8 @@ export function ReservationsPage() {
         reservation={selected}
         client={selected ? names.get(selected.userId) : undefined}
         pending={updateStatus.isPending}
-        onOpenChange={(open) => {
-          if (!open) setSelected(null);
-        }}
-        onStatus={(next) => {
-          if (!selected) return;
-          if (next === 'CANCELLED') {
-            updateStatus.reset();
-            setPendingAction({ kind: 'cancel', reservation: selected });
-            return;
-          }
-          updateStatus.mutate({ id: selected.id, status: next });
-        }}
+        onOpenChange={onDetailOpenChange}
+        onStatus={onStatus}
       />
       <ConfirmDialog
         open={pendingAction !== null}
@@ -278,20 +239,8 @@ export function ReservationsPage() {
               ? errorMessage(updateStatus.error)
               : null
         }
-        onOpenChange={(open) => {
-          if (!open) setPendingAction(null);
-        }}
-        onConfirm={() => {
-          if (!pendingAction) return;
-          if (pendingAction.kind === 'reject') {
-            reject.mutate(pendingAction.reservation.id);
-            return;
-          }
-          updateStatus.mutate({
-            id: pendingAction.reservation.id,
-            status: 'CANCELLED',
-          });
-        }}
+        onOpenChange={onPendingOpenChange}
+        onConfirm={confirmPending}
       />
     </div>
   );
@@ -349,7 +298,9 @@ function ReservationDetail({
             value={formatMoney(reservation.totalCost, reservation.currency)}
           />
           <div className="flex items-center justify-between">
-            <span className="text-on-surface-variant">{t('common.status')}</span>
+            <span className="text-on-surface-variant">
+              {t('common.status')}
+            </span>
             <StatusBadge status={reservation.status} />
           </div>
           <div className="flex flex-col gap-gutter-sm border-t border-surface-container-high pt-gutter-md sm:flex-row sm:flex-wrap sm:justify-end">
@@ -370,13 +321,15 @@ function ReservationDetail({
                 disabled={pending}
                 onClick={() => onStatus('COMPLETED')}
               >
-                {pending ? t('common.updating') : t('reservations.markCompleted')}
+                {pending
+                  ? t('common.updating')
+                  : t('reservations.markCompleted')}
               </Button>
             ) : null}
             {reservation.status === 'APPROVED' ||
             reservation.status === 'ACTIVE' ? (
               <Button
-                variant="danger"
+                variant="destructive"
                 size="sm"
                 className="w-full sm:w-auto"
                 disabled={pending}
@@ -427,7 +380,7 @@ function ReservationActions({
           {pending ? t('reservations.approving') : t('reservations.approve')}
         </Button>
         <Button
-          variant="danger"
+          variant="destructive"
           size="sm"
           className={stacked ? 'w-full' : undefined}
           onClick={onReject}

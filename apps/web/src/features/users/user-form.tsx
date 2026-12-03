@@ -1,22 +1,11 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import type { PublicUser } from '@rentflow/shared';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera, Eye, EyeOff, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input } from '@/components/field.js';
-import { api, errorMessage } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
-import { cn } from '@/lib/cn.js';
-import {
-  toFormValues,
-  toUserWrite,
-  userFormSchema,
-  type UserFormValues,
-} from './schema.js';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.js';
+import { useUserForm } from './use-user-form.js';
 
 export function UserFormDialog({
   open,
@@ -32,43 +21,16 @@ export function UserFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const [document, setDocument] = useState<File | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const form = useForm<UserFormValues>({
-    resolver: zodResolver(userFormSchema),
-    defaultValues: toFormValues(user),
-  });
-  const role = form.watch('role');
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset(toFormValues(user));
-    setDocument(null);
-    setShowPassword(false);
-  }, [open, user, form]);
-
-  const save = useMutation({
-    mutationFn: (values: UserFormValues) => {
-      const body = toUserWrite(values);
-      const license = values.role === 'CLIENT' ? document : null;
-      if (user) return api.updateUser(user.id, body, license);
-      return api.createUser(
-        {
-          fullName: body.fullName,
-          email: body.email,
-          phone: body.phone,
-          role: body.role,
-          password: body.password ?? '',
-        },
-        license,
-      );
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users });
-      onOpenChange(false);
-    },
-  });
+  const {
+    form,
+    role,
+    save,
+    document,
+    setDocument,
+    showPassword,
+    toggleShowPassword,
+    error,
+  } = useUserForm(open, user, onOpenChange);
 
   return (
     <Dialog
@@ -118,33 +80,27 @@ export function UserFormDialog({
           <span className="font-body text-label-md text-on-surface-variant">
             {t('common.role')}
           </span>
-          <div
-            role="group"
+          <ToggleGroup
             aria-label={t('users.roleGroup')}
-            className="grid grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
+            value={[role]}
+            onValueChange={(next) => {
+              const picked = next.find((item) => item !== role);
+              if (picked === 'CLIENT' || picked === 'ADMIN') {
+                form.setValue('role', picked, { shouldDirty: true });
+              }
+            }}
+            className="grid w-full grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
           >
-            {(['CLIENT', 'ADMIN'] as const).map((value) => {
-              const selected = role === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() =>
-                    form.setValue('role', value, { shouldDirty: true })
-                  }
-                  className={cn(
-                    'rounded px-gutter-md py-gutter-xs text-label-md',
-                    selected
-                      ? 'bg-primary font-headline text-on-primary'
-                      : 'font-body text-on-surface-variant hover:text-on-surface',
-                  )}
-                >
-                  {t(`status.${value}`)}
-                </button>
-              );
-            })}
-          </div>
+            {(['CLIENT', 'ADMIN'] as const).map((value) => (
+              <ToggleGroupItem
+                key={value}
+                value={value}
+                className="h-auto rounded px-gutter-md py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-primary aria-pressed:font-headline aria-pressed:text-on-primary"
+              >
+                {t(`status.${value}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
         <Field
           label={t('users.tempPassword')}
@@ -161,9 +117,11 @@ export function UserFormDialog({
             <button
               type="button"
               aria-label={
-                showPassword ? t('common.hidePassword') : t('common.showPassword')
+                showPassword
+                  ? t('common.hidePassword')
+                  : t('common.showPassword')
               }
-              onClick={() => setShowPassword((value) => !value)}
+              onClick={toggleShowPassword}
               className="absolute top-1/2 right-2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
             >
               {showPassword ? (
@@ -196,9 +154,9 @@ export function UserFormDialog({
             />
           </label>
         ) : null}
-        {save.error ? (
+        {error ? (
           <p role="alert" className="font-body text-body-sm text-error">
-            {errorMessage(save.error)}
+            {error}
           </p>
         ) : null}
         <footer className="flex flex-col gap-gutter-md border-t border-surface-container-high pt-gutter-md sm:flex-row sm:items-center sm:justify-between">

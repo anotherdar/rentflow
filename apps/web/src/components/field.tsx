@@ -1,13 +1,13 @@
-import type {
-  InputHTMLAttributes,
-  ReactNode,
-  SelectHTMLAttributes,
-  TextareaHTMLAttributes,
-} from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import {
+  Field as FieldRoot,
+  FieldError,
+  FieldLabel,
+} from '@/components/ui/field.js';
+import { Input } from '@/components/ui/input.js';
+import { NativeSelect } from '@/components/ui/native-select.js';
+import { Textarea } from '@/components/ui/textarea.js';
 import { cn } from '@/lib/cn.js';
-
-const controlClass =
-  'w-full rounded border border-surface-container-high bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface shadow-none outline-none placeholder:text-on-surface-variant focus:border-primary';
 
 export function Field({
   label,
@@ -19,47 +19,26 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-gutter-xs">
-      <span className="font-body text-label-md text-on-surface-variant">
+    <FieldRoot
+      data-invalid={error ? true : undefined}
+      className="gap-gutter-xs"
+    >
+      <FieldLabel className="w-full flex-col items-stretch gap-gutter-xs font-body text-label-md text-on-surface-variant">
         {label}
-      </span>
-      {children}
-      {error ? (
-        <span role="alert" className="font-body text-body-sm text-error">
-          {error}
-        </span>
-      ) : null}
-    </label>
-  );
-}
-
-export function Input({
-  className,
-  ...props
-}: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(controlClass, className)} {...props} />;
-}
-
-export function Textarea({
-  className,
-  ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea
-      className={cn(controlClass, 'resize-none', className)}
-      {...props}
-    />
+        {children}
+      </FieldLabel>
+      <FieldError className="font-body text-body-sm text-error">
+        {error}
+      </FieldError>
+    </FieldRoot>
   );
 }
 
 export function Select({
   className,
-  children,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
-  return (
-    <select className={cn(controlClass, className)} {...props}>
-      {children}
-    </select>
-  );
+}: ComponentProps<typeof NativeSelect>) {
+  return <NativeSelect className={cn('w-full', className)} {...props} />;
 }
+
+export { Input, Textarea };

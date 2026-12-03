@@ -1,14 +1,23 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from './button.js';
+import { Alert, AlertDescription } from '@/components/ui/alert.js';
+import { Button } from '@/components/ui/button.js';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty.js';
+import { Spinner } from '@/components/ui/spinner.js';
 
 export function LoadingState({ label }: { label: string }) {
   return (
     <div
       role="status"
       aria-busy="true"
-      className="rounded-md border border-surface-container-high bg-surface-container px-gutter-lg py-section font-body text-body-md text-on-surface-variant"
+      className="flex items-center gap-gutter-sm rounded-md border border-surface-container-high bg-surface-container px-gutter-lg py-section font-body text-body-md text-on-surface-variant"
     >
+      <Spinner aria-hidden="true" role="presentation" />
       {label}
     </div>
   );
@@ -22,12 +31,16 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-md border border-surface-container-high bg-surface-container px-gutter-lg py-section">
-      <h2 className="font-display text-title-md text-on-surface">{title}</h2>
-      <p className="mt-gutter-xs font-body text-body-md text-on-surface-variant">
-        {description}
-      </p>
-    </div>
+    <Empty className="items-start rounded-md border border-solid border-surface-container-high bg-surface-container px-gutter-lg py-section text-left">
+      <EmptyHeader className="items-start">
+        <EmptyTitle className="font-display text-title-md text-on-surface">
+          {title}
+        </EmptyTitle>
+        <EmptyDescription className="font-body text-body-md text-on-surface-variant">
+          {description}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 
@@ -40,17 +53,19 @@ export function ErrorState({
 }) {
   const { t } = useTranslation();
   return (
-    <div
-      role="alert"
-      className="flex flex-col items-start gap-gutter-md rounded-md border border-error/40 bg-surface-container px-gutter-lg py-gutter-lg"
+    <Alert
+      variant="destructive"
+      className="flex flex-col items-start gap-gutter-md border-error/40 bg-surface-container px-gutter-lg py-gutter-lg"
     >
-      <p className="font-body text-body-md text-error">{message}</p>
+      <AlertDescription className="font-body text-body-md text-error">
+        {message}
+      </AlertDescription>
       {onRetry ? (
         <Button variant="secondary" size="sm" onClick={onRetry}>
           {t('common.tryAgain')}
         </Button>
       ) : null}
-    </div>
+    </Alert>
   );
 }
 

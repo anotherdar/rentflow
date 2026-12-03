@@ -40,6 +40,12 @@ export function registerErrorHandler(app: AppInstance): void {
       });
     }
 
+    if (statusCode === 429) {
+      return reply.code(429).send({
+        error: { code: 'RATE_LIMITED', message: 'Too many requests' },
+      });
+    }
+
     if (statusCode >= 400 && statusCode < 500) {
       return reply.code(statusCode).send({
         error: { code: 'BAD_REQUEST', message: error.message },

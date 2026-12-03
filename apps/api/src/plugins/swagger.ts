@@ -2,8 +2,8 @@ import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { AppInstance } from '../types.js';
 
-export function registerSwagger(app: AppInstance): void {
-  void app.register(swagger, {
+export async function registerSwagger(app: AppInstance): Promise<void> {
+  await app.register(swagger, {
     openapi: {
       openapi: '3.0.3',
       info: {
@@ -24,5 +24,5 @@ export function registerSwagger(app: AppInstance): void {
     },
   });
 
-  void app.register(swaggerUi, { routePrefix: '/docs' });
+  await app.register(swaggerUi, { routePrefix: '/docs' });
 }

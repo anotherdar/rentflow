@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Skeleton } from '@/components/ui/skeleton.js';
 import { cn } from '@/lib/cn.js';
 
 export function Bone({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'skeleton block rounded-sm bg-surface-container-high',
-        className,
-      )}
-    />
-  );
+  return <Skeleton aria-hidden="true" className={cn('block', className)} />;
 }
 
 export function SkeletonRegion({

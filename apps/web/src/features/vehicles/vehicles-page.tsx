@@ -1,50 +1,43 @@
-import type { Vehicle, VehicleStatus } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Car, Pencil, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import type { Vehicle } from '@rentflow/shared';
+import { Car, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { FilterPills } from '@/components/filter-pills.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
+import { ListToolbar, SearchField } from '@/components/search-field.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
-import { Table, Td, Th, THead } from '@/components/table.js';
-import { api, errorMessage, mediaUrl } from '@/lib/api.js';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table.js';
+import { errorMessage, mediaUrl } from '@/lib/api.js';
 import { formatDailyRate } from '@/lib/format.js';
-import { queryKeys } from '@/lib/query-keys.js';
 import { vehicleStatusFilters } from './schema.js';
+import { useVehiclesPage } from './use-vehicles-page.js';
 import { VehicleFormDialog } from './vehicle-form.js';
 
 export function VehiclesPage() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<VehicleStatus | 'ALL'>('ALL');
-  const [search, setSearch] = useState('');
-  const [editor, setEditor] = useState<Vehicle | null | 'create'>(null);
-  const [pendingDelete, setPendingDelete] = useState<Vehicle | null>(null);
-  const queryClient = useQueryClient();
-  const vehicles = useQuery({
-    queryKey: queryKeys.vehicles(status === 'ALL' ? undefined : status),
-    queryFn: () => api.vehicles(status === 'ALL' ? undefined : status),
-  });
-  const remove = useMutation({
-    mutationFn: (id: string) => api.deleteVehicle(id),
-    onSuccess: async () => {
-      setPendingDelete(null);
-      await queryClient.invalidateQueries({ queryKey: ['vehicles'] });
-    },
-  });
-
-  const rows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return (vehicles.data ?? []).filter((vehicle) => {
-      if (!needle) return true;
-      return `${vehicle.licensePlate} ${vehicle.brand} ${vehicle.model}`
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [vehicles.data, search]);
+  const {
+    status,
+    setStatus,
+    search,
+    setSearch,
+    editor,
+    setEditor,
+    pendingDelete,
+    setPendingDelete,
+    vehicles,
+    rows,
+    remove,
+  } = useVehiclesPage();
 
   return (
     <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
@@ -53,22 +46,22 @@ export function VehiclesPage() {
         description={t('vehicles.description')}
         action={
           <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
-            <Button onClick={() => setEditor('create')}>{t('vehicles.add')}</Button>
+            <Button onClick={() => setEditor('create')}>
+              {t('vehicles.add')}
+            </Button>
           </div>
         }
       />
-      <div className="flex flex-col gap-gutter-lg lg:flex-row lg:items-center lg:justify-between">
-        <label className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant" />
-          <input
-            type="search"
+      <ListToolbar
+        search={
+          <SearchField
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label={t('vehicles.searchLabel')}
+            onChange={setSearch}
+            label={t('vehicles.searchLabel')}
             placeholder={t('vehicles.searchPlaceholder')}
-            className="w-full rounded-md border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-lg pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
           />
-        </label>
+        }
+      >
         <FilterPills
           label={t('vehicles.filters')}
           value={status}
@@ -78,7 +71,7 @@ export function VehiclesPage() {
           }))}
           onChange={setStatus}
         />
-      </div>
+      </ListToolbar>
       <QueryBody
         isLoading={vehicles.isLoading}
         isError={vehicles.isError}
@@ -96,37 +89,41 @@ export function VehiclesPage() {
           <ResponsiveRecords
             table={
               <Table>
-                <THead>
-                  <Th>{t('vehicles.thumbnail')}</Th>
-                  <Th>{t('vehicles.plate')}</Th>
-                  <Th>{t('vehicles.brandModel')}</Th>
-                  <Th>{t('vehicles.year')}</Th>
-                  <Th>{t('vehicles.dailyRate')}</Th>
-                  <Th>{t('common.status')}</Th>
-                  <Th className="text-right">{t('common.actions')}</Th>
-                </THead>
-                <tbody className="divide-y divide-surface-container-high">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('vehicles.thumbnail')}</TableHead>
+                    <TableHead>{t('vehicles.plate')}</TableHead>
+                    <TableHead>{t('vehicles.brandModel')}</TableHead>
+                    <TableHead>{t('vehicles.year')}</TableHead>
+                    <TableHead>{t('vehicles.dailyRate')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                    <TableHead className="text-right">
+                      {t('common.actions')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-surface-container-high">
                   {rows.map((vehicle) => (
-                    <tr key={vehicle.id}>
-                      <Td>
+                    <TableRow key={vehicle.id}>
+                      <TableCell>
                         <VehicleThumb vehicle={vehicle} />
-                      </Td>
-                      <Td className="font-mono text-mono-md tabular-nums">
+                      </TableCell>
+                      <TableCell className="font-mono text-mono-md tabular-nums">
                         {vehicle.licensePlate}
-                      </Td>
-                      <Td className="font-headline text-title-md">
+                      </TableCell>
+                      <TableCell className="font-headline text-title-md">
                         {vehicle.brand} {vehicle.model}
-                      </Td>
-                      <Td className="tabular-nums text-on-surface-variant">
+                      </TableCell>
+                      <TableCell className="tabular-nums text-on-surface-variant">
                         {vehicle.year}
-                      </Td>
-                      <Td className="font-mono text-mono-md tabular-nums">
+                      </TableCell>
+                      <TableCell className="font-mono text-mono-md tabular-nums">
                         {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
-                      </Td>
-                      <Td>
+                      </TableCell>
+                      <TableCell>
                         <StatusBadge status={vehicle.status} />
-                      </Td>
-                      <Td className="text-right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         <VehicleActions
                           vehicle={vehicle}
                           onEdit={() => setEditor(vehicle)}
@@ -135,10 +132,10 @@ export function VehiclesPage() {
                             setPendingDelete(vehicle);
                           }}
                         />
-                      </Td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
+                </TableBody>
               </Table>
             }
             cards={rows.map((vehicle) => (
@@ -160,7 +157,8 @@ export function VehiclesPage() {
                 </div>
                 <div className="flex items-center justify-between gap-gutter-md">
                   <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                    {vehicle.year} · {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
+                    {vehicle.year} ·{' '}
+                    {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
                   </p>
                   <VehicleActions
                     vehicle={vehicle}

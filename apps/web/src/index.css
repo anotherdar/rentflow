@@ -26,6 +26,16 @@
   --color-on-success-container: #6bff8f;
   --color-error: #ff5451;
   --color-on-error: #410004;
+  --color-primary-foreground: #121212;
+  --color-background: #121212;
+  --color-secondary: #2a2a2a;
+  --color-secondary-foreground: #ffffff;
+  --color-destructive: #ff5451;
+  --color-muted: #2a2a2a;
+  --color-input: #2a2a2a;
+  --color-ring: #ffaa00;
+  --color-card: #1e1e1e;
+  --color-card-foreground: #ffffff;
   --color-popover: #1e1e1e;
   --color-popover-foreground: #ffffff;
   --color-accent: #2a2a2a;

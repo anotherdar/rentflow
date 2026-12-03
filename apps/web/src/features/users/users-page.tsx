@@ -1,24 +1,29 @@
 import type { PublicUser, UserRole } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Eye, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { Dialog } from '@/components/dialog.js';
 import { ErrorState, QueryBody } from '@/components/feedback.js';
 import { FilterPills } from '@/components/filter-pills.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
+import { ListToolbar, SearchField } from '@/components/search-field.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
-import { Table, Td, Th, THead } from '@/components/table.js';
-import { api, errorMessage } from '@/lib/api.js';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table.js';
+import { errorMessage } from '@/lib/api.js';
 import { cn } from '@/lib/cn.js';
 import { formatDate } from '@/lib/format.js';
-import { queryKeys } from '@/lib/query-keys.js';
+import { useLicenseDocument } from './use-license-document.js';
+import { useUsersPage } from './use-users-page.js';
 import { UserFormDialog } from './user-form.js';
-
-type RoleFilter = 'ALL' | UserRole;
 
 function initials(name: string): string {
   const letters = name
@@ -36,78 +41,50 @@ function licenseStatus(user: PublicUser): 'VERIFIED' | 'MISSING' | 'NA' {
 
 export function UsersPage() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [role, setRole] = useState<RoleFilter>('ALL');
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<PublicUser | null>(null);
-  const [viewing, setViewing] = useState<PublicUser | null>(null);
-  const [deleting, setDeleting] = useState<PublicUser | null>(null);
-  const me = useQuery({
-    queryKey: queryKeys.me,
-    queryFn: () => api.me(),
-  });
-  const users = useQuery({
-    queryKey: queryKeys.users,
-    queryFn: () => api.users(),
-  });
-
-  const rows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return (users.data ?? []).filter((user) => {
-      if (role !== 'ALL' && user.role !== role) return false;
-      if (!needle) return true;
-      return `${user.fullName} ${user.email} ${user.phone ?? ''}`
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [users.data, role, search]);
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.deleteUser(id),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users });
-      setDeleting(null);
-      setFormOpen(false);
-    },
-  });
-
-  function openCreate() {
-    setEditing(null);
-    setFormOpen(true);
-  }
-
-  function openEdit(user: PublicUser) {
-    setEditing(user);
-    setFormOpen(true);
-  }
+  const {
+    search,
+    setSearch,
+    role,
+    setRole,
+    formOpen,
+    setFormOpen,
+    editing,
+    viewing,
+    setViewing,
+    deleting,
+    setDeleting,
+    me,
+    users,
+    rows,
+    remove,
+    openCreate,
+    openEdit,
+  } = useUsersPage();
 
   return (
     <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
-      <div className="flex flex-col gap-gutter-lg">
-        <PageHeader
-          title={t('users.title')}
-          description={t('users.description')}
-          action={
-            <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
-              <Button onClick={openCreate}>
-                <Plus className="size-4" />
-                {t('users.create')}
-              </Button>
-            </div>
-          }
-        />
-        <label className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant" />
-          <input
-            type="search"
+      <PageHeader
+        title={t('users.title')}
+        description={t('users.description')}
+        action={
+          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
+            <Button onClick={openCreate}>
+              <Plus className="size-4" />
+              {t('users.create')}
+            </Button>
+          </div>
+        }
+      />
+      <ListToolbar
+        search={
+          <SearchField
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label={t('users.searchLabel')}
+            onChange={setSearch}
+            label={t('users.searchLabel')}
             placeholder={t('users.searchPlaceholder')}
-            className="w-full rounded border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-md pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
           />
-        </label>
+        }
+      >
         <FilterPills
           label={t('users.filters')}
           value={role}
@@ -120,7 +97,7 @@ export function UsersPage() {
           ).map(([value, key]) => ({ value, label: t(key) }))}
           onChange={setRole}
         />
-      </div>
+      </ListToolbar>
       <QueryBody
         isLoading={users.isLoading}
         isError={users.isError}
@@ -140,18 +117,22 @@ export function UsersPage() {
           <ResponsiveRecords
             table={
               <Table>
-                <THead>
-                  <Th>{t('users.user')}</Th>
-                  <Th>{t('users.contact')}</Th>
-                  <Th>{t('common.role')}</Th>
-                  <Th>{t('users.license')}</Th>
-                  <Th>{t('users.joined')}</Th>
-                  <Th className="text-right">{t('common.actions')}</Th>
-                </THead>
-                <tbody className="divide-y divide-surface-container-high">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('users.user')}</TableHead>
+                    <TableHead>{t('users.contact')}</TableHead>
+                    <TableHead>{t('common.role')}</TableHead>
+                    <TableHead>{t('users.license')}</TableHead>
+                    <TableHead>{t('users.joined')}</TableHead>
+                    <TableHead className="text-right">
+                      {t('common.actions')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-surface-container-high">
                   {rows.map((user) => (
-                    <tr key={user.id}>
-                      <Td>
+                    <TableRow key={user.id}>
+                      <TableCell>
                         <span className="flex items-center gap-gutter-md">
                           <Avatar
                             name={user.fullName}
@@ -161,25 +142,25 @@ export function UsersPage() {
                             {user.fullName}
                           </span>
                         </span>
-                      </Td>
-                      <Td>
+                      </TableCell>
+                      <TableCell>
                         <span className="flex flex-col">
                           <span>{user.email}</span>
                           <span className="font-mono text-mono-md text-on-surface-variant">
                             {user.phone ?? '—'}
                           </span>
                         </span>
-                      </Td>
-                      <Td>
+                      </TableCell>
+                      <TableCell>
                         <RoleBadge role={user.role} />
-                      </Td>
-                      <Td>
+                      </TableCell>
+                      <TableCell>
                         <LicenseLabel user={user} />
-                      </Td>
-                      <Td className="text-on-surface-variant tabular-nums">
+                      </TableCell>
+                      <TableCell className="text-on-surface-variant tabular-nums">
                         {formatDate(user.createdAt)}
-                      </Td>
-                      <Td className="text-right">
+                      </TableCell>
+                      <TableCell className="text-right">
                         <UserActions
                           user={user}
                           self={user.id === me.data?.id}
@@ -187,10 +168,10 @@ export function UsersPage() {
                           onEdit={() => openEdit(user)}
                           onDelete={() => setDeleting(user)}
                         />
-                      </Td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
+                </TableBody>
               </Table>
             }
             cards={rows.map((user) => (
@@ -382,21 +363,7 @@ function LicenseDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const document = useQuery({
-    queryKey: ['users', user?.id ?? 'none', 'document'],
-    queryFn: () => api.userDocument(user?.id ?? ''),
-    enabled: Boolean(user?.documentUrl),
-  });
-  const [src, setSrc] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!document.data) return;
-    const url = URL.createObjectURL(document.data);
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
-  }, [document.data]);
-
-  const image = document.data?.type.startsWith('image/') ?? false;
+  const { document, src, image } = useLicenseDocument(user);
 
   return (
     <Dialog

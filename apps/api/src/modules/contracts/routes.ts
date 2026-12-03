@@ -91,7 +91,7 @@ export function registerContractRoutes(app: AppInstance): void {
     async (request) => {
       const userId =
         request.user.role === 'ADMIN' ? undefined : request.user.sub;
-      const contractsForUser = listContracts(app.db, userId);
+      const contractsForUser = await listContracts(app.db, userId);
       if (!request.query.reservationId) return contractsForUser;
       return contractsForUser.filter(
         (contract) => contract.reservationId === request.query.reservationId,

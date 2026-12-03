@@ -62,7 +62,7 @@ it('searches categories and deletes only an unused one', async () => {
   });
 });
 
-it('creates a category from the side panel', async () => {
+it('creates a category from the drawer', async () => {
   const calls = installFetch([
     { match: (url) => url.endsWith('/users/me'), body: admin },
     { match: (url) => url.endsWith('/vehicle-categories'), body: [] },
@@ -84,9 +84,10 @@ it('creates a category from the side panel', async () => {
   const user = userEvent.setup();
 
   expect(await screen.findByText('No hay categorías')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Nueva categoría' }));
   await user.type(screen.getByLabelText('Nombre'), 'Van');
   await user.type(screen.getByLabelText('Descripción breve'), 'Passenger vans');
-  await user.click(screen.getByRole('button', { name: 'Guardar categoría' }));
+  await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
   await waitFor(() =>
     expect(calls.some((call) => call.init?.method === 'POST')).toBe(true),

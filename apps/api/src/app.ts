@@ -1,10 +1,13 @@
 import { createDatabase } from '@rentflow/database';
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
+import rateLimit from '@fastify/rate-limit';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify from 'fastify';
 import { loadConfig } from './config.js';
+import { AppError } from './errors.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerContractRoutes } from './modules/contracts/routes.js';
 import {
@@ -29,6 +32,10 @@ export type BuildAppOptions = {
   jwtExpiresIn?: number;
   objectStore?: ObjectStore;
   corsOrigin?: string;
+  rateLimitMax?: number;
+  rateLimitWindowMs?: number;
+  authRateLimitMax?: number;
+  trustProxy?: boolean;
   swagger?: boolean;
 };
 
@@ -66,6 +73,7 @@ export async function buildApp(
 
   const loggerOption = options.logger ?? false;
   const app = Fastify({
+    trustProxy: options.trustProxy ?? config.trustProxy,
     logger:
       loggerOption === false
         ? false
@@ -90,18 +98,50 @@ export async function buildApp(
   });
 
   const corsOrigin = options.corsOrigin ?? config.corsOrigin;
-  void app.register(cors, {
-    origin:
-      corsOrigin === '*'
-        ? true
-        : corsOrigin.split(',').map((origin) => origin.trim()),
+  const allowedOrigins =
+    corsOrigin.trim() === '*'
+      ? true
+      : corsOrigin
+          .split(',')
+          .map((origin) => origin.trim())
+          .filter((origin) => origin.length > 0);
+  if (allowedOrigins !== true && allowedOrigins.length === 0) {
+    throw new Error('CORS_ORIGIN must list explicit origins');
+  }
+
+  const enableSwagger =
+    options.swagger ??
+    (process.env.NODE_ENV !== 'test' && config.enableSwagger);
+
+  await app.register(helmet, {
+    ...(enableSwagger ? { contentSecurityPolicy: false as const } : {}),
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    xFrameOptions: { action: 'deny' },
+  });
+  await app.register(cors, {
+    origin: allowedOrigins,
     methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'],
   });
-  void app.register(jwt, {
+
+  const rateLimitMax = options.rateLimitMax ?? config.rateLimitMax;
+  const rateLimitWindowMs =
+    options.rateLimitWindowMs ?? config.rateLimitWindowMs;
+  const authRateLimitMax = Math.min(
+    rateLimitMax,
+    options.authRateLimitMax ?? config.authRateLimitMax,
+  );
+  await app.register(rateLimit, {
+    global: true,
+    max: rateLimitMax,
+    timeWindow: rateLimitWindowMs,
+    errorResponseBuilder: () =>
+      new AppError(429, 'RATE_LIMITED', 'Too many requests'),
+  });
+  await app.register(jwt, {
     secret: options.jwtSecret ?? config.jwtSecret,
     sign: { expiresIn: options.jwtExpiresIn ?? config.jwtExpiresIn },
   });
-  void app.register(multipart, {
+  await app.register(multipart, {
     limits: {
       fileSize: maxStoredObjectBytes,
       files: 2,
@@ -109,18 +149,18 @@ export async function buildApp(
     },
   });
 
-  const enableSwagger =
-    options.swagger ??
-    (process.env.NODE_ENV !== 'test' && config.enableSwagger);
   if (enableSwagger) {
-    registerSwagger(app);
+    await registerSwagger(app);
   }
 
   registerErrorHandler(app);
   registerHealthRoute(app);
   void app.register(
     (instance) => {
-      registerAuthRoutes(instance);
+      registerAuthRoutes(instance, {
+        max: authRateLimitMax,
+        timeWindow: rateLimitWindowMs,
+      });
       registerUserRoutes(instance);
       registerVehicleCategoryRoutes(instance);
       registerVehicleRoutes(instance);

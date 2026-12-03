@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { MapPinOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { SessionFrame } from '@/components/session-frame.js';
 import { getAccessToken } from '@/lib/session.js';
 
@@ -46,10 +46,11 @@ function NotFoundCard({ signedIn }: { signedIn: boolean }) {
         </p>
       </div>
       <footer className="flex w-full items-center pt-gutter-xs">
-        <Button asChild className="flex-1">
-          <Link to={signedIn ? '/dashboard' : '/login'}>
-            {signedIn ? t('notFound.dashboard') : t('auth.submit')}
-          </Link>
+        <Button
+          className="flex-1"
+          render={<Link to={signedIn ? '/dashboard' : '/login'} />}
+        >
+          {signedIn ? t('notFound.dashboard') : t('auth.submit')}
         </Button>
       </footer>
     </section>

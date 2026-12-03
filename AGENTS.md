@@ -24,7 +24,7 @@ Postgres tables on Supabase: `users`, `vehicles`, `reservations`, `contracts`. C
 - Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency when it is created. Rental length is the UTC calendar days from `startDate` until `endDate`. Start is today or later, and end is at least one day after start. Cost lives in `@rentflow/shared`.
 - Auth is JWT. Web session is the access token. `401` clears it and sends the user to `/login`.
 
-API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` outside tests.
+API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local only.
 
 - Auth: register, login.
 - Users: me, password, license document, admin list/create/update/delete.

@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim AS build
 
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN apt-get update \
@@ -13,10 +13,23 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps ./apps
 COPY packages ./packages
 
+ARG VITE_API_URL=http://localhost:3001
+ENV VITE_API_URL=${VITE_API_URL}
+
 RUN pnpm install --frozen-lockfile \
   && pnpm --filter @rentflow/shared build \
   && pnpm --filter @rentflow/database build \
-  && pnpm --filter @rentflow/api build
+  && pnpm --filter @rentflow/api build \
+  && pnpm --filter @rentflow/web build
+
+FROM nginx:1.30.8-alpine AS web
+
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+FROM build AS api
 
 WORKDIR /app/apps/api
 

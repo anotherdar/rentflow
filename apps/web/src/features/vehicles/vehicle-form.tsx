@@ -1,22 +1,12 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import { currencies, vehicleStatuses } from '@rentflow/shared';
 import type { Vehicle } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImagePlus } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input, Select } from '@/components/field.js';
-import { api, errorMessage, mediaUrl } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
-import {
-  toFormValues,
-  toVehicleWrite,
-  vehicleFormSchema,
-  type VehicleFormValues,
-} from './schema.js';
+import { errorMessage } from '@/lib/api.js';
+import { useVehicleForm } from './use-vehicle-form.js';
 
 export function VehicleFormDialog({
   open,
@@ -28,59 +18,15 @@ export function VehicleFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const categories = useQuery({
-    queryKey: queryKeys.categories,
-    queryFn: () => api.vehicleCategories(),
-    enabled: open,
-  });
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const form = useForm<VehicleFormValues>({
-    resolver: zodResolver(vehicleFormSchema),
-    defaultValues: toFormValues(vehicle),
-  });
-
-  const categoryOptions = (categories.data ?? []).filter(
-    (category) =>
-      category.status === 'ACTIVE' || category.id === vehicle?.categoryId,
-  );
-
-  useEffect(() => {
-    if (!open) return;
-    form.reset(toFormValues(vehicle));
-    setPhoto(null);
-    setPreview((current) => {
-      if (current) URL.revokeObjectURL(current);
-      return null;
-    });
-  }, [open, vehicle, form]);
-
-  useEffect(() => {
-    if (!open || vehicle) return;
-    if (form.getValues('categoryId')) return;
-    const first = categories.data?.find(
-      (category) => category.status === 'ACTIVE',
-    );
-    if (first) form.setValue('categoryId', first.id);
-  }, [open, vehicle, categories.data, form]);
-
-  const save = useMutation({
-    mutationFn: (values: VehicleFormValues) => {
-      const body = toVehicleWrite(values);
-      if (vehicle) return api.updateVehicle(vehicle.id, body, photo);
-      return api.createVehicle(
-        photo ? body : { ...body, imageUrl: null },
-        photo,
-      );
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['vehicles'] });
-      onOpenChange(false);
-    },
-  });
-
-  const existingPhoto = mediaUrl(vehicle?.imageUrl ?? null);
+  const {
+    form,
+    categoryOptions,
+    photo,
+    preview,
+    existingPhoto,
+    setPhoto,
+    save,
+  } = useVehicleForm(open, vehicle, onOpenChange);
 
   return (
     <Dialog
@@ -209,12 +155,7 @@ export function VehicleFormDialog({
               aria-label={t('vehicles.upload')}
               className="sr-only"
               onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                setPhoto(file);
-                setPreview((current) => {
-                  if (current) URL.revokeObjectURL(current);
-                  return file ? URL.createObjectURL(file) : null;
-                });
+                setPhoto(event.target.files?.[0] ?? null);
               }}
             />
           </label>
@@ -224,10 +165,10 @@ export function VehicleFormDialog({
             </p>
           ) : null}
         </div>
-        <footer className="flex shrink-0 flex-col-reverse gap-gutter-sm border-t border-surface-container-high pt-gutter-md md:flex-row md:justify-end">
+        <footer className="flex shrink-0 flex-col-reverse gap-gutter-sm border-t border-surface-container-high pt-gutter-md lg:flex-row lg:justify-end">
           <Button
             variant="secondary"
-            className="w-full md:w-auto"
+            className="w-full lg:w-auto"
             onClick={() => onOpenChange(false)}
             disabled={save.isPending}
           >
@@ -235,7 +176,7 @@ export function VehicleFormDialog({
           </Button>
           <Button
             type="submit"
-            className="w-full md:w-auto"
+            className="w-full lg:w-auto"
             disabled={save.isPending}
           >
             {save.isPending ? t('common.saving') : t('vehicles.save')}

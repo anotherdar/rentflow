@@ -260,14 +260,12 @@
     "vehicles_other": "{{count}} vehicles",
     "editTitle": "Edit category",
     "addTitle": "Add category",
-    "modeEdit": "Edit",
-    "modeNew": "New",
     "nameLabel": "Name",
     "namePlaceholder": "e.g. Sedan",
     "shortDescription": "Short description",
     "descriptionPlaceholder": "Brief classification summary",
     "statusGroup": "Category status",
-    "save": "Save category"
+    "save": "Save"
   },
   "reservations": {
     "title": "Reservations",

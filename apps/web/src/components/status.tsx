@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/badge.js';
+import { Card } from '@/components/ui/card.js';
 import { cn } from '@/lib/cn.js';
 
 const tones: Record<string, string> = {
@@ -21,14 +23,15 @@ const tones: Record<string, string> = {
 export function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
   return (
-    <span
+    <Badge
+      variant="ghost"
       className={cn(
-        'inline-flex items-center rounded-full px-gutter-sm py-0.5 font-body text-label-sm leading-none uppercase',
+        'h-auto rounded-full border-0 px-gutter-sm py-0.5 font-body text-label-sm leading-none uppercase',
         tones[status] ?? 'bg-surface-container-high text-on-surface',
       )}
     >
       {status in tones ? t(`status.${status}`) : status}
-    </span>
+    </Badge>
   );
 }
 
@@ -40,14 +43,14 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section
+    <Card
       className={cn(
-        'min-w-0 overflow-hidden rounded-md border border-surface-container-high bg-surface-container shadow-none',
+        'min-w-0 gap-0 overflow-hidden rounded-md border border-surface-container-high bg-surface-container py-0! text-inherit shadow-none ring-0!',
         className,
       )}
     >
       {children}
-    </section>
+    </Card>
   );
 }
 

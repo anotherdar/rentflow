@@ -1,77 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
-import i18n from '@/i18n/index.js';
-import { zMsg } from '@/i18n/message.js';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
 import { ErrorState } from '@/components/feedback.js';
 import { ProfileSkeleton } from '@/components/skeleton.js';
 import { Field, Input } from '@/components/field.js';
 import { PageHeader } from '@/components/status.js';
-import { api, errorMessage } from '@/lib/api.js';
-import { queryKeys } from '@/lib/query-keys.js';
-
-const profileSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(1, zMsg('validation.fullNameRequired'))
-    .max(200),
-});
-
-const passwordSchema = z
-  .object({
-    currentPassword: z.string().min(1, zMsg('validation.currentPasswordRequired')),
-    newPassword: z.string().min(8, zMsg('validation.passwordLength')).max(128),
-    confirmPassword: z.string().min(1, zMsg('validation.confirmPassword')),
-  })
-  .refine((values) => values.newPassword === values.confirmPassword, {
-    path: ['confirmPassword'],
-    error: () => i18n.t('validation.passwordMismatch'),
-  });
-
-type ProfileValues = z.infer<typeof profileSchema>;
-type PasswordValues = z.infer<typeof passwordSchema>;
+import { errorMessage } from '@/lib/api.js';
+import { useProfile } from './use-profile.js';
 
 export function ProfilePage() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api.me() });
-  const profileForm = useForm<ProfileValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: { fullName: '' },
-  });
-  const passwordForm = useForm<PasswordValues>({
-    resolver: zodResolver(passwordSchema),
-    defaultValues: {
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
-    },
-  });
-
-  useEffect(() => {
-    if (me.data) profileForm.reset({ fullName: me.data.fullName });
-  }, [me.data, profileForm]);
-
-  const saveProfile = useMutation({
-    mutationFn: (values: ProfileValues) => api.updateProfile(values),
-    onSuccess: async (user) => {
-      queryClient.setQueryData(queryKeys.me, user);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.users });
-    },
-  });
-  const changePassword = useMutation({
-    mutationFn: (values: PasswordValues) =>
-      api.changePassword({
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword,
-      }),
-    onSuccess: () => passwordForm.reset(),
-  });
+  const { me, profileForm, passwordForm, saveProfile, changePassword } =
+    useProfile();
 
   if (me.isLoading) return <ProfileSkeleton />;
   if (me.error || !me.data) {

@@ -6,10 +6,16 @@ import {
   RegisterBodySchema,
 } from './schemas.js';
 
-export function registerAuthRoutes(app: AppInstance): void {
+export function registerAuthRoutes(
+  app: AppInstance,
+  limits: { max: number; timeWindow: number },
+): void {
+  const rateLimit = { max: limits.max, timeWindow: limits.timeWindow };
+
   app.post(
     '/auth/register',
     {
+      config: { rateLimit },
       schema: {
         tags: ['auth'],
         body: RegisterBodySchema,
@@ -26,6 +32,7 @@ export function registerAuthRoutes(app: AppInstance): void {
   app.post(
     '/auth/login',
     {
+      config: { rateLimit },
       schema: {
         tags: ['auth'],
         body: LoginBodySchema,

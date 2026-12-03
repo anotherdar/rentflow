@@ -1,89 +1,46 @@
-import type { VehicleCategory, VehicleCategoryStatus } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Car, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import type { VehicleCategory } from '@rentflow/shared';
+import { Car, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/button.js';
+import { Button } from '@/components/ui/button.js';
+import { Dialog } from '@/components/dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { Field, Input, Textarea } from '@/components/field.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
+import { SearchField } from '@/components/search-field.js';
 import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
-import { Table, Td, Th, THead } from '@/components/table.js';
-import { api, errorMessage } from '@/lib/api.js';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table.js';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.js';
+import { errorMessage } from '@/lib/api.js';
 import { cn } from '@/lib/cn.js';
-import { queryKeys } from '@/lib/query-keys.js';
-
-type Draft = {
-  id: string | null;
-  name: string;
-  description: string;
-  status: VehicleCategoryStatus;
-};
-
-const emptyDraft: Draft = {
-  id: null,
-  name: '',
-  description: '',
-  status: 'ACTIVE',
-};
+import { useCategoriesPage } from './use-categories-page.js';
 
 export function CategoriesPage() {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [formError, setFormError] = useState<string | null>(null);
-  const queryClient = useQueryClient();
-  const categories = useQuery({
-    queryKey: queryKeys.categories,
-    queryFn: () => api.vehicleCategories(),
-  });
-
-  const save = useMutation({
-    mutationFn: (values: Draft) => {
-      const body = {
-        name: values.name.trim(),
-        description: values.description.trim(),
-        status: values.status,
-      };
-      if (values.id) return api.updateVehicleCategory(values.id, body);
-      return api.createVehicleCategory(body);
-    },
-    onSuccess: async () => {
-      setDraft(emptyDraft);
-      setFormError(null);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.categories });
-    },
-    onError: (error) => setFormError(errorMessage(error)),
-  });
-
-  const remove = useMutation({
-    mutationFn: (id: string) => api.deleteVehicleCategory(id),
-    onSuccess: async (_result, id) => {
-      if (draft.id === id) setDraft(emptyDraft);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.categories });
-    },
-  });
-
-  const rows = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return (categories.data ?? []).filter((category) => {
-      if (!needle) return true;
-      return `${category.name} ${category.description}`
-        .toLowerCase()
-        .includes(needle);
-    });
-  }, [categories.data, search]);
-
-  function edit(category: VehicleCategory) {
-    setFormError(null);
-    setDraft({
-      id: category.id,
-      name: category.name,
-      description: category.description,
-      status: category.status,
-    });
-  }
+  const {
+    search,
+    setSearch,
+    draft,
+    setDraft,
+    formOpen,
+    formError,
+    categories,
+    save,
+    remove,
+    rows,
+    closeForm,
+    openCreate,
+    edit,
+    submit,
+    pickStatus,
+  } = useCategoriesPage();
 
   return (
     <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
@@ -91,127 +48,117 @@ export function CategoriesPage() {
         title={t('categories.title')}
         description={t('categories.description')}
         action={
-          <div className="flex w-full flex-col gap-gutter-md sm:w-auto sm:flex-row sm:items-center">
-            <label className="relative w-full sm:w-60">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                aria-label={t('categories.searchLabel')}
-                placeholder={t('categories.searchPlaceholder')}
-                className="w-full rounded-md border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-lg pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
-              />
-            </label>
-            <Button
-              onClick={() => {
-                setFormError(null);
-                setDraft(emptyDraft);
-              }}
-            >
-              <Plus className="size-4" />
-              {t('categories.create')}
-            </Button>
-          </div>
+          <Button onClick={openCreate}>
+            <Plus className="size-4" />
+            {t('categories.create')}
+          </Button>
         }
       />
-      <div className="grid items-start gap-gutter-lg lg:grid-cols-[minmax(0,1fr)_320px]">
-        <QueryBody
-          isLoading={categories.isLoading}
-          isError={categories.isError}
-          errorMessage={
-            categories.error ? errorMessage(categories.error) : undefined
-          }
-          isEmpty={!categories.isLoading && rows.length === 0}
-          loadingLabel={t('categories.loading')}
-          skeleton={<ListSkeleton label={t('categories.loading')} columns={5} />}
-          emptyTitle={
-            search ? t('categories.emptyMatchTitle') : t('categories.emptyTitle')
-          }
-          emptyDescription={
-            search ? t('categories.emptySearch') : t('categories.emptyDefault')
-          }
-          onRetry={() => void categories.refetch()}
-        >
-          <Panel>
-            <ResponsiveRecords
-              table={
-                <Table>
-                  <THead>
-                    <Th>{t('categories.icon')}</Th>
-                    <Th>{t('categories.name')}</Th>
-                    <Th>{t('categories.descriptionColumn')}</Th>
-                    <Th>{t('categories.assigned')}</Th>
-                    <Th>{t('common.status')}</Th>
-                    <Th className="text-right">{t('common.actions')}</Th>
-                  </THead>
-                  <tbody className="divide-y divide-surface-container-high">
-                    {rows.map((category) => (
-                      <CategoryRow
-                        key={category.id}
-                        category={category}
-                        onEdit={() => edit(category)}
-                        onDelete={() => remove.mutate(category.id)}
-                      />
-                    ))}
-                  </tbody>
-                </Table>
-              }
-              cards={rows.map((category) => (
-                <li
-                  key={category.id}
-                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
-                >
-                  <div className="flex items-start gap-gutter-md">
-                    <CategoryIcon inactive={category.status === 'INACTIVE'} />
-                    <div className="min-w-0 flex-1">
-                      <p className="font-headline text-title-md">
-                        {category.name}
-                      </p>
-                      <p className="font-body text-body-sm text-on-surface-variant">
-                        {category.description || t('categories.noDescription')}
-                      </p>
-                    </div>
-                    <StatusBadge status={category.status} />
-                  </div>
-                  <div className="flex items-center justify-between gap-gutter-md">
-                    <p className="font-body text-label-sm text-on-surface">
-                      {t('categories.vehicles', {
-                        count: category.vehicleCount,
-                      })}
-                    </p>
-                    <CategoryActions
+      <SearchField
+        value={search}
+        onChange={setSearch}
+        label={t('categories.searchLabel')}
+        placeholder={t('categories.searchPlaceholder')}
+      />
+      {remove.error ? (
+        <p role="alert" className="font-body text-body-sm text-error">
+          {errorMessage(remove.error)}
+        </p>
+      ) : null}
+      <QueryBody
+        isLoading={categories.isLoading}
+        isError={categories.isError}
+        errorMessage={
+          categories.error ? errorMessage(categories.error) : undefined
+        }
+        isEmpty={!categories.isLoading && rows.length === 0}
+        loadingLabel={t('categories.loading')}
+        skeleton={<ListSkeleton label={t('categories.loading')} columns={5} />}
+        emptyTitle={
+          search ? t('categories.emptyMatchTitle') : t('categories.emptyTitle')
+        }
+        emptyDescription={
+          search ? t('categories.emptySearch') : t('categories.emptyDefault')
+        }
+        onRetry={() => void categories.refetch()}
+      >
+        <Panel>
+          <ResponsiveRecords
+            table={
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('categories.icon')}</TableHead>
+                    <TableHead>{t('categories.name')}</TableHead>
+                    <TableHead>{t('categories.descriptionColumn')}</TableHead>
+                    <TableHead>{t('categories.assigned')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                    <TableHead className="text-right">
+                      {t('common.actions')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-surface-container-high">
+                  {rows.map((category) => (
+                    <CategoryRow
+                      key={category.id}
                       category={category}
                       onEdit={() => edit(category)}
                       onDelete={() => remove.mutate(category.id)}
                     />
+                  ))}
+                </TableBody>
+              </Table>
+            }
+            cards={rows.map((category) => (
+              <li
+                key={category.id}
+                className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+              >
+                <div className="flex items-start gap-gutter-md">
+                  <CategoryIcon inactive={category.status === 'INACTIVE'} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-headline text-title-md">
+                      {category.name}
+                    </p>
+                    <p className="font-body text-body-sm text-on-surface-variant">
+                      {category.description || t('categories.noDescription')}
+                    </p>
                   </div>
-                </li>
-              ))}
-            />
-          </Panel>
-        </QueryBody>
-        <Panel className="p-gutter-lg">
-          <header className="mb-gutter-lg flex items-center justify-between gap-gutter-sm border-b border-surface-container-high pb-gutter-md">
-            <h2 className="font-display text-title-md">
-              {draft.id ? t('categories.editTitle') : t('categories.addTitle')}
-            </h2>
-            <span className="font-mono text-mono-md text-primary">
-              {draft.id ? t('categories.modeEdit') : t('categories.modeNew')}
-            </span>
-          </header>
-          <form
-            className="flex flex-col gap-gutter-md"
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!draft.name.trim()) {
-                setFormError(t('validation.categoryNameRequired'));
-                return;
-              }
-              setFormError(null);
-              save.mutate(draft);
-            }}
-          >
+                  <StatusBadge status={category.status} />
+                </div>
+                <div className="flex items-center justify-between gap-gutter-md">
+                  <p className="font-body text-label-sm text-on-surface">
+                    {t('categories.vehicles', {
+                      count: category.vehicleCount,
+                    })}
+                  </p>
+                  <CategoryActions
+                    category={category}
+                    onEdit={() => edit(category)}
+                    onDelete={() => remove.mutate(category.id)}
+                  />
+                </div>
+              </li>
+            ))}
+          />
+        </Panel>
+      </QueryBody>
+      <Dialog
+        open={formOpen}
+        onOpenChange={(open) => {
+          if (!open) closeForm();
+        }}
+        layout="drawer"
+        title={draft.id ? t('categories.editTitle') : t('categories.addTitle')}
+      >
+        <form
+          className="flex min-h-0 flex-1 flex-col"
+          onSubmit={(event) =>
+            submit(event, t('validation.categoryNameRequired'))
+          }
+        >
+          <div className="flex min-h-0 flex-1 flex-col gap-gutter-md overflow-y-auto">
             <Field label={t('categories.nameLabel')}>
               <Input
                 value={draft.name}
@@ -241,63 +188,51 @@ export function CategoriesPage() {
               <span className="font-body text-label-md text-on-surface-variant">
                 {t('common.status')}
               </span>
-              <div
-                className="grid grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
-                role="group"
+              <ToggleGroup
                 aria-label={t('categories.statusGroup')}
+                value={[draft.status]}
+                onValueChange={pickStatus}
+                className="grid w-full grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
               >
-                <StatusChoice
-                  pressed={draft.status === 'ACTIVE'}
-                  tone="active"
-                  onClick={() =>
-                    setDraft((current) => ({ ...current, status: 'ACTIVE' }))
-                  }
+                <ToggleGroupItem
+                  value="ACTIVE"
+                  className="h-auto rounded px-gutter-sm py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-success-container aria-pressed:text-on-success-container"
                 >
                   {t('status.ACTIVE')}
-                </StatusChoice>
-                <StatusChoice
-                  pressed={draft.status === 'INACTIVE'}
-                  tone="inactive"
-                  onClick={() =>
-                    setDraft((current) => ({ ...current, status: 'INACTIVE' }))
-                  }
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="INACTIVE"
+                  className="h-auto rounded px-gutter-sm py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-surface-container-high aria-pressed:text-on-surface"
                 >
                   {t('status.INACTIVE')}
-                </StatusChoice>
-              </div>
+                </ToggleGroupItem>
+              </ToggleGroup>
             </div>
             {formError ? (
               <p role="alert" className="font-body text-body-sm text-error">
                 {formError}
               </p>
             ) : null}
-            {remove.error ? (
-              <p role="alert" className="font-body text-body-sm text-error">
-                {errorMessage(remove.error)}
-              </p>
-            ) : null}
-            <footer className="flex items-center gap-gutter-sm border-t border-surface-container-high pt-gutter-md">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setFormError(null);
-                  setDraft(emptyDraft);
-                }}
-                disabled={save.isPending}
-              >
-                {t('common.cancel')}
-              </Button>
-              <Button
-                type="submit"
-                className="flex-1"
-                disabled={save.isPending}
-              >
-                {save.isPending ? t('common.saving') : t('categories.save')}
-              </Button>
-            </footer>
-          </form>
-        </Panel>
-      </div>
+          </div>
+          <footer className="flex shrink-0 flex-col-reverse gap-gutter-sm border-t border-surface-container-high pt-gutter-md lg:flex-row lg:justify-end">
+            <Button
+              variant="secondary"
+              className="w-full lg:w-auto"
+              onClick={closeForm}
+              disabled={save.isPending}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              className="w-full lg:w-auto"
+              disabled={save.isPending}
+            >
+              {save.isPending ? t('common.saving') : t('categories.save')}
+            </Button>
+          </footer>
+        </form>
+      </Dialog>
     </div>
   );
 }
@@ -313,30 +248,32 @@ function CategoryRow({
 }) {
   const { t } = useTranslation();
   return (
-    <tr>
-      <Td>
+    <TableRow>
+      <TableCell>
         <CategoryIcon inactive={category.status === 'INACTIVE'} />
-      </Td>
-      <Td className="font-headline text-title-md">{category.name}</Td>
-      <Td className="max-w-xs whitespace-normal font-body text-body-sm text-on-surface-variant">
+      </TableCell>
+      <TableCell className="font-headline text-title-md">
+        {category.name}
+      </TableCell>
+      <TableCell className="max-w-xs whitespace-normal font-body text-body-sm text-on-surface-variant">
         {category.description || t('categories.noDescription')}
-      </Td>
-      <Td>
+      </TableCell>
+      <TableCell>
         <span className="inline-flex rounded-full bg-surface-container-high px-gutter-sm py-gutter-xs font-body text-label-sm tabular-nums">
           {t('categories.vehicles', { count: category.vehicleCount })}
         </span>
-      </Td>
-      <Td>
+      </TableCell>
+      <TableCell>
         <StatusBadge status={category.status} />
-      </Td>
-      <Td className="text-right">
+      </TableCell>
+      <TableCell className="text-right">
         <CategoryActions
           category={category}
           onEdit={onEdit}
           onDelete={onDelete}
         />
-      </Td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -385,35 +322,5 @@ function CategoryIcon({ inactive }: { inactive: boolean }) {
         aria-hidden="true"
       />
     </div>
-  );
-}
-
-function StatusChoice({
-  pressed,
-  tone,
-  onClick,
-  children,
-}: {
-  pressed: boolean;
-  tone: 'active' | 'inactive';
-  onClick: () => void;
-  children: string;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      onClick={onClick}
-      className={cn(
-        'rounded px-gutter-sm py-gutter-xs font-body text-label-md',
-        pressed
-          ? tone === 'active'
-            ? 'bg-success-container text-on-success-container'
-            : 'bg-surface-container-high text-on-surface'
-          : 'text-on-surface-variant hover:text-on-surface',
-      )}
-    >
-      {children}
-    </button>
   );
 }

@@ -1,10 +1,16 @@
 node_modules/
+.pnpm-store/
 dist/
 .turbo/
 .expo/
+.kotlin/
+.metro-health-check*
+web-build/
+expo-env.d.ts
 coverage/
 *.tsbuildinfo
 *.log
+*.pem
 .DS_Store
 
 .env
@@ -18,3 +24,9 @@ apps/api/data/
 
 apps/mobile/ios/
 apps/mobile/android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*

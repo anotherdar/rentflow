@@ -1,5 +1,5 @@
 import type { PublicUser } from '@rentflow/shared';
-import { Link, useRouterState } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import {
   CalendarClock,
   Car,
@@ -15,12 +15,11 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LanguageMenu } from '@/components/language-switch.js';
-import { clearSession } from '@/lib/session.js';
 import { cn } from '@/lib/cn.js';
+import { useAppShell } from './use-app-shell.js';
 
 const links = [
   { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
@@ -41,8 +40,6 @@ const barLinks = [
   { to: '/profile', labelKey: 'nav.settings', icon: Settings },
 ] as const;
 
-const sidebarKey = 'rentflow.sidebar-collapsed';
-
 export function AppShell({
   user,
   children,
@@ -51,49 +48,8 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
-  const queryClient = useQueryClient();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem(sidebarKey) === '1';
-    } catch {
-      return false;
-    }
-  });
-
-  function toggleSidebar() {
-    setCollapsed((value) => {
-      const next = !value;
-      try {
-        localStorage.setItem(sidebarKey, next ? '1' : '0');
-      } catch {
-        // Storage can be blocked. The toggle still applies for this visit.
-      }
-      return next;
-    });
-  }
-
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') setMenuOpen(false);
-    }
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
-
-  function logout() {
-    clearSession();
-    queryClient.clear();
-    window.location.assign('/login');
-  }
+  const { pathname, menuOpen, setMenuOpen, collapsed, toggleSidebar, logout } =
+    useAppShell();
 
   return (
     <div className="flex min-h-screen bg-surface text-on-surface">

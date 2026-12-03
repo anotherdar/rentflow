@@ -8,6 +8,10 @@ export type AppConfig = {
   jwtExpiresIn: number;
   logLevel: string;
   corsOrigin: string;
+  rateLimitMax: number;
+  rateLimitWindowMs: number;
+  authRateLimitMax: number;
+  trustProxy: boolean;
   seedOnStart: boolean;
   enableSwagger: boolean;
 };
@@ -32,6 +36,22 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     throw new Error('JWT_SECRET is required in production');
   }
 
+  const corsOrigin = env.CORS_ORIGIN || '*';
+  if (
+    env.NODE_ENV === 'production' &&
+    (corsOrigin.trim() === '' || corsOrigin.trim() === '*')
+  ) {
+    throw new Error('CORS_ORIGIN must list explicit origins in production');
+  }
+
+  const rateLimitMax = integerSetting(
+    env.RATE_LIMIT_MAX,
+    100,
+    'RATE_LIMIT_MAX',
+    1,
+    100_000,
+  );
+
   return {
     host: env.HOST || '0.0.0.0',
     port: integerSetting(env.PORT, 3001, 'PORT', 1, 65535),
@@ -47,8 +67,28 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       60 * 60 * 24 * 30,
     ),
     logLevel: env.LOG_LEVEL || 'info',
-    corsOrigin: env.CORS_ORIGIN || '*',
+    corsOrigin,
+    rateLimitMax,
+    rateLimitWindowMs: integerSetting(
+      env.RATE_LIMIT_WINDOW_MS,
+      60_000,
+      'RATE_LIMIT_WINDOW_MS',
+      1_000,
+      3_600_000,
+    ),
+    authRateLimitMax: Math.min(
+      rateLimitMax,
+      integerSetting(
+        env.AUTH_RATE_LIMIT_MAX,
+        10,
+        'AUTH_RATE_LIMIT_MAX',
+        1,
+        100_000,
+      ),
+    ),
+    trustProxy: env.TRUST_PROXY === 'true',
     seedOnStart: env.SEED_ON_START === 'true',
-    enableSwagger: env.ENABLE_SWAGGER !== 'false',
+    enableSwagger:
+      env.NODE_ENV === 'production' ? false : env.ENABLE_SWAGGER !== 'false',
   };
 }
