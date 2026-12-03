@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Contracts &amp; Rentals — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin pt-gutter-xl pb-24 flex flex-col gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header + Segmented Toggle -->
+    <header class="flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">My Contracts</h1>
+        <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">2 Active</span>
+      </div>
+
+      <!-- Segmented Toggle: Active / History -->
+      <div role="tablist" aria-label="Contract status filter" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs bg-surface-container border border-surface-container-high rounded-md">
+        <button id="tab-active" role="tab" aria-selected="true" type="button" class="py-gutter-sm px-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Active</span>
+        </button>
+        <button id="tab-history" role="tab" aria-selected="false" type="button" class="py-gutter-sm px-gutter-md rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">History</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Contracts Panel -->
+    <main id="panel-active" role="tabpanel" aria-labelledby="tab-active" class="flex flex-col gap-gutter-lg">
+      <!-- Contract 1: Active Signed Contract -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Polestar 2</h2>
+            <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 7RF-9421</p>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Active Contract</span>
+          </span>
+        </header>
+
+        <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 04 – Dec 07, 2026</span>
+        </div>
+
+        <footer class="grid grid-cols-1 gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+            <span data-design-text-token="label-lg">View PDF</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Contract 2: Pending Approved Booking requiring Signature -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Rivian R1S</h2>
+            <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 8EV-3104</p>
+          </div>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">draw</span>
+            <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Approved</span>
+          </span>
+        </header>
+
+        <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 12 – Dec 15, 2026</span>
+        </div>
+
+        <footer class="grid grid-cols-2 gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-md py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">View PDF</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-md py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign Contract</span>
+          </button>
+        </footer>
+      </article>
+    </main>
+
+    <!-- History Panel (Hidden by Default) -->
+    <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" class="hidden flex-col gap-gutter-lg">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">MINI Cooper SE</h2>
+            <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 6MC-2088</p>
+          </div>
+          <span class="inline-flex items-center bg-surface-container-high text-on-surface-variant px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
+            <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Completed</span>
+          </span>
+        </header>
+
+        <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Nov 14 – Nov 16, 2026</span>
+        </div>
+
+        <footer class="grid grid-cols-1 gap-gutter-sm">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+            <span data-design-text-token="label-lg">View PDF</span>
+          </button>
+        </footer>
+      </article>
+    </section>
+  </div>
+
+  <!-- 4-Tab Bottom Navigation Bar -->
+  <nav aria-label="Primary navigation" class="w-full bg-surface border-t border-surface-container-high">
+    <div class="max-w-md mx-auto grid grid-cols-4 h-16 px-gutter-xs">
+      <a href="#explore" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_car</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Explore</span>
+      </a>
+      <a href="#contracts" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">description</span>
+        <span class="font-headline text-label-sm" data-design-text-token="label-sm">Contracts</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+      </a>
+      <a href="#settings" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Settings</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      var tabActive = document.getElementById('tab-active');
+      var tabHistory = document.getElementById('tab-history');
+      var panelActive = document.getElementById('panel-active');
+      var panelHistory = document.getElementById('panel-history');
+
+      function selectTab(showActive) {
+        tabActive.setAttribute('aria-selected', showActive ? 'true' : 'false');
+        tabHistory.setAttribute('aria-selected', showActive ? 'false' : 'true');
+
+        if (showActive) {
+          tabActive.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          tabHistory.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          panelActive.classList.remove('hidden');
+          panelActive.classList.add('flex');
+          panelHistory.classList.add('hidden');
+          panelHistory.classList.remove('flex');
+        } else {
+          tabHistory.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          tabActive.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          panelHistory.classList.remove('hidden');
+          panelHistory.classList.add('flex');
+          panelActive.classList.add('hidden');
+          panelActive.classList.remove('flex');
+        }
+      }
+
+      if (tabActive && tabHistory) {
+        tabActive.addEventListener('click', function () { selectTab(true); });
+        tabHistory.addEventListener('click', function () { selectTab(false); });
+      }
+    })();
+  </script>
+
+
+</body></html>

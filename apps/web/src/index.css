@@ -1,8 +1,78 @@
-body {
-  margin: 0;
-  font-family: sans-serif;
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-headline: 'Space Grotesk', sans-serif;
+  --font-body: 'Geist', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+
+  --color-primary: #ffaa00;
+  --color-on-primary: #121212;
+  --color-primary-hover: #ffb952;
+  --color-primary-container: #452b00;
+  --color-on-primary-container: #ffddb4;
+  --color-surface: #121212;
+  --color-on-surface: #ffffff;
+  --color-surface-container: #1e1e1e;
+  --color-surface-container-high: #2a2a2a;
+  --color-on-surface-variant: #adabaa;
+  --color-outline: #5f5e5e;
+  --color-outline-variant: #313030;
+  --color-signature-canvas: #ffffff;
+  --color-on-signature-canvas: #121212;
+  --color-success: #21c45d;
+  --color-on-success: #002109;
+  --color-success-container: #003915;
+  --color-on-success-container: #6bff8f;
+  --color-error: #ff5451;
+  --color-on-error: #410004;
+
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 40px;
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 30px;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 16px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-mono-md: 14px;
+  --text-mono-md--line-height: 20px;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 32px;
 }
 
-main {
-  padding: 24px;
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #121212;
+  color: #ffffff;
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }

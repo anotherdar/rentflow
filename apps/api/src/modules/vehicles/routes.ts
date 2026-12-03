@@ -1,0 +1,243 @@
+import { createReadStream } from 'node:fs';
+import { Type, type Static } from '@sinclair/typebox';
+import { Value } from '@sinclair/typebox/value';
+import type { VehicleCategory, VehicleStatus } from '@rentflow/shared';
+import type { FastifyRequest } from 'fastify';
+import type { AppInstance } from '../../types.js';
+import { AppError } from '../../errors.js';
+import { findStoredImage, writeStoredImage } from '../media/storage.js';
+import { requireRoles } from '../../plugins/auth.js';
+import { IdParamsSchema } from '../../schemas.js';
+import {
+  CreateVehicleBodySchema,
+  UpdateVehicleBodySchema,
+  VehicleListQuerySchema,
+  VehicleSchema,
+} from './schemas.js';
+import {
+  createVehicle,
+  deleteVehicle,
+  getVehicle,
+  listVehicles,
+  updateVehicle,
+} from './service.js';
+
+const vehicleStatuses = new Set<VehicleStatus>([
+  'AVAILABLE',
+  'RENTED',
+  'MAINTENANCE',
+]);
+
+const vehicleCategories = new Set<VehicleCategory>(['SEDAN', 'SUV', 'COMPACT']);
+
+async function readVehicleForm(request: FastifyRequest) {
+  const fields = new Map<string, string>();
+  let image: { buffer: Buffer; mime: string } | null = null;
+
+  for await (const part of request.parts()) {
+    if (part.type === 'file') {
+      if (part.fieldname === 'image') {
+        image = { buffer: await part.toBuffer(), mime: part.mimetype };
+      }
+      continue;
+    }
+    fields.set(part.fieldname, String(part.value).trim());
+  }
+
+  const year = Number(fields.get('year'));
+  const dailyRate = Number(fields.get('dailyRate'));
+  const status = fields.get('status');
+  const category = fields.get('category');
+  if (
+    !fields.get('licensePlate') ||
+    !fields.get('brand') ||
+    !fields.get('model') ||
+    !Number.isInteger(year) ||
+    !Number.isInteger(dailyRate) ||
+    (status !== undefined && !vehicleStatuses.has(status as VehicleStatus)) ||
+    (category !== undefined &&
+      !vehicleCategories.has(category as VehicleCategory))
+  ) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Vehicle data is invalid');
+  }
+
+  return {
+    licensePlate: fields.get('licensePlate') ?? '',
+    brand: fields.get('brand') ?? '',
+    model: fields.get('model') ?? '',
+    year,
+    dailyRate,
+    status: status as VehicleStatus | undefined,
+    category: category as VehicleCategory | undefined,
+    imageUrl: fields.get('imageUrl') || null,
+    image,
+  };
+}
+
+function readVehicleJson(
+  body: unknown,
+): Static<typeof CreateVehicleBodySchema> {
+  if (!Value.Check(CreateVehicleBodySchema, body)) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Vehicle data is invalid');
+  }
+  return body;
+}
+
+export function registerVehicleRoutes(app: AppInstance): void {
+  app.get(
+    '/vehicles',
+    {
+      schema: {
+        tags: ['vehicles'],
+        querystring: VehicleListQuerySchema,
+        response: { 200: Type.Array(VehicleSchema) },
+      },
+    },
+    async (request) => listVehicles(app.db, request.query.status),
+  );
+
+  app.get(
+    '/vehicles/:id',
+    {
+      schema: {
+        tags: ['vehicles'],
+        params: IdParamsSchema,
+        response: { 200: VehicleSchema },
+      },
+    },
+    async (request) => getVehicle(app.db, request.params.id),
+  );
+
+  app.post(
+    '/vehicles',
+    {
+      preHandler: requireRoles('ADMIN'),
+      schema: {
+        tags: ['vehicles'],
+        security: [{ bearerAuth: [] }],
+        description:
+          'JSON body, or multipart fields plus an optional image file (PNG, JPEG, or WEBP). A file is stored and returned as imageUrl.',
+        response: { 201: VehicleSchema },
+      },
+    },
+    async (request, reply) => {
+      if (request.isMultipart()) {
+        const form = await readVehicleForm(request);
+        const created = createVehicle(app.db, {
+          ...form,
+          imageUrl: form.image ? null : form.imageUrl,
+        });
+        if (!form.image) return reply.code(201).send(created);
+
+        try {
+          await writeStoredImage(
+            app.storageDir,
+            'vehicles',
+            created.id,
+            form.image.buffer,
+            form.image.mime,
+          );
+        } catch (error) {
+          deleteVehicle(app.db, created.id);
+          throw error;
+        }
+
+        const vehicle = updateVehicle(app.db, created.id, {
+          imageUrl: `/api/v1/vehicles/${created.id}/image`,
+        });
+        return reply.code(201).send(vehicle);
+      }
+
+      const vehicle = createVehicle(app.db, readVehicleJson(request.body));
+      return reply.code(201).send(vehicle);
+    },
+  );
+
+  app.get(
+    '/vehicles/:id/image',
+    {
+      schema: {
+        tags: ['vehicles'],
+        params: IdParamsSchema,
+      },
+    },
+    async (request, reply) => {
+      getVehicle(app.db, request.params.id);
+      const image = await findStoredImage(
+        app.storageDir,
+        'vehicles',
+        request.params.id,
+      );
+      if (!image) throw new AppError(404, 'NOT_FOUND', 'Image not found');
+      return reply.type(image.mime).send(createReadStream(image.filePath));
+    },
+  );
+
+  app.patch(
+    '/vehicles/:id',
+    {
+      preHandler: requireRoles('ADMIN'),
+      schema: {
+        tags: ['vehicles'],
+        security: [{ bearerAuth: [] }],
+        params: IdParamsSchema,
+        description:
+          'JSON body, or multipart fields plus an optional image file (PNG, JPEG, or WEBP).',
+        response: { 200: VehicleSchema },
+      },
+    },
+    async (request) => {
+      if (!request.isMultipart()) {
+        if (!Value.Check(UpdateVehicleBodySchema, request.body)) {
+          throw new AppError(
+            400,
+            'VALIDATION_ERROR',
+            'Vehicle data is invalid',
+          );
+        }
+        return updateVehicle(app.db, request.params.id, request.body);
+      }
+
+      const form = await readVehicleForm(request);
+      getVehicle(app.db, request.params.id);
+      if (form.image) {
+        await writeStoredImage(
+          app.storageDir,
+          'vehicles',
+          request.params.id,
+          form.image.buffer,
+          form.image.mime,
+        );
+      }
+
+      return updateVehicle(app.db, request.params.id, {
+        licensePlate: form.licensePlate,
+        brand: form.brand,
+        model: form.model,
+        year: form.year,
+        dailyRate: form.dailyRate,
+        status: form.status,
+        category: form.category,
+        imageUrl: form.image
+          ? `/api/v1/vehicles/${request.params.id}/image`
+          : form.imageUrl,
+      });
+    },
+  );
+
+  app.delete(
+    '/vehicles/:id',
+    {
+      preHandler: requireRoles('ADMIN'),
+      schema: {
+        tags: ['vehicles'],
+        security: [{ bearerAuth: [] }],
+        params: IdParamsSchema,
+      },
+    },
+    async (request, reply) => {
+      deleteVehicle(app.db, request.params.id);
+      return reply.code(204).send();
+    },
+  );
+}

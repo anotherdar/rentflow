@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Contract &amp; Signature — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-lg">
+      <!-- Contextual Header + Approved Status Badge -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to reservation" class="inline-flex items-center justify-center w-10 h-10 bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant rounded-DEFAULT shadow-none transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+          </button>
+          <div>
+            <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Digital Contract</h1>
+            <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">#RF-8492 · Polestar 2</p>
+          </div>
+        </div>
+
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+          <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Approved</span>
+        </span>
+      </header>
+
+      <!-- Brief Rental Terms Box -->
+      <section aria-labelledby="terms-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="terms-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Rental Terms</h2>
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-outline-variant shadow-none flex flex-col gap-gutter-sm">
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Includes unlimited mileage, basic collision coverage ($500 deductible), and 24/7 roadside assistance for Dec 04 – Dec 07, 2026.
+          </p>
+          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Return vehicle with at least 20% battery charge to avoid a $25 recharge fee.
+          </p>
+        </article>
+      </section>
+
+      <!-- Upload / Capture Driver's License Photo -->
+      <section aria-labelledby="license-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="license-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Driver Verification</h2>
+        <label data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none cursor-pointer transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-primary" aria-hidden="true">photo_camera</span>
+          <span id="license-btn-text" data-design-text-token="label-lg">Upload / Capture Driver&#39;s License</span>
+          <input id="contract-license-input" type="file" accept="image/*" capture="environment" class="sr-only">
+        </label>
+      </section>
+
+      <!-- Crisp White Rectangular Touch Canvas for Handwritten Signature -->
+      <section aria-labelledby="signature-heading" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="signature-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Signature</h2>
+          <button id="clear-signature-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface border border-outline-variant font-headline text-label-md px-gutter-md py-gutter-xs rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Clear</span>
+          </button>
+        </div>
+
+        <div class="relative w-full h-40 bg-signature-canvas rounded-md border border-outline-variant overflow-hidden shadow-none">
+          <canvas id="signature-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+          <span id="signature-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center font-body text-body-md text-outline" data-design-text-token="body-md">
+            Sign here with your finger
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Primary Sign & Accept Contract Button -->
+    <footer class="pb-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span data-design-text-token="label-lg">Sign &amp; Accept Contract</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('signature-canvas');
+      var clearBtn = document.getElementById('clear-signature-btn');
+      var placeholder = document.getElementById('signature-placeholder');
+      var licenseInput = document.getElementById('contract-license-input');
+      var licenseBtnText = document.getElementById('license-btn-text');
+
+      if (licenseInput && licenseBtnText) {
+        licenseInput.addEventListener('change', function () {
+          if (licenseInput.files && licenseInput.files[0]) {
+            licenseBtnText.textContent = 'License Attached: ' + licenseInput.files[0].name;
+          }
+        });
+      }
+
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var drawing = false;
+
+      function resizeCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.strokeStyle = '#121212';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      }
+
+      resizeCanvas();
+
+      function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function startDraw(e) {
+        drawing = true;
+        if (placeholder) placeholder.style.display = 'none';
+        var pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        var pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function stopDraw() {
+        drawing = false;
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', stopDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      window.addEventListener('touchend', stopDraw);
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (placeholder) placeholder.style.display = 'flex';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

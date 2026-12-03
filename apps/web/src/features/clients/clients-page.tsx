@@ -1,0 +1,272 @@
+import type {
+  ContractSummary,
+  PublicUser,
+  Reservation,
+} from '@rentflow/shared';
+import { useQuery } from '@tanstack/react-query';
+import { Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/button.js';
+import { Dialog } from '@/components/dialog.js';
+import { ErrorState, LoadingState, QueryBody } from '@/components/feedback.js';
+import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import { Table, Td, Th, THead } from '@/components/table.js';
+import { api, errorMessage } from '@/lib/api.js';
+import { formatDateRange, formatMoney, shortId } from '@/lib/format.js';
+import { mediaPreview } from '@/lib/media.js';
+import { queryKeys } from '@/lib/query-keys.js';
+
+export function ClientsPage() {
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState<PublicUser | null>(null);
+  const users = useQuery({
+    queryKey: queryKeys.users,
+    queryFn: () => api.users(),
+  });
+  const reservations = useQuery({
+    queryKey: queryKeys.reservations(),
+    queryFn: () => api.reservations(),
+  });
+  const contracts = useQuery({
+    queryKey: queryKeys.contracts,
+    queryFn: () => api.contracts(),
+  });
+
+  const clients = useMemo(
+    () => (users.data ?? []).filter((user) => user.role === 'CLIENT'),
+    [users.data],
+  );
+  const reservationById = useMemo(
+    () => new Map((reservations.data ?? []).map((item) => [item.id, item])),
+    [reservations.data],
+  );
+  const latestContract = useMemo(() => {
+    const map = new Map<string, ContractSummary>();
+    for (const contract of contracts.data ?? []) {
+      const reservation = reservationById.get(contract.reservationId);
+      if (!reservation) continue;
+      const current = map.get(reservation.userId);
+      if (!current || current.signedAt < contract.signedAt) {
+        map.set(reservation.userId, contract);
+      }
+    }
+    return map;
+  }, [contracts.data, reservationById]);
+
+  const rows = clients.filter((client) => {
+    const needle = search.trim().toLowerCase();
+    if (!needle) return true;
+    return `${client.fullName} ${client.email} ${client.phone ?? ''}`
+      .toLowerCase()
+      .includes(needle);
+  });
+  const history = (reservations.data ?? []).filter(
+    (reservation) => reservation.userId === selected?.id,
+  );
+  const licenseContract = selected
+    ? latestContract.get(selected.id)
+    : undefined;
+  const isLoading =
+    users.isLoading || reservations.isLoading || contracts.isLoading;
+  const error = users.error ?? reservations.error ?? contracts.error;
+
+  return (
+    <div className="flex flex-col gap-gutter-xl">
+      <PageHeader
+        title="Clients and Driver Verification"
+        description="Review rental history and the license attached to a signed contract."
+        action={
+          <label className="relative w-full max-w-xs">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-on-surface-variant" />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              aria-label="Search clients"
+              placeholder="Search name, email, or phone"
+              className="w-full rounded-md border border-surface-container-high bg-surface-container py-gutter-sm pr-gutter-lg pl-10 font-body text-body-md outline-none placeholder:text-on-surface-variant focus:border-primary"
+            />
+          </label>
+        }
+      />
+      <QueryBody
+        isLoading={isLoading}
+        isError={Boolean(error)}
+        errorMessage={error ? errorMessage(error) : undefined}
+        isEmpty={!isLoading && rows.length === 0}
+        loadingLabel="Loading clients…"
+        emptyTitle="No clients"
+        emptyDescription={
+          search
+            ? 'No clients match that search.'
+            : 'Clients appear after they register.'
+        }
+        onRetry={() => {
+          void users.refetch();
+          void reservations.refetch();
+          void contracts.refetch();
+        }}
+      >
+        <Panel>
+          <Table>
+            <THead>
+              <Th>Full Name</Th>
+              <Th>Email</Th>
+              <Th>Phone Number</Th>
+              <Th>Total Rentals</Th>
+              <Th>Driver License</Th>
+              <Th className="text-right">Action</Th>
+            </THead>
+            <tbody className="divide-y divide-surface-container-high">
+              {rows.map((client) => {
+                const rentals = (reservations.data ?? []).filter(
+                  (reservation) => reservation.userId === client.id,
+                );
+                const verified = latestContract.has(client.id);
+                return (
+                  <tr key={client.id}>
+                    <Td className="font-headline text-title-md">
+                      {client.fullName}
+                    </Td>
+                    <Td className="text-on-surface-variant">{client.email}</Td>
+                    <Td className="font-mono text-mono-md text-on-surface-variant">
+                      {client.phone ?? '—'}
+                    </Td>
+                    <Td className="font-mono text-mono-md tabular-nums">
+                      {rentals.length}
+                    </Td>
+                    <Td>
+                      <StatusBadge
+                        status={verified ? 'VERIFIED' : 'NOT_SUBMITTED'}
+                      />
+                    </Td>
+                    <Td className="text-right">
+                      <Button
+                        variant={verified ? 'primary' : 'ghost'}
+                        size="sm"
+                        onClick={() => setSelected(client)}
+                      >
+                        {verified ? 'View License' : 'View history'}
+                      </Button>
+                    </Td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        </Panel>
+      </QueryBody>
+      <ClientDialog
+        client={selected}
+        history={history}
+        contractId={licenseContract?.id}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      />
+    </div>
+  );
+}
+
+function ClientDialog({
+  client,
+  history,
+  contractId,
+  onOpenChange,
+}: {
+  client: PublicUser | null;
+  history: Reservation[];
+  contractId?: string;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const license = useQuery({
+    queryKey: queryKeys.contract(contractId ?? 'none'),
+    queryFn: () => api.contract(contractId ?? ''),
+    enabled: Boolean(contractId),
+  });
+  const preview = license.data
+    ? mediaPreview(license.data.driverLicenseBase64)
+    : null;
+
+  return (
+    <Dialog
+      open={client !== null}
+      onOpenChange={onOpenChange}
+      title={client?.fullName ?? 'Client'}
+      description="Rental history and the latest uploaded driver license."
+      className="max-w-3xl"
+    >
+      {contractId ? (
+        license.isLoading ? (
+          <LoadingState label="Loading license…" />
+        ) : license.error ? (
+          <ErrorState
+            message={errorMessage(license.error)}
+            onRetry={() => void license.refetch()}
+          />
+        ) : preview?.kind === 'image' ? (
+          <img
+            src={preview.src}
+            alt="Driver license"
+            className="max-h-56 w-full rounded border border-surface-container-high bg-surface object-contain"
+          />
+        ) : preview ? (
+          <a
+            href={preview.src}
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary"
+          >
+            Open driver license PDF
+          </a>
+        ) : null
+      ) : (
+        <p className="font-body text-body-md text-on-surface-variant">
+          No driver license has been submitted.
+        </p>
+      )}
+      <div className="flex flex-col gap-gutter-sm">
+        <h2 className="font-headline text-title-md">Rental history</h2>
+        {history.length === 0 ? (
+          <p className="font-body text-body-md text-on-surface-variant">
+            No rentals yet.
+          </p>
+        ) : (
+          <Table>
+            <THead>
+              <Th>Reservation</Th>
+              <Th>Vehicle</Th>
+              <Th>Dates</Th>
+              <Th>Total</Th>
+              <Th>Status</Th>
+            </THead>
+            <tbody className="divide-y divide-surface-container-high">
+              {history.map((reservation) => (
+                <tr key={reservation.id}>
+                  <Td className="font-mono text-mono-md">
+                    {shortId(reservation.id)}
+                  </Td>
+                  <Td>
+                    {reservation.vehicle.brand} {reservation.vehicle.model}
+                  </Td>
+                  <Td className="tabular-nums">
+                    {formatDateRange(
+                      reservation.startDate,
+                      reservation.endDate,
+                    )}
+                  </Td>
+                  <Td className="font-mono">
+                    {formatMoney(reservation.totalCost)}
+                  </Td>
+                  <Td>
+                    <StatusBadge status={reservation.status} />
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        )}
+      </div>
+    </Dialog>
+  );
+}

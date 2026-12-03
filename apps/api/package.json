@@ -9,13 +9,26 @@
     "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:migrate": "tsx src/scripts/migrate.ts",
+    "db:seed": "tsx src/scripts/seed.ts",
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/multipart": "^10.1.9",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@fastify/type-provider-typebox": "^6.3.0",
     "@rentflow/database": "workspace:*",
     "@rentflow/shared": "workspace:*",
-    "fastify": "5.12.8"
+    "@sinclair/typebox": "^0.34.52",
+    "argon2": "^0.45.2",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "5.12.8",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "@rentflow/config": "workspace:*",

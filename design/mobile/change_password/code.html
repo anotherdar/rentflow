@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change Password — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-xl">
+      <!-- Top-left Back Arrow + Title -->
+      <header class="flex items-center gap-gutter-md">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to settings" class="inline-flex items-center justify-center w-10 h-10 bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high rounded-DEFAULT shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Change Password</h1>
+      </header>
+
+      <!-- Security Form -->
+      <form class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Current Password</span>
+          <div class="relative flex items-center">
+            <input id="current-password" type="password" placeholder="Enter current password" autocomplete="current-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            <button type="button" data-toggle-target="current-password" aria-label="Show current password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">New Password</span>
+            <div class="relative flex items-center">
+              <input id="new-password" type="password" placeholder="Enter new password" autocomplete="new-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              <button type="button" data-toggle-target="new-password" aria-label="Show new password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Minimum 8 characters</span>
+        </div>
+
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Confirm New Password</span>
+          <div class="relative flex items-center">
+            <input id="confirm-password" type="password" placeholder="Re-enter new password" autocomplete="new-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            <button type="button" data-toggle-target="confirm-password" aria-label="Show confirm new password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+      </form>
+    </div>
+
+    <!-- Full-Width #FFAA00 Update Password CTA -->
+    <footer class="pb-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span data-design-text-token="label-lg">Update Password</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var toggles = document.querySelectorAll('.toggle-pw');
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-toggle-target');
+          var input = document.getElementById(targetId);
+          if (!input) return;
+          var isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.querySelector('span').textContent = isHidden ? 'visibility_off' : 'visibility';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

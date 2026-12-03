@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instant Booking — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar with Skip -->
+    <header class="flex items-center justify-end">
+      <button type="button" class="font-label text-label-md text-on-surface-variant hover:text-on-surface px-gutter-sm py-gutter-xs transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-md">Skip</span>
+      </button>
+    </header>
+
+    <!-- Flat Illustration Card + Copy -->
+    <section class="flex flex-col gap-gutter-xl my-auto py-gutter-xl">
+      <div data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full aspect-square max-h-72 bg-surface-container border border-surface-container-high rounded-md shadow-none flex items-center justify-center p-gutter-xl">
+        <!-- Minimalist flat illustration of a calendar and car key -->
+        <svg viewBox="0 0 260 160" class="w-full max-w-xs h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist calendar and car key illustration">
+          <!-- Calendar card -->
+          <rect x="44" y="28" width="116" height="106" rx="10" fill="#121212" stroke="#2A2A2A" stroke-width="3"></rect>
+          <!-- Calendar top bar -->
+          <path d="M44 38C44 32.4772 48.4772 28 54 28H150C155.523 28 160 32.4772 160 38V54H44V38Z" fill="#2A2A2A"></path>
+          <!-- Calendar binding rings -->
+          <rect x="70" y="20" width="8" height="16" rx="4" fill="#FFFFFF"></rect>
+          <rect x="126" y="20" width="8" height="16" rx="4" fill="#FFFFFF"></rect>
+          <!-- Calendar date grid -->
+          <rect x="60" y="68" width="16" height="14" rx="3" fill="#2A2A2A"></rect>
+          <rect x="84" y="68" width="16" height="14" rx="3" fill="#FFAA00"></rect>
+          <rect x="108" y="68" width="16" height="14" rx="3" fill="#FFAA00"></rect>
+          <rect x="132" y="68" width="16" height="14" rx="3" fill="#FFAA00"></rect>
+          <rect x="60" y="90" width="16" height="14" rx="3" fill="#2A2A2A"></rect>
+          <rect x="84" y="90" width="16" height="14" rx="3" fill="#2A2A2A"></rect>
+          <rect x="108" y="90" width="16" height="14" rx="3" fill="#2A2A2A"></rect>
+          <rect x="132" y="90" width="16" height="14" rx="3" fill="#2A2A2A"></rect>
+          <rect x="60" y="112" width="40" height="8" rx="4" fill="#5F5E5E"></rect>
+          <!-- Minimalist Car Key -->
+          <g transform="translate(148, 56)">
+            <rect x="14" y="0" width="44" height="58" rx="12" fill="#FFFFFF"></rect>
+            <circle cx="36" cy="18" r="7" fill="#121212"></circle>
+            <rect x="26" y="34" width="20" height="6" rx="3" fill="#FFAA00"></rect>
+            <rect x="31" y="58" width="10" height="30" rx="2" fill="#ADABAA"></rect>
+            <rect x="41" y="70" width="8" height="5" rx="1" fill="#ADABAA"></rect>
+            <rect x="41" y="79" width="6" height="5" rx="1" fill="#ADABAA"></rect>
+          </g>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Book Without Delays
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          Pick your dates, get instant cost calculation, and reserve directly from your phone.
+        </p>
+      </div>
+    </section>
+
+    <!-- Pagination Dots + Next CTA -->
+    <footer class="pb-gutter-md flex flex-col gap-gutter-xl">
+      <div class="flex items-center justify-center gap-gutter-sm" role="tablist" aria-label="Onboarding progress">
+        <span class="w-2 h-2 rounded-full bg-surface-container-high" aria-label="Step 1 of 3"></span>
+        <span class="w-6 h-2 rounded-full bg-primary" aria-label="Step 2 of 3, active"></span>
+        <span class="w-2 h-2 rounded-full bg-surface-container-high" aria-label="Step 3 of 3"></span>
+      </div>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span data-design-text-token="label-lg">Next</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>

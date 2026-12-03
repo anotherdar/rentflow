@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Contracts — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-md mx-auto px-page-margin py-gutter-xl flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Spacer for vertical parity -->
+    <div class="h-8" aria-hidden="true"></div>
+
+    <!-- Flat Illustration Card + Copy -->
+    <section class="flex flex-col gap-gutter-xl my-auto py-gutter-xl">
+      <div data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full aspect-square max-h-72 bg-surface-container border border-surface-container-high rounded-md shadow-none flex items-center justify-center p-gutter-xl">
+        <!-- Minimalist flat illustration of a digital document with a signature stroke -->
+        <svg viewBox="0 0 260 160" class="w-full max-w-xs h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist digital contract and signature illustration">
+          <!-- Document sheet -->
+          <rect x="68" y="18" width="112" height="126" rx="10" fill="#121212" stroke="#2A2A2A" stroke-width="3"></rect>
+          <!-- Approved pill on doc -->
+          <rect x="84" y="34" width="44" height="10" rx="5" fill="#FFAA00"></rect>
+          <!-- Contract text lines -->
+          <rect x="84" y="56" width="80" height="5" rx="2.5" fill="#FFFFFF"></rect>
+          <rect x="84" y="68" width="64" height="4" rx="2" fill="#5F5E5E"></rect>
+          <rect x="84" y="78" width="72" height="4" rx="2" fill="#5F5E5E"></rect>
+          <!-- White signature pad inside doc -->
+          <rect x="84" y="94" width="80" height="34" rx="6" fill="#FFFFFF"></rect>
+          <!-- Handwritten signature stroke -->
+          <path d="M94 115C98 106 104 105 107 113C109 118 114 104 119 108C123 111 124 116 130 112C136 108 144 109 152 112" stroke="#121212" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <!-- Minimalist stylus -->
+          <path d="M174 88L198 64L206 72L182 96L170 100L174 88Z" fill="#FFAA00"></path>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
+          Sign &amp; Drive Paperless
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
+          Upload your driver&#39;s license and sign your rental contract right on screen.
+        </p>
+      </div>
+    </section>
+
+    <!-- Pagination Dots + Full-Width Get Started CTA -->
+    <footer class="pb-gutter-md flex flex-col gap-gutter-xl">
+      <div class="flex items-center justify-center gap-gutter-sm" role="tablist" aria-label="Onboarding progress">
+        <span class="w-2 h-2 rounded-full bg-surface-container-high" aria-label="Step 1 of 3"></span>
+        <span class="w-2 h-2 rounded-full bg-surface-container-high" aria-label="Step 2 of 3"></span>
+        <span class="w-6 h-2 rounded-full bg-primary" aria-label="Step 3 of 3, active"></span>
+      </div>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span data-design-text-token="label-lg">Get Started</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>

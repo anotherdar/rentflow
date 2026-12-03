@@ -12,9 +12,12 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "test": "turbo test",
+    "test:watch": "turbo test:watch",
     "typecheck": "turbo typecheck",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:migrate": "pnpm --filter @rentflow/database build && pnpm --filter @rentflow/api db:migrate",
+    "db:seed": "pnpm --filter @rentflow/database build && pnpm --filter @rentflow/api db:seed"
   },
   "devDependencies": {
     "@eslint/js": "catalog:",

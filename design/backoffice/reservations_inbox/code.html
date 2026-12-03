@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservations Inbox — RentFlow Back Office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Fixed Sidebar Navigation -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+          <div class="w-9 h-9 rounded-DEFAULT overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
+            <img src="data:image/png;base64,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" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Back Office</span>
+          </div>
+        </div>
+
+        <nav aria-label="Sidebar navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="#fleet" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md">Fleet</span>
+          </a>
+          <a href="#reservations" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-lg shadow-none">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">event_note</span>
+            <span data-design-text-token="label-lg">Reservations</span>
+          </a>
+          <a href="#contracts" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Contracts</span>
+          </a>
+          <a href="#clients" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Clients</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded-DEFAULT text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-surface-container-high pt-gutter-md px-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-headline text-label-md text-on-surface" data-design-text-token="label-md">Elena Vance</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Fleet Ops Lead</span>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">logout</span>
+      </div>
+    </aside>
+
+    <!-- Main Reservations Inbox Content -->
+    <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-xl min-w-0">
+      <header class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Reservations Inbox</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Review incoming booking requests and approve or reject reservations.</p>
+          </div>
+          <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">6 Pending Review</span>
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Reservation status filters">
+          <button data-filter="All" aria-selected="true" type="button" class="res-tab inline-flex items-center justify-center bg-primary text-on-primary font-headline text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">All</span>
+          </button>
+          <button data-filter="Pending" aria-selected="false" type="button" class="res-tab inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-surface-container-high font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Pending</span>
+          </button>
+          <button data-filter="Approved" aria-selected="false" type="button" class="res-tab inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-surface-container-high font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Approved</span>
+          </button>
+          <button data-filter="Active" aria-selected="false" type="button" class="res-tab inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-surface-container-high font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Active</span>
+          </button>
+          <button data-filter="Completed" aria-selected="false" type="button" class="res-tab inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-surface-container-high font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Completed</span>
+          </button>
+          <button data-filter="Cancelled" aria-selected="false" type="button" class="res-tab inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-surface-container-high font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Cancelled</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Reservations Management Table -->
+      <section class="bg-surface-container border border-surface-container-high rounded-md shadow-none overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-surface-container-high text-on-surface-variant">
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Reservation ID</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Client Name</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Vehicle &amp; Plate</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Date Range</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Total Cost</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase" data-design-text-token="label-sm">Status</th>
+                <th class="px-gutter-md py-gutter-md font-label text-label-sm uppercase text-right" data-design-text-token="label-sm">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container-high">
+              <tr class="res-row" data-status="Pending">
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">#RF-8498</td>
+                <td class="px-gutter-md py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Jordan Cole</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">MINI Cooper SE · 6MC-2088</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Dec 06 – Dec 08, 2026</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$128.00</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Pending</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-success-container text-on-success-container hover:opacity-90 font-headline text-label-sm transition-opacity duration-state-change ease-state-change">
+                      <span data-design-text-token="label-sm">Approve</span>
+                    </button>
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-surface border border-surface-container-high text-error hover:bg-surface-container-high font-headline text-label-sm transition-colors duration-state-change ease-state-change">
+                      <span data-design-text-token="label-sm">Reject</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="res-row" data-status="Pending">
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">#RF-8504</td>
+                <td class="px-gutter-md py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Liam Brooks</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Polestar 2 · 7RF-9421</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Dec 10 – Dec 13, 2026</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$267.00</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Pending</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-success-container text-on-success-container hover:opacity-90 font-headline text-label-sm transition-opacity duration-state-change ease-state-change">
+                      <span data-design-text-token="label-sm">Approve</span>
+                    </button>
+                    <button type="button" class="px-gutter-md py-gutter-xs rounded-DEFAULT bg-surface border border-surface-container-high text-error hover:bg-surface-container-high font-headline text-label-sm transition-colors duration-state-change ease-state-change">
+                      <span data-design-text-token="label-sm">Reject</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="res-row" data-status="Approved">
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">#RF-8495</td>
+                <td class="px-gutter-md py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Rivian R1S · 8EV-3104</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Dec 12 – Dec 15, 2026</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$405.00</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Approved</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Awaiting Signature</span>
+                </td>
+              </tr>
+
+              <tr class="res-row" data-status="Active">
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">#RF-8492</td>
+                <td class="px-gutter-md py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Alex Mercer</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Polestar 2 · 7RF-9421</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Dec 04 – Dec 07, 2026</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$267.00</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Active</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">On Road</span>
+                </td>
+              </tr>
+
+              <tr class="res-row" data-status="Completed">
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">#RF-8471</td>
+                <td class="px-gutter-md py-gutter-md font-headline text-title-md text-on-surface" data-design-text-token="title-md">Sofia Patel</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">BMW 330i · 5BM-1140</td>
+                <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">Nov 24 – Nov 26, 2026</td>
+                <td class="px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$224.00</td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center bg-surface-container-high text-on-surface-variant px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Completed</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md text-right">
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Settled</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.res-tab');
+      var rows = document.querySelectorAll('.res-row');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var filter = tab.getAttribute('data-filter');
+          tabs.forEach(function (t) {
+            var selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.className = selected
+              ? 'res-tab inline-flex items-center justify-center bg-primary text-on-primary font-headline text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change'
+              : 'res-tab inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-surface-container-high font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change';
+          });
+          rows.forEach(function (row) {
+            row.style.display = filter === 'All' || row.getAttribute('data-status') === filter ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

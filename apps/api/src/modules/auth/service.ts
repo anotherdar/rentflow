@@ -1,0 +1,125 @@
+import { randomUUID } from 'node:crypto';
+import { users, type RentFlowDatabase } from '@rentflow/database';
+import type { PublicUser } from '@rentflow/shared';
+import { eq } from 'drizzle-orm';
+import { AppError, isUniqueViolation } from '../../errors.js';
+import { hashPassword, verifyPassword } from '../../security/password.js';
+
+type RegisterInput = {
+  fullName: string;
+  email: string;
+  password: string;
+  phone?: string;
+};
+
+export function toPublicUser(user: typeof users.$inferSelect): PublicUser {
+  return {
+    id: user.id,
+    fullName: user.fullName,
+    email: user.email,
+    role: user.role,
+    phone: user.phone,
+    documentUrl: user.documentUrl,
+    createdAt: user.createdAt,
+  };
+}
+
+export async function registerUser(
+  db: RentFlowDatabase,
+  input: RegisterInput,
+): Promise<PublicUser> {
+  const fullName = input.fullName.trim();
+  const email = input.email.trim().toLowerCase();
+  if (!fullName) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Full name is required');
+  }
+
+  try {
+    const user = db
+      .insert(users)
+      .values({
+        id: randomUUID(),
+        fullName,
+        email,
+        passwordHash: await hashPassword(input.password),
+        role: 'CLIENT',
+        phone: input.phone?.trim() || null,
+        createdAt: new Date().toISOString(),
+      })
+      .returning()
+      .get();
+
+    if (!user) {
+      throw new AppError(500, 'INTERNAL_ERROR', 'Could not create user');
+    }
+
+    return toPublicUser(user);
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    if (isUniqueViolation(error)) {
+      throw new AppError(409, 'EMAIL_IN_USE', 'Email is already registered');
+    }
+    throw error;
+  }
+}
+
+export async function loginUser(
+  db: RentFlowDatabase,
+  input: { email: string; password: string },
+): Promise<PublicUser> {
+  const email = input.email.trim().toLowerCase();
+  const user = db.select().from(users).where(eq(users.email, email)).get();
+  const valid = user
+    ? await verifyPassword(user.passwordHash, input.password)
+    : false;
+
+  if (!user || !valid) {
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+  }
+
+  return toPublicUser(user);
+}
+
+export async function updateProfile(
+  db: RentFlowDatabase,
+  userId: string,
+  input: { fullName: string },
+): Promise<PublicUser> {
+  const fullName = input.fullName.trim();
+  if (!fullName) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Full name is required');
+  }
+
+  const updated = db
+    .update(users)
+    .set({ fullName })
+    .where(eq(users.id, userId))
+    .returning()
+    .get();
+
+  if (!updated) throw new AppError(404, 'NOT_FOUND', 'User not found');
+  return toPublicUser(updated);
+}
+
+export async function changePassword(
+  db: RentFlowDatabase,
+  userId: string,
+  input: { currentPassword: string; newPassword: string },
+): Promise<void> {
+  const user = db.select().from(users).where(eq(users.id, userId)).get();
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
+
+  const valid = await verifyPassword(user.passwordHash, input.currentPassword);
+  if (!valid) {
+    throw new AppError(
+      400,
+      'INVALID_CREDENTIALS',
+      'Current password is incorrect',
+    );
+  }
+
+  db.update(users)
+    .set({ passwordHash: await hashPassword(input.newPassword) })
+    .where(eq(users.id, userId))
+    .run();
+}

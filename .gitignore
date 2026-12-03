@@ -11,5 +11,10 @@ coverage/
 .env.*
 !.env.example
 
+apps/api/data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
 apps/mobile/ios/
 apps/mobile/android/

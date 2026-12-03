@@ -1,0 +1,170 @@
+import { users } from '@rentflow/database';
+import { eq } from 'drizzle-orm';
+import { beforeEach, expect, it } from 'vitest';
+import { bearer, insertUser, login, useTestApp } from '../../test/helpers.js';
+import type { AppInstance } from '../../types.js';
+
+const context = useTestApp();
+let app: AppInstance;
+
+beforeEach(() => {
+  app = context.current().app;
+});
+
+it('registers a client and never returns the password hash', async () => {
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    payload: {
+      fullName: 'Ada Client',
+      email: 'Ada@RentFlow.local',
+      password: 'password123',
+      phone: '555-0100',
+      role: 'ADMIN',
+    },
+  });
+
+  expect(created.statusCode).toBe(201);
+  const body = created.json();
+  expect(body.user).toMatchObject({
+    email: 'ada@rentflow.local',
+    role: 'CLIENT',
+    phone: '555-0100',
+  });
+  expect(body.user.passwordHash).toBeUndefined();
+  expect(created.body).not.toContain('password123');
+  expect(body.accessToken).toEqual(expect.any(String));
+
+  const stored = app.db
+    .select()
+    .from(users)
+    .where(eq(users.email, 'ada@rentflow.local'))
+    .get();
+  expect(stored?.passwordHash.startsWith('$argon2')).toBe(true);
+  expect(stored?.passwordHash).not.toBe('password123');
+});
+
+it('rejects a duplicate email and invalid login', async () => {
+  await insertUser(app, {
+    email: 'ada@rentflow.local',
+    password: 'password123',
+    role: 'CLIENT',
+  });
+
+  const duplicate = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    payload: {
+      fullName: 'Ada',
+      email: 'ada@rentflow.local',
+      password: 'password123',
+    },
+  });
+  expect(duplicate.statusCode).toBe(409);
+  expect(duplicate.json().error.code).toBe('EMAIL_IN_USE');
+
+  const loginResponse = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/login',
+    payload: { email: 'ada@rentflow.local', password: 'wrong-password' },
+  });
+  expect(loginResponse.statusCode).toBe(401);
+  expect(loginResponse.json().error.code).toBe('INVALID_CREDENTIALS');
+});
+
+it('requires a JWT and rejects clients on admin routes', async () => {
+  const missing = await app.inject({ method: 'GET', url: '/api/v1/users/me' });
+  expect(missing.statusCode).toBe(401);
+
+  const invalid = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer('not-a-token'),
+  });
+  expect(invalid.statusCode).toBe(401);
+
+  await insertUser(app, {
+    email: 'client@rentflow.local',
+    password: 'password123',
+    role: 'CLIENT',
+  });
+  await insertUser(app, {
+    email: 'admin@rentflow.local',
+    password: 'password123',
+    role: 'ADMIN',
+  });
+  const clientToken = await login(app, 'client@rentflow.local', 'password123');
+  const adminToken = await login(app, 'admin@rentflow.local', 'password123');
+
+  const me = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer(clientToken),
+  });
+  expect(me.statusCode).toBe(200);
+  expect(me.json().email).toBe('client@rentflow.local');
+  expect(me.body).not.toContain('passwordHash');
+
+  const forbidden = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users',
+    headers: bearer(clientToken),
+  });
+  expect(forbidden.statusCode).toBe(403);
+
+  const usersResponse = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users',
+    headers: bearer(adminToken),
+  });
+  expect(usersResponse.statusCode).toBe(200);
+  expect(usersResponse.json()).toHaveLength(2);
+  expect(usersResponse.body).not.toContain('passwordHash');
+});
+
+it('updates the signed-in profile and password', async () => {
+  await insertUser(app, {
+    email: 'admin@rentflow.local',
+    password: 'password123',
+    role: 'ADMIN',
+    fullName: 'Old Name',
+  });
+  const token = await login(app, 'admin@rentflow.local', 'password123');
+
+  const profile = await app.inject({
+    method: 'PATCH',
+    url: '/api/v1/users/me',
+    headers: bearer(token),
+    payload: { fullName: 'Elena Vance' },
+  });
+  expect(profile.statusCode).toBe(200);
+  expect(profile.json().fullName).toBe('Elena Vance');
+  expect(profile.body).not.toContain('passwordHash');
+
+  const wrong = await app.inject({
+    method: 'PATCH',
+    url: '/api/v1/users/me/password',
+    headers: bearer(token),
+    payload: { currentPassword: 'nope', newPassword: 'new-password' },
+  });
+  expect(wrong.statusCode).toBe(400);
+  expect(wrong.json().error.code).toBe('INVALID_CREDENTIALS');
+
+  const changed = await app.inject({
+    method: 'PATCH',
+    url: '/api/v1/users/me/password',
+    headers: bearer(token),
+    payload: { currentPassword: 'password123', newPassword: 'new-password' },
+  });
+  expect(changed.statusCode).toBe(204);
+
+  const oldLogin = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/login',
+    payload: { email: 'admin@rentflow.local', password: 'password123' },
+  });
+  expect(oldLogin.statusCode).toBe(401);
+
+  const nextToken = await login(app, 'admin@rentflow.local', 'new-password');
+  expect(nextToken).toEqual(expect.any(String));
+});

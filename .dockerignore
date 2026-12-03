@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.expo
+**/coverage
+**/.git
+**/*.sqlite
+**/*.sqlite-shm
+**/*.sqlite-wal
+apps/api/data
+**/.env
+!**/.env.example

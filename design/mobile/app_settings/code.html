@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Settings — RentFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="px-page-margin pt-gutter-xl pb-gutter-xl flex flex-col justify-between gap-gutter-xl flex-1">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Page Header -->
+        <header>
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Settings</h1>
+        </header>
+
+        <!-- Account & Security -->
+        <section aria-labelledby="security-heading" class="flex flex-col gap-gutter-sm">
+          <h2 id="security-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Account &amp; Security</h2>
+          <div class="bg-surface-container border border-surface-container-high rounded-md shadow-none divide-y divide-surface-container-high overflow-hidden">
+            <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">lock</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Change Password</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Preferences -->
+        <section aria-labelledby="preferences-heading" class="flex flex-col gap-gutter-sm">
+          <h2 id="preferences-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Preferences</h2>
+          <div class="bg-surface-container border border-surface-container-high rounded-md shadow-none divide-y divide-surface-container-high overflow-hidden">
+            <div class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">notifications</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Push Notifications</span>
+              </div>
+              <button id="notif-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle push notifications" class="w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change shadow-none">
+                <span class="w-5 h-5 rounded-full bg-on-primary block"></span>
+              </button>
+            </div>
+
+            <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">language</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Language: English</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Legal -->
+        <section aria-labelledby="legal-heading" class="flex flex-col gap-gutter-sm">
+          <h2 id="legal-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Legal</h2>
+          <div class="bg-surface-container border border-surface-container-high rounded-md shadow-none divide-y divide-surface-container-high overflow-hidden">
+            <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">gavel</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Rental Terms &amp; Conditions</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">shield</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Privacy Policy</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Full-Width Muted Red Log Out Button -->
+      <div class="pt-gutter-md">
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container hover:bg-surface-container-high text-error border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Log Out</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 4-Tab Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="w-full bg-surface border-t border-surface-container-high">
+      <div class="max-w-md mx-auto grid grid-cols-4 h-16 px-gutter-xs">
+        <a href="#explore" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_car</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Explore</span>
+        </a>
+        <a href="#contracts" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Contracts</span>
+        </a>
+        <a href="#profile" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+        <a href="#settings" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+          <span class="font-headline text-label-sm" data-design-text-token="label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById('notif-toggle');
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          var checked = toggle.getAttribute('aria-checked') === 'true';
+          var next = !checked;
+          toggle.setAttribute('aria-checked', next ? 'true' : 'false');
+          if (next) {
+            toggle.className = 'w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change shadow-none';
+            toggle.firstElementChild.className = 'w-5 h-5 rounded-full bg-on-primary block';
+          } else {
+            toggle.className = 'w-12 h-7 rounded-full bg-surface-container-high p-1 flex items-center justify-start transition-colors duration-state-change ease-state-change shadow-none';
+            toggle.firstElementChild.className = 'w-5 h-5 rounded-full bg-on-surface-variant block';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

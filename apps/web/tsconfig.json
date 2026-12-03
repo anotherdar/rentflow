@@ -1,7 +1,10 @@
 {
   "extends": "@rentflow/config/tsconfig/bundler.json",
   "compilerOptions": {
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

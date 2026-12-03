@@ -1,0 +1,243 @@
+import { randomUUID } from 'node:crypto';
+import {
+  reservations,
+  vehicles,
+  type RentFlowDatabase,
+} from '@rentflow/database';
+import {
+  blockingReservationStatuses,
+  calculateTotalCost,
+  utcToday,
+  validateReservationDates,
+  type Reservation,
+  type ReservationStatus,
+} from '@rentflow/shared';
+import { and, desc, eq, gt, inArray, lt } from 'drizzle-orm';
+import { AppError } from '../../errors.js';
+
+const reservationColumns = {
+  id: reservations.id,
+  userId: reservations.userId,
+  vehicleId: reservations.vehicleId,
+  startDate: reservations.startDate,
+  endDate: reservations.endDate,
+  totalCost: reservations.totalCost,
+  status: reservations.status,
+  createdAt: reservations.createdAt,
+  licensePlate: vehicles.licensePlate,
+  brand: vehicles.brand,
+  model: vehicles.model,
+  dailyRate: vehicles.dailyRate,
+};
+
+type ReservationRow = {
+  id: string;
+  userId: string;
+  vehicleId: string;
+  startDate: string;
+  endDate: string;
+  totalCost: number;
+  status: ReservationStatus;
+  createdAt: string;
+  licensePlate: string;
+  brand: string;
+  model: string;
+  dailyRate: number;
+};
+
+function mapReservation(row: ReservationRow): Reservation {
+  return {
+    id: row.id,
+    userId: row.userId,
+    vehicleId: row.vehicleId,
+    startDate: row.startDate,
+    endDate: row.endDate,
+    totalCost: row.totalCost,
+    status: row.status,
+    createdAt: row.createdAt,
+    vehicle: {
+      licensePlate: row.licensePlate,
+      brand: row.brand,
+      model: row.model,
+      dailyRate: row.dailyRate,
+    },
+  };
+}
+
+const transitions: Record<ReservationStatus, readonly ReservationStatus[]> = {
+  PENDING: ['APPROVED', 'CANCELLED'],
+  APPROVED: ['ACTIVE', 'CANCELLED'],
+  ACTIVE: ['COMPLETED', 'CANCELLED'],
+  COMPLETED: [],
+  CANCELLED: [],
+};
+
+function reservationQuery(db: RentFlowDatabase) {
+  return db
+    .select(reservationColumns)
+    .from(reservations)
+    .innerJoin(vehicles, eq(reservations.vehicleId, vehicles.id));
+}
+
+export function getReservation(
+  db: RentFlowDatabase,
+  id: string,
+): Reservation | null {
+  const row = reservationQuery(db).where(eq(reservations.id, id)).get();
+  return row ? mapReservation(row) : null;
+}
+
+function requireReservation(db: RentFlowDatabase, id: string): Reservation {
+  const reservation = getReservation(db, id);
+  if (!reservation)
+    throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+  return reservation;
+}
+
+export function listReservations(
+  db: RentFlowDatabase,
+  filter: { userId?: string; status?: ReservationStatus },
+): Reservation[] {
+  const conditions = [];
+  if (filter.userId) conditions.push(eq(reservations.userId, filter.userId));
+  if (filter.status) conditions.push(eq(reservations.status, filter.status));
+
+  const rows = reservationQuery(db)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(desc(reservations.createdAt))
+    .all();
+
+  return rows.map(mapReservation);
+}
+
+export function createReservation(
+  db: RentFlowDatabase,
+  input: {
+    userId: string;
+    vehicleId: string;
+    startDate: string;
+    endDate: string;
+  },
+): Reservation {
+  const dates = validateReservationDates(
+    input.startDate,
+    input.endDate,
+    utcToday(),
+  );
+  if (!dates.ok) {
+    const message =
+      dates.reason === 'START_IN_PAST'
+        ? 'Reservation start date cannot be in the past'
+        : 'Reservation dates are invalid';
+    throw new AppError(400, 'VALIDATION_ERROR', message);
+  }
+
+  const id = db.transaction((tx) => {
+    const vehicle = tx
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.id, input.vehicleId))
+      .get();
+    if (!vehicle) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
+    if (vehicle.status !== 'AVAILABLE') {
+      throw new AppError(
+        409,
+        'VEHICLE_UNAVAILABLE',
+        'Vehicle cannot be reserved in its current status',
+      );
+    }
+
+    const conflict = tx
+      .select({ id: reservations.id })
+      .from(reservations)
+      .where(
+        and(
+          eq(reservations.vehicleId, input.vehicleId),
+          inArray(reservations.status, [...blockingReservationStatuses]),
+          lt(reservations.startDate, input.endDate),
+          gt(reservations.endDate, input.startDate),
+        ),
+      )
+      .get();
+
+    if (conflict) {
+      throw new AppError(
+        409,
+        'RESERVATION_OVERLAP',
+        'Vehicle is already reserved for those dates',
+      );
+    }
+
+    const created = tx
+      .insert(reservations)
+      .values({
+        id: randomUUID(),
+        userId: input.userId,
+        vehicleId: input.vehicleId,
+        startDate: input.startDate,
+        endDate: input.endDate,
+        totalCost: calculateTotalCost(vehicle.dailyRate, dates.days),
+        status: 'PENDING',
+        createdAt: new Date().toISOString(),
+      })
+      .returning({ id: reservations.id })
+      .get();
+
+    if (!created)
+      throw new AppError(500, 'INTERNAL_ERROR', 'Could not create reservation');
+    return created.id;
+  });
+
+  return requireReservation(db, id);
+}
+
+export function setReservationStatus(
+  db: RentFlowDatabase,
+  id: string,
+  status: ReservationStatus,
+): Reservation {
+  const current = db
+    .select()
+    .from(reservations)
+    .where(eq(reservations.id, id))
+    .get();
+  if (!current) throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+
+  if (!transitions[current.status].includes(status)) {
+    throw new AppError(
+      409,
+      'INVALID_STATUS_TRANSITION',
+      `Cannot change reservation from ${current.status} to ${status}`,
+    );
+  }
+
+  db.update(reservations).set({ status }).where(eq(reservations.id, id)).run();
+  return requireReservation(db, id);
+}
+
+export function approveReservation(
+  db: RentFlowDatabase,
+  id: string,
+): Reservation {
+  return setReservationStatus(db, id, 'APPROVED');
+}
+
+export function rejectReservation(
+  db: RentFlowDatabase,
+  id: string,
+): Reservation {
+  const current = db
+    .select({ status: reservations.status })
+    .from(reservations)
+    .where(eq(reservations.id, id))
+    .get();
+  if (!current) throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+  if (current.status !== 'PENDING') {
+    throw new AppError(
+      409,
+      'RESERVATION_NOT_PENDING',
+      'Only pending reservations can be rejected',
+    );
+  }
+  return setReservationStatus(db, id, 'CANCELLED');
+}
