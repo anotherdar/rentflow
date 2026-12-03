@@ -383,7 +383,9 @@
   },
   "profile": {
     "title": "Settings",
-    "description": "Manage your administrator profile and password.",
+    "description": "Manage your administrator profile, language, and password.",
+    "language": "Language",
+    "languageHint": "Choose the language for this back office.",
     "loading": "Loading profile…",
     "profile": "Profile",
     "role": "Role: administrator",

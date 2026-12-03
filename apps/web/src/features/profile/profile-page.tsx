@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { LanguageCard } from '@/components/language-switch.js';
 import { Button } from '@/components/ui/button.js';
 import { ErrorState } from '@/components/feedback.js';
 import { ProfileSkeleton } from '@/components/skeleton.js';
@@ -81,6 +82,7 @@ export function ProfilePage() {
             ) : null}
           </form>
         </section>
+        <LanguageCard />
         <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl">
           <h2 className="border-b border-surface-container-high pb-gutter-md font-headline text-headline-md">
             {t('profile.security')}

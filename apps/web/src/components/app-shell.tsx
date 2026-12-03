@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LanguageMenu } from '@/components/language-switch.js';
 import { cn } from '@/lib/cn.js';
 import { useAppShell } from './use-app-shell.js';
 
@@ -93,7 +92,6 @@ export function AppShell({
         <header className="sticky top-0 z-20 flex items-center justify-between gap-gutter-md border-b border-surface-container-high bg-surface-container px-gutter-lg py-gutter-md lg:hidden">
           <Brand />
           <div className="flex items-center gap-gutter-sm">
-            <LanguageMenu />
             <button
               type="button"
               aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
@@ -299,7 +297,6 @@ function UserFooter({
         >
           {initials(user.fullName)}
         </span>
-        <LanguageMenu />
         <button type="button" aria-label={t('nav.signOut')} onClick={onLogout}>
           <LogOut className="size-5 text-on-surface-variant" />
         </button>
@@ -309,7 +306,6 @@ function UserFooter({
 
   return (
     <div className="flex flex-col gap-gutter-md border-t border-surface-container-high pt-gutter-md">
-      <LanguageMenu />
       <div className="flex items-center justify-between gap-gutter-sm">
         <div className="min-w-0">
           <p className="truncate font-headline text-label-md">

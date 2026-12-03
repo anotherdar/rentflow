@@ -383,7 +383,9 @@
   },
   "profile": {
     "title": "Ajustes",
-    "description": "Administra tu perfil y la contraseña.",
+    "description": "Administra tu perfil, el idioma y la contraseña.",
+    "language": "Idioma",
+    "languageHint": "Elige el idioma de esta administración.",
     "loading": "Cargando perfil…",
     "profile": "Perfil",
     "role": "Rol: administrador",
