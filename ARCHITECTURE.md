@@ -6,6 +6,10 @@ This file is the single source for architecture diagrams. Setup and commands sta
 
 ## System
 
+### Runtime
+
+Apps talk to the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. Persistence is Postgres and private Storage via `@rentflow/database` and the API.
+
 ```mermaid
 flowchart LR
   Web["apps/web<br/>React admin"]
@@ -28,6 +32,10 @@ flowchart LR
   Database --> Postgres
   API --> Storage
 ```
+
+### Package graph
+
+Dependency direction only. Packages never import apps. `shared` does not import `client` or `database`.
 
 ```mermaid
 flowchart TB
@@ -61,6 +69,8 @@ Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`.
 ## Database
 
 Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency. Deletes are restricted on every foreign key.
+
+### Schema
 
 ```mermaid
 erDiagram
@@ -156,6 +166,8 @@ flowchart TB
 
 CORS, rate limits, and response headers run before the route handler. `/health` is not counted. Allowed methods are `GET`, `HEAD`, `POST`, `PATCH`, and `DELETE`. `TRUST_PROXY=true` counts the forwarded client IP. Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_MAX=10`. Production refuses blank or `*` `CORS_ORIGIN`.
 
+#### CORS
+
 ```mermaid
 flowchart TD
   Origin["Origin header"] --> Mode{"CORS_ORIGIN"}
@@ -163,6 +175,8 @@ flowchart TD
   Mode -->|listed origins| Listed["Access-Control-Allow-Origin"]
   Mode -->|"* or blank in production"| Boot["Process refuses to start"]
 ```
+
+#### Rate limit
 
 ```mermaid
 flowchart TD
@@ -173,6 +187,8 @@ flowchart TD
   Auth -->|over cap| Limited["429 RATE_LIMITED"]
   Global -->|over cap| Limited
 ```
+
+#### Request path
 
 ```mermaid
 flowchart TD
@@ -283,27 +299,57 @@ sequenceDiagram
 
 ---
 
-## Web app flows
+## Pages
 
-TanStack Router + TanStack Query. Feature UI in `apps/web/src/features/<name>`. Shared shell/UI in `apps/web/src/components`. Forms use react-hook-form and Zod. Locale key `rentflow.locale`. Session token via `apps/web/src/lib/session.ts`.
+Session gate → allowed pages. Detail flows stay under [Web app flows](#web-app-flows) and [Mobile app flows](#mobile-app-flows).
 
-### Routes
+### Web (`ADMIN`)
+
+- `/` — redirects by token
+- `/login` — public
+- `/dashboard`, `/vehicles`, `/categories`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile` — authenticated
+- `not-found`, `error-recovery` — entry fallbacks
+
+#### Session gate
 
 ```mermaid
 flowchart TB
-  root["/"] --> gate{token?}
-  gate -->|yes| dash["/dashboard"]
-  gate -->|no| login["/login"]
-
-  auth["authenticated layout<br/>SessionFrame"] --> dash
-  auth --> vehicles["/vehicles"]
-  auth --> categories["/categories"]
-  auth --> reservations["/reservations"]
-  auth --> contracts["/contracts"]
-  auth --> clients["/clients"]
-  auth --> users["/users"]
-  auth --> profile["/profile"]
+  open["open /"] --> token{access token?}
+  token -->|no| login["/login"]
+  token -->|yes| dash["/dashboard"]
+  login -->|ADMIN login| dash
+  login -->|non-ADMIN| login
+  dash --> pages["/vehicles /categories /reservations<br/>/contracts /clients /users /profile"]
+  pages -->|401 or logout| login
 ```
+
+### Mobile (`CLIENT`)
+
+- `/` — splash / session hydrate
+- `(auth)`: `/onboarding`, `/login`, `/register`
+- tabs: `/explore`, `/contracts`, `/profile`, `/settings`
+- stacks: `/vehicles/:id`, `/reservations/create`, `/contracts/:id`, `/profile/password`
+- `+not-found` — fallback
+
+#### Session gate
+
+```mermaid
+flowchart TB
+  splash["/"] --> hydrated{session hydrated?}
+  hydrated --> token{hasToken?}
+  token -->|no| auth["(auth)<br/>/onboarding /login /register"]
+  token -->|yes| app["(app)"]
+  auth -->|login or register| app
+  app --> tabs["tabs: /explore /contracts /profile /settings"]
+  app --> stacks["stacks: /vehicles/:id /reservations/create<br/>/contracts/:id /profile/password"]
+  app -->|logout or 401| auth
+```
+
+---
+
+## Web app flows
+
+TanStack Router + TanStack Query. Feature UI in `apps/web/src/features/<name>`. Shared shell/UI in `apps/web/src/components`. Forms use react-hook-form and Zod. Locale key `rentflow.locale`. Session token via `apps/web/src/lib/session.ts`.
 
 ### Session gate
 
@@ -335,6 +381,8 @@ sequenceDiagram
 
 ### Admin work
 
+#### Navigation map
+
 ```mermaid
 flowchart LR
   login[Login ADMIN] --> dash[Dashboard]
@@ -345,6 +393,8 @@ flowchart LR
   decide --> contracts[Contracts inspect + PDF]
   dash --> profile[Profile + rental terms]
 ```
+
+#### Reservation to contract
 
 ```mermaid
 sequenceDiagram
