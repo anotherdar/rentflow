@@ -73,7 +73,7 @@ Login and register return `{ accessToken, user }`. The web app keeps that token 
 
 `POST /reservations` is `CLIENT` only. Dates come from `@rentflow/shared`: start is today or later in UTC, end is at least one UTC day after start, and `totalCost` is `dailyRate * days`. The vehicle must be `AVAILABLE`, and the range must not overlap a `PENDING`, `APPROVED`, or `ACTIVE` reservation for that vehicle. The row is stored as `PENDING` in the vehicle currency. Lifecycle diagram: [ARCHITECTURE.md](ARCHITECTURE.md#reservation-lifecycle).
 
-`POST /reservations/:id/approve` moves `PENDING` to `APPROVED`. `POST /reservations/:id/reject` cancels a `PENDING` reservation. `PATCH /reservations/:id/status` only accepts the edges above.
+`POST /reservations/:id/approve` moves `PENDING` to `APPROVED`. `POST /reservations/:id/reject` cancels a `PENDING` reservation. `PATCH /reservations/:id/status` only accepts the edges above. `APPROVED` → `ACTIVE` also needs a signed contract.
 
 A contract exists only for an `APPROVED` reservation, and only one per reservation. `POST /contracts` is multipart: `reservationId`, a license file, and a signature image. The API renders a PDF, writes the license, signature, and PDF into storage, and saves the contract. `GET /contracts/:id/pdf` streams that PDF back to the owner or an admin. `rental_terms` is a singleton text body; signed-in users read it, admins update it, and the mobile sign screen replaces `{{dates}}` with the rental period.
 

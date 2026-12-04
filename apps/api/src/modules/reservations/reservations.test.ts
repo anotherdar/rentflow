@@ -7,6 +7,8 @@ import {
   insertCategory,
   insertUser,
   login,
+  multipart,
+  tinyPng,
   useTestApp,
 } from '../../test/helpers.js';
 import type { AppInstance } from '../../types.js';
@@ -222,6 +224,70 @@ it('prevents overlapping reservations and lets admins approve or reject them', a
     payload: { vehicleId, startDate: '2030-09-01', endDate: '2030-09-02' },
   });
   expect(rebooked.statusCode).toBe(201);
+});
+
+it('requires a signed contract before marking a reservation active', async () => {
+  const vehicleId = await createVehicle();
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/reservations',
+    headers: bearer(clientToken),
+    payload: {
+      vehicleId,
+      startDate: '2030-10-01',
+      endDate: '2030-10-03',
+    },
+  });
+  expect(created.statusCode).toBe(201);
+  const reservationId = created.json().id as string;
+
+  const approved = await app.inject({
+    method: 'POST',
+    url: `/api/v1/reservations/${reservationId}/approve`,
+    headers: bearer(adminToken),
+  });
+  expect(approved.statusCode).toBe(200);
+
+  const blocked = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/reservations/${reservationId}/status`,
+    headers: bearer(adminToken),
+    payload: { status: 'ACTIVE' },
+  });
+  expect(blocked.statusCode).toBe(409);
+  expect(blocked.json().error.code).toBe('CONTRACT_REQUIRED');
+
+  const form = multipart([
+    { name: 'reservationId', value: reservationId },
+    {
+      name: 'driverLicense',
+      value: tinyPng,
+      filename: 'license.png',
+      mime: 'image/png',
+    },
+    {
+      name: 'signature',
+      value: tinyPng,
+      filename: 'signature.png',
+      mime: 'image/png',
+    },
+  ]);
+  const signed = await app.inject({
+    method: 'POST',
+    url: '/api/v1/contracts',
+    headers: { ...bearer(clientToken), ...form.headers },
+    payload: form.payload,
+  });
+  expect(signed.statusCode).toBe(201);
+
+  const activated = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/reservations/${reservationId}/status`,
+    headers: bearer(adminToken),
+    payload: { status: 'ACTIVE' },
+  });
+  expect(activated.statusCode).toBe(200);
+  expect(activated.json().status).toBe('ACTIVE');
 });
 
 it('pages reservations and keeps the status and owner filters', async () => {

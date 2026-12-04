@@ -9,6 +9,7 @@ it('approves and rejects pending reservations', async () => {
   const calls = installFetch([
     { match: (url) => url.endsWith('/users/me'), body: admin },
     { match: (url) => url.endsWith('/users'), body: [admin, client] },
+    { match: (url) => url.endsWith('/contracts'), body: [] },
     {
       match: (url) => url.includes('/api/v1/reservations'),
       body: (url: string) =>
@@ -30,6 +31,7 @@ it('approves and rejects pending reservations', async () => {
 
   expect(await screen.findByText('Jordan Cole')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Aprobar' }));
+  await user.click(screen.getByRole('button', { name: 'Aprobar reserva' }));
   await waitFor(() => {
     expect(calls.some((call) => call.url.endsWith('/approve'))).toBe(true);
   });

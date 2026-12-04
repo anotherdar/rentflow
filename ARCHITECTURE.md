@@ -268,11 +268,13 @@ stateDiagram-v2
   [*] --> PENDING: POST /reservations CLIENT
   PENDING --> APPROVED: POST .../approve ADMIN
   PENDING --> CANCELLED: POST .../reject ADMIN
-  APPROVED --> ACTIVE: PATCH .../status ADMIN
+  APPROVED --> ACTIVE: PATCH .../status ADMIN after signed contract
   APPROVED --> CANCELLED: PATCH .../status ADMIN
   ACTIVE --> COMPLETED: PATCH .../status ADMIN
   ACTIVE --> CANCELLED: PATCH .../status ADMIN
 ```
+
+`APPROVED` → `ACTIVE` requires a signed contract for that reservation (`409 CONTRACT_REQUIRED` otherwise). The web reservations detail hides Mark active until a contract exists.
 
 ### Contract creation
 

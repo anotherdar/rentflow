@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  contracts,
   reservations,
   vehicles,
   type RentFlowDatabase,
@@ -246,6 +247,21 @@ export async function setReservationStatus(
       'INVALID_STATUS_TRANSITION',
       `Cannot change reservation from ${current.status} to ${status}`,
     );
+  }
+
+  if (status === 'ACTIVE') {
+    const [contract] = await db
+      .select({ id: contracts.id })
+      .from(contracts)
+      .where(eq(contracts.reservationId, id))
+      .limit(1);
+    if (!contract) {
+      throw new AppError(
+        409,
+        'CONTRACT_REQUIRED',
+        'A signed contract is required before the reservation can become active',
+      );
+    }
   }
 
   await db

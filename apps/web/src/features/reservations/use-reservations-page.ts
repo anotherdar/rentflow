@@ -1,6 +1,7 @@
 import type { Reservation, ReservationStatus } from '@rentflow/shared';
 import {
   useApproveReservation,
+  useContracts,
   useRejectReservation,
   useReservations,
   useSetReservationStatus,
@@ -15,19 +16,27 @@ export function useReservationsPage() {
   const [status, setStatus] = useState<ReservationStatus | 'ALL'>('ALL');
   const [selected, setSelected] = useState<Reservation | null>(null);
   const [pendingAction, setPendingAction] = useState<{
-    kind: 'reject' | 'cancel';
+    kind: 'approve' | 'reject' | 'cancel';
     reservation: Reservation;
   } | null>(null);
   const reservations = useReservations(
     status === 'ALL' ? undefined : { status },
   );
+  const contracts = useContracts();
   const users = useUsers();
   const names = useMemo(
     () => new Map((users.data ?? []).map((user) => [user.id, user])),
     [users.data],
   );
+  const signedReservationIds = useMemo(
+    () => new Set((contracts.data ?? []).map((row) => row.reservationId)),
+    [contracts.data],
+  );
   const approve = useApproveReservation({
-    onSuccess: () => notify.success(i18n.t('toast.reservationApproved')),
+    onSuccess: () => {
+      notify.success(i18n.t('toast.reservationApproved'));
+      setPendingAction(null);
+    },
     onError: (error) =>
       notify.error(i18n.t('toast.actionFailed'), {
         description: errorMessage(error),
@@ -62,16 +71,18 @@ export function useReservationsPage() {
       }),
   });
 
-  const error = reservations.error ?? users.error;
+  const error = reservations.error ?? users.error ?? contracts.error;
   const rows = reservations.data ?? [];
 
   function refetch() {
     void reservations.refetch();
     void users.refetch();
+    void contracts.refetch();
   }
 
-  function approveReservation(id: string) {
-    approve.mutate(id);
+  function requestApprove(reservation: Reservation) {
+    approve.reset();
+    setPendingAction({ kind: 'approve', reservation });
   }
 
   function requestReject(reservation: Reservation) {
@@ -99,6 +110,10 @@ export function useReservationsPage() {
 
   function confirmPending() {
     if (!pendingAction) return;
+    if (pendingAction.kind === 'approve') {
+      approve.mutate(pendingAction.reservation.id);
+      return;
+    }
     if (pendingAction.kind === 'reject') {
       reject.mutate(pendingAction.reservation.id);
       return;
@@ -116,15 +131,17 @@ export function useReservationsPage() {
     setSelected,
     pendingAction,
     names,
+    signedReservationIds,
     reservations,
     users,
+    contracts,
     approve,
     reject,
     updateStatus,
     error,
     rows,
     refetch,
-    approveReservation,
+    requestApprove,
     requestReject,
     onDetailOpenChange,
     onStatus,

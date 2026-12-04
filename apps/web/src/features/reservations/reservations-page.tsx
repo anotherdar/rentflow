@@ -36,21 +36,24 @@ export function ReservationsPage() {
     setSelected,
     pendingAction,
     names,
+    signedReservationIds,
     reservations,
     users,
+    contracts,
     approve,
     reject,
     updateStatus,
     error,
     rows,
     refetch,
-    approveReservation,
+    requestApprove,
     requestReject,
     onDetailOpenChange,
     onStatus,
     onPendingOpenChange,
     confirmPending,
   } = useReservationsPage();
+  const confirmCopy = pendingConfirmCopy(t, pendingAction?.kind);
 
   return (
     <PageFrame>
@@ -72,7 +75,9 @@ export function ReservationsPage() {
       />
       <PageScroll>
       <QueryBody
-        isLoading={reservations.isLoading || users.isLoading}
+        isLoading={
+          reservations.isLoading || users.isLoading || contracts.isLoading
+        }
         isError={Boolean(error)}
         errorMessage={error ? errorMessage(error) : undefined}
         isEmpty={!reservations.isLoading && rows.length === 0}
@@ -145,7 +150,7 @@ export function ReservationsPage() {
                               approve.isPending &&
                               approve.variables === reservation.id
                             }
-                            onApprove={() => approveReservation(reservation.id)}
+                            onApprove={() => requestApprove(reservation)}
                             onReject={() => requestReject(reservation)}
                             onInspect={() => setSelected(reservation)}
                           />
@@ -199,7 +204,7 @@ export function ReservationsPage() {
                       approve.isPending && approve.variables === reservation.id
                     }
                     stacked
-                    onApprove={() => approveReservation(reservation.id)}
+                    onApprove={() => requestApprove(reservation)}
                     onReject={() => requestReject(reservation)}
                     onInspect={() => setSelected(reservation)}
                   />
@@ -213,28 +218,22 @@ export function ReservationsPage() {
       <ReservationDetail
         reservation={selected}
         client={selected ? names.get(selected.userId) : undefined}
+        hasSignedContract={
+          selected ? signedReservationIds.has(selected.id) : false
+        }
         pending={updateStatus.isPending}
         onOpenChange={onDetailOpenChange}
         onStatus={onStatus}
       />
       <ConfirmDialog
         open={pendingAction !== null}
-        title={
-          pendingAction?.kind === 'cancel'
-            ? t('reservations.cancelTitle')
-            : t('reservations.rejectTitle')
+        title={confirmCopy.title}
+        description={confirmCopy.description}
+        confirmLabel={confirmCopy.confirmLabel}
+        confirmVariant={confirmCopy.confirmVariant}
+        pending={
+          approve.isPending || reject.isPending || updateStatus.isPending
         }
-        description={
-          pendingAction?.kind === 'cancel'
-            ? t('reservations.cancelDescription')
-            : t('reservations.rejectDescription')
-        }
-        confirmLabel={
-          pendingAction?.kind === 'cancel'
-            ? t('reservations.cancelConfirm')
-            : t('reservations.rejectConfirm')
-        }
-        pending={reject.isPending || updateStatus.isPending}
         onOpenChange={onPendingOpenChange}
         onConfirm={confirmPending}
       />
@@ -242,20 +241,91 @@ export function ReservationsPage() {
   );
 }
 
+function pendingConfirmCopy(
+  t: (key: string) => string,
+  kind: 'approve' | 'reject' | 'cancel' | undefined,
+) {
+  if (kind === 'approve') {
+    return {
+      title: t('reservations.approveTitle'),
+      description: t('reservations.approveDescription'),
+      confirmLabel: t('reservations.approveConfirm'),
+      confirmVariant: 'success' as const,
+    };
+  }
+  if (kind === 'cancel') {
+    return {
+      title: t('reservations.cancelTitle'),
+      description: t('reservations.cancelDescription'),
+      confirmLabel: t('reservations.cancelConfirm'),
+      confirmVariant: 'destructive' as const,
+    };
+  }
+  return {
+    title: t('reservations.rejectTitle'),
+    description: t('reservations.rejectDescription'),
+    confirmLabel: t('reservations.rejectConfirm'),
+    confirmVariant: 'destructive' as const,
+  };
+}
+
 function ReservationDetail({
   reservation,
   client,
+  hasSignedContract,
   pending,
   onOpenChange,
   onStatus,
 }: {
   reservation: Reservation | null;
   client?: PublicUser;
+  hasSignedContract: boolean;
   pending: boolean;
   onOpenChange: (open: boolean) => void;
   onStatus: (status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED') => void;
 }) {
   const { t } = useTranslation();
+  const canMarkActive =
+    reservation?.status === 'APPROVED' && hasSignedContract;
+  const actions =
+    reservation &&
+    (reservation.status === 'APPROVED' || reservation.status === 'ACTIVE') ? (
+      <div
+        className={
+          canMarkActive || reservation.status === 'ACTIVE'
+            ? 'grid grid-cols-1 gap-gutter-sm lg:grid-cols-2'
+            : 'grid grid-cols-1 gap-gutter-sm'
+        }
+      >
+        <Button
+          variant="destructive"
+          className="w-full"
+          disabled={pending}
+          onClick={() => onStatus('CANCELLED')}
+        >
+          {t('reservations.cancel')}
+        </Button>
+        {canMarkActive ? (
+          <Button
+            className="w-full"
+            loading={pending}
+            onClick={() => onStatus('ACTIVE')}
+          >
+            {t('reservations.markActive')}
+          </Button>
+        ) : null}
+        {reservation.status === 'ACTIVE' ? (
+          <Button
+            className="w-full"
+            loading={pending}
+            onClick={() => onStatus('COMPLETED')}
+          >
+            {t('reservations.markCompleted')}
+          </Button>
+        ) : null}
+      </div>
+    ) : undefined;
+
   return (
     <Dialog
       open={reservation !== null}
@@ -266,6 +336,8 @@ function ReservationDetail({
           : t('reservations.detailFallback')
       }
       description={t('reservations.detailDescription')}
+      layout="drawer"
+      footer={actions}
     >
       {reservation ? (
         <div className="flex flex-col gap-gutter-md font-body text-body-md">
@@ -298,40 +370,6 @@ function ReservationDetail({
               {t('common.status')}
             </span>
             <StatusBadge status={reservation.status} />
-          </div>
-          <div className="flex flex-col gap-gutter-sm border-t border-surface-container-high pt-gutter-md sm:flex-row sm:flex-wrap sm:justify-end">
-            {reservation.status === 'APPROVED' ? (
-              <Button
-                size="sm"
-                className="w-full sm:w-auto"
-                loading={pending}
-                onClick={() => onStatus('ACTIVE')}
-              >
-                {t('reservations.markActive')}
-              </Button>
-            ) : null}
-            {reservation.status === 'ACTIVE' ? (
-              <Button
-                size="sm"
-                className="w-full sm:w-auto"
-                loading={pending}
-                onClick={() => onStatus('COMPLETED')}
-              >
-                {t('reservations.markCompleted')}
-              </Button>
-            ) : null}
-            {reservation.status === 'APPROVED' ||
-            reservation.status === 'ACTIVE' ? (
-              <Button
-                variant="destructive"
-                size="sm"
-                className="w-full sm:w-auto"
-                disabled={pending}
-                onClick={() => onStatus('CANCELLED')}
-              >
-                {t('reservations.cancel')}
-              </Button>
-            ) : null}
           </div>
         </div>
       ) : null}
@@ -386,9 +424,8 @@ function ReservationActions({
   }
   return (
     <Button
-      variant="ghost"
-      size="sm"
-      className={stacked ? 'w-full' : undefined}
+      variant="link"
+      className={stacked ? 'w-full justify-start' : undefined}
       onClick={onInspect}
     >
       {t('reservations.inspect')}
