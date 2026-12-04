@@ -89,16 +89,6 @@ export function ProfilePage() {
                 {t('profile.save')}
               </Button>
             </div>
-            {saveProfile.isSuccess ? (
-              <p className="font-body text-body-sm text-success">
-                {t('profile.saved')}
-              </p>
-            ) : null}
-            {saveProfile.error ? (
-              <p role="alert" className="font-body text-body-sm text-error">
-                {errorMessage(saveProfile.error)}
-              </p>
-            ) : null}
           </form>
         </section>
         <section className="flex flex-col gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-lg sm:p-gutter-xl">
@@ -133,16 +123,6 @@ export function ProfilePage() {
                 {t('profile.saveTerms')}
               </Button>
             </div>
-            {saveTerms.isSuccess ? (
-              <p className="font-body text-body-sm text-success">
-                {t('profile.termsSaved')}
-              </p>
-            ) : null}
-            {saveTerms.error ? (
-              <p role="alert" className="font-body text-body-sm text-error">
-                {errorMessage(saveTerms.error)}
-              </p>
-            ) : null}
           </form>
         </section>
         <LanguageCard />
@@ -200,16 +180,6 @@ export function ProfilePage() {
                 {t('profile.update')}
               </Button>
             </div>
-            {changePassword.isSuccess ? (
-              <p className="font-body text-body-sm text-success">
-                {t('profile.updated')}
-              </p>
-            ) : null}
-            {changePassword.error ? (
-              <p role="alert" className="font-body text-body-sm text-error">
-                {errorMessage(changePassword.error)}
-              </p>
-            ) : null}
           </form>
         </section>
       </div>

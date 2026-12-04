@@ -1,6 +1,9 @@
 import { useDeleteUser, useMe, useUsers } from '@rentflow/client';
 import type { PublicUser, UserRole } from '@rentflow/shared';
 import { useMemo, useState } from 'react';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
+import { errorMessage } from '@/lib/error-message.js';
 
 type RoleFilter = 'ALL' | UserRole;
 
@@ -15,9 +18,14 @@ export function useUsersPage() {
   const users = useUsers();
   const remove = useDeleteUser({
     onSuccess: () => {
+      notify.success(i18n.t('toast.userDeleted'));
       setDeleting(null);
       setFormOpen(false);
     },
+    onError: (error) =>
+      notify.error(i18n.t('toast.deleteFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   const rows = useMemo(() => {

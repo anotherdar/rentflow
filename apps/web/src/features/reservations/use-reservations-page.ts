@@ -7,6 +7,9 @@ import {
   useUsers,
 } from '@rentflow/client';
 import { useMemo, useState } from 'react';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
+import { errorMessage } from '@/lib/error-message.js';
 
 export function useReservationsPage() {
   const [status, setStatus] = useState<ReservationStatus | 'ALL'>('ALL');
@@ -23,18 +26,40 @@ export function useReservationsPage() {
     () => new Map((users.data ?? []).map((user) => [user.id, user])),
     [users.data],
   );
-  const approve = useApproveReservation();
+  const approve = useApproveReservation({
+    onSuccess: () => notify.success(i18n.t('toast.reservationApproved')),
+    onError: (error) =>
+      notify.error(i18n.t('toast.actionFailed'), {
+        description: errorMessage(error),
+      }),
+  });
   const reject = useRejectReservation({
     onSuccess: () => {
+      notify.success(i18n.t('toast.reservationRejected'));
       setPendingAction(null);
       setSelected(null);
     },
+    onError: (error) =>
+      notify.error(i18n.t('toast.actionFailed'), {
+        description: errorMessage(error),
+      }),
   });
   const updateStatus = useSetReservationStatus({
     onSuccess: (reservation) => {
+      notify.success(
+        i18n.t(
+          reservation.status === 'CANCELLED'
+            ? 'toast.reservationCancelled'
+            : 'toast.reservationUpdated',
+        ),
+      );
       setPendingAction(null);
       setSelected(reservation.status === 'CANCELLED' ? null : reservation);
     },
+    onError: (error) =>
+      notify.error(i18n.t('toast.actionFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   const error = reservations.error ?? users.error;

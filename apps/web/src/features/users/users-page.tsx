@@ -251,7 +251,6 @@ export function UsersPage() {
         }
         confirmLabel={t('users.deleteConfirm')}
         pending={remove.isPending}
-        error={remove.error ? errorMessage(remove.error) : null}
         onConfirm={() => {
           if (deleting) remove.mutate(deleting.id);
         }}

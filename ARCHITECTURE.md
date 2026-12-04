@@ -1,0 +1,467 @@
+# Architecture
+
+RentFlow is a TypeScript monorepo. The Fastify API owns writes. The web app is the `ADMIN` back office. The Expo app is the `CLIENT` product. Both UIs talk to the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. Persistence is Postgres and private Supabase buckets via `@rentflow/database` and the API object store.
+
+This file is the single source for architecture diagrams. Setup and commands stay in [README.md](README.md). Agent facts stay in [AGENTS.md](AGENTS.md).
+
+## System
+
+```mermaid
+flowchart LR
+  Web["apps/web<br/>React admin"]
+  Mobile["apps/mobile<br/>Expo CLIENT"]
+  Client["@rentflow/client"]
+  Shared["@rentflow/shared"]
+  API["apps/api<br/>Fastify /api/v1"]
+  Database["@rentflow/database"]
+  Postgres["Supabase Postgres"]
+  Storage["Supabase Storage"]
+
+  Web --> Client
+  Mobile --> Client
+  Web --> Shared
+  Mobile --> Shared
+  Client --> Shared
+  Client --> API
+  API --> Shared
+  API --> Database
+  Database --> Postgres
+  API --> Storage
+```
+
+```mermaid
+flowchart TB
+  subgraph packages
+    config["packages/config"]
+    shared["packages/shared"]
+    database["packages/database"]
+    client["packages/client"]
+  end
+  subgraph apps
+    api["apps/api"]
+    web["apps/web"]
+    mobile["apps/mobile"]
+  end
+
+  shared --> config
+  database --> config
+  client --> shared
+  api --> shared
+  api --> database
+  web --> shared
+  web --> client
+  mobile --> shared
+  mobile --> client
+```
+
+Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores objects and serves them under `/api/v1/...` (`image`, `document`, `pdf`).
+
+---
+
+## Database
+
+Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency. Deletes are restricted on every foreign key.
+
+```mermaid
+erDiagram
+  users ||--o{ reservations : books
+  vehicle_categories ||--o{ vehicles : classifies
+  vehicles ||--o{ reservations : "is booked in"
+  reservations ||--o| contracts : "is signed as"
+
+  users {
+    text id PK
+    text email UK
+    text password_hash
+    text full_name
+    text role "CLIENT or ADMIN"
+    text phone
+    text document_url
+    text created_at
+  }
+
+  vehicle_categories {
+    text id PK
+    text name UK
+    text description
+    text status "ACTIVE or INACTIVE"
+    text created_at
+  }
+
+  vehicles {
+    text id PK
+    text license_plate UK
+    text category_id FK
+    text brand
+    text model
+    int year
+    int daily_rate
+    text currency "DOP or USD"
+    text status "AVAILABLE, RENTED, or MAINTENANCE"
+    text image_url
+    text created_at
+  }
+
+  reservations {
+    text id PK
+    text user_id FK
+    text vehicle_id FK
+    text start_date
+    text end_date
+    int total_cost
+    text currency
+    text status "PENDING, APPROVED, ACTIVE, COMPLETED, or CANCELLED"
+    text created_at
+  }
+
+  contracts {
+    text id PK
+    text reservation_id UK
+    text driver_license_base64
+    text signature_base64
+    text pdf_url
+    text signed_at
+  }
+
+  rental_terms {
+    text id PK
+    text body
+    text updated_at
+  }
+```
+
+---
+
+## API
+
+### Boot
+
+`buildApp` in `apps/api/src/app.ts` loads config, migrates the DB, ensures storage buckets, then registers plugins and modules under `/api/v1`. Health is `GET /health` (no prefix). Swagger is `/docs` on local only.
+
+```mermaid
+flowchart TB
+  start[buildApp] --> config[loadConfig]
+  config --> db[createDatabase + migrate]
+  db --> store[ensureStorageBuckets / objectStore]
+  store --> plugins[helmet cors rateLimit jwt multipart]
+  plugins --> swagger{enableSwagger?}
+  swagger -->|yes| docs[registerSwagger /docs]
+  swagger -->|no| errors
+  docs --> errors[error handler]
+  errors --> health[GET /health]
+  health --> v1["register modules @ /api/v1"]
+```
+
+### Edge
+
+CORS, rate limits, and response headers run before the route handler. `/health` is not counted. Allowed methods are `GET`, `HEAD`, `POST`, `PATCH`, and `DELETE`. `TRUST_PROXY=true` counts the forwarded client IP. Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_MAX=10`. Production refuses blank or `*` `CORS_ORIGIN`.
+
+```mermaid
+flowchart TD
+  Origin["Origin header"] --> Mode{"CORS_ORIGIN"}
+  Mode -->|"* outside production"| Open["Reflects the request origin"]
+  Mode -->|listed origins| Listed["Access-Control-Allow-Origin"]
+  Mode -->|"* or blank in production"| Boot["Process refuses to start"]
+```
+
+```mermaid
+flowchart TD
+  Request["Request from the connection IP"] --> Route{"Route"}
+  Route -->|"GET /health"| Skip["Not counted"]
+  Route -->|"POST /auth/login or /auth/register"| Auth["10 per minute each"]
+  Route -->|other routes| Global["100 per minute, shared"]
+  Auth -->|over cap| Limited["429 RATE_LIMITED"]
+  Global -->|over cap| Limited
+```
+
+```mermaid
+flowchart TD
+  Request["HTTP request"] --> Path{"Path"}
+  Path -->|"GET /health"| Health["200"]
+  Path -->|"/docs, local only"| Docs["Swagger"]
+  Path -->|"/api/v1"| Gate{"JWT required?"}
+  Gate -->|no| Handler["Route handler"]
+  Gate -->|yes| Verify["Verify bearer token"]
+  Verify -->|invalid| Denied["401"]
+  Verify --> Role{"Role allowed?"}
+  Role -->|no| Forbidden["403"]
+  Role -->|yes| Handler
+  Handler --> Postgres["Postgres"]
+  Handler --> Files["Storage buckets"]
+```
+
+### Module pattern
+
+Each domain under `apps/api/src/modules/<name>/` uses `routes.ts` + `service.ts` + `schemas.ts`. Routes call `requireRoles`, validate with TypeBox, and delegate to the service. Lists use `readPage` / `listBody` from `apps/api/src/pagination.ts`.
+
+```mermaid
+flowchart LR
+  req[HTTP request] --> route[routes.ts]
+  route --> auth["requireRoles / JWT"]
+  auth --> schema[TypeBox schema]
+  schema --> service[service.ts]
+  service --> db["@rentflow/database"]
+  service --> objects[objectStore]
+  service --> shared["@rentflow/shared rules"]
+  service --> route
+  route --> res["JSON / file"]
+```
+
+### Modules and access
+
+| Area | Paths (under `/api/v1`) | Access |
+| --- | --- | --- |
+| Auth | `POST /auth/register`, `POST /auth/login` | Public (stricter rate limit) |
+| Users | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, admin CRUD `/users` | Signed in / `ADMIN` |
+| Categories | `GET /vehicle-categories/active`, admin CRUD `/vehicle-categories` | Public active list; writes `ADMIN` |
+| Vehicles | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE` | Public reads; writes `ADMIN` |
+| Reservations | `POST /reservations`, list/get, `approve`, `reject`, `PATCH .../status` | `CLIENT` create; both read; `ADMIN` decide |
+| Contracts | `POST /contracts`, list/get, `GET .../pdf` | `CLIENT` sign; both read |
+| Rental terms | `GET /rental-terms`, `PATCH /rental-terms` | Signed in get; `ADMIN` patch |
+
+Public catalog reads do not need a token. Wrong role is `403`. A client reading another user's reservation or contract gets `404`. Production refuses blank or `*` `CORS_ORIGIN`.
+
+### Auth
+
+```mermaid
+sequenceDiagram
+  participant C as Client app
+  participant A as API
+  participant DB as Postgres
+
+  C->>A: POST /auth/login or /auth/register
+  A->>DB: verify or create user
+  A-->>C: { accessToken, user }
+  C->>A: Authorization Bearer accessToken
+  A->>A: @fastify/jwt + requireRoles
+  alt role ok
+    A-->>C: 200 handler result
+  else missing/invalid token
+    A-->>C: 401
+  else wrong role
+    A-->>C: 403
+  end
+```
+
+### Reservation lifecycle
+
+`PENDING`, `APPROVED`, and `ACTIVE` block the vehicle. Create is `CLIENT` only: vehicle must be `AVAILABLE`, dates must not overlap a blocking reservation. Cost and date rules live in `@rentflow/shared`. Currency is copied from the vehicle.
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: POST /reservations CLIENT
+  PENDING --> APPROVED: POST .../approve ADMIN
+  PENDING --> CANCELLED: POST .../reject ADMIN
+  APPROVED --> ACTIVE: PATCH .../status ADMIN
+  APPROVED --> CANCELLED: PATCH .../status ADMIN
+  ACTIVE --> COMPLETED: PATCH .../status ADMIN
+  ACTIVE --> CANCELLED: PATCH .../status ADMIN
+```
+
+### Contract creation
+
+A contract exists only for an `APPROVED` reservation (one per reservation). `POST /contracts` is multipart: `reservationId`, license file, signature image. The API stores files, builds the PDF, and keeps license/signature base64 on the row.
+
+```mermaid
+sequenceDiagram
+  participant M as Mobile CLIENT
+  participant A as API
+  participant S as Storage
+  participant DB as Postgres
+
+  M->>A: GET /rental-terms
+  A-->>M: terms body
+  M->>A: POST /contracts multipart
+  A->>DB: load APPROVED reservation own row
+  A->>S: store license + signature + PDF
+  A->>DB: insert contract
+  A-->>M: contract
+  M->>A: GET /contracts/:id/pdf
+  A->>S: read PDF
+  A-->>M: PDF bytes
+```
+
+---
+
+## Web app flows
+
+TanStack Router + TanStack Query. Feature UI in `apps/web/src/features/<name>`. Shared shell/UI in `apps/web/src/components`. Forms use react-hook-form and Zod. Locale key `rentflow.locale`. Session token via `apps/web/src/lib/session.ts`.
+
+### Routes
+
+```mermaid
+flowchart TB
+  root["/"] --> gate{token?}
+  gate -->|yes| dash["/dashboard"]
+  gate -->|no| login["/login"]
+
+  auth["authenticated layout<br/>SessionFrame"] --> dash
+  auth --> vehicles["/vehicles"]
+  auth --> categories["/categories"]
+  auth --> reservations["/reservations"]
+  auth --> contracts["/contracts"]
+  auth --> clients["/clients"]
+  auth --> users["/users"]
+  auth --> profile["/profile"]
+```
+
+### Session gate
+
+Login accepts `ADMIN` only. Non-admin clears the session. `401` from `@rentflow/client` clears the token, clears the query cache, and navigates to `/login?reason=expired`.
+
+```mermaid
+sequenceDiagram
+  participant U as Admin
+  participant W as Web
+  participant API as API
+
+  U->>W: open /
+  alt no token
+    W-->>U: redirect /login
+  else token
+    W-->>U: redirect /dashboard
+  end
+  U->>W: POST login via useLogin
+  W->>API: POST /auth/login
+  API-->>W: { accessToken, user }
+  alt user.role ADMIN
+    W->>W: setAccessToken
+    W-->>U: /dashboard
+  else not ADMIN
+    W-->>U: adminsOnly error no token stored
+  end
+  Note over W,API: later 401 → clearSession + /login?reason=expired
+```
+
+### Admin work
+
+```mermaid
+flowchart LR
+  login[Login ADMIN] --> dash[Dashboard]
+  dash --> fleet[Vehicles + Categories]
+  dash --> people[Clients + Users]
+  dash --> res[Reservations]
+  res --> decide{approve / reject / status}
+  decide --> contracts[Contracts inspect + PDF]
+  dash --> profile[Profile + rental terms]
+```
+
+```mermaid
+sequenceDiagram
+  participant A as Admin
+  participant W as Web
+  participant API as API
+
+  A->>W: open /reservations
+  W->>API: GET /reservations
+  API-->>W: rows
+  A->>W: approve or reject
+  W->>API: POST /reservations/:id/approve or reject
+  API-->>W: updated reservation
+  A->>W: open /contracts
+  W->>API: GET /contracts
+  A->>W: open PDF
+  W->>API: GET /contracts/:id/pdf
+```
+
+`/profile` edits the admin profile and `PATCH /rental-terms`. Fleet writes go through vehicle and category mutations in `@rentflow/client`.
+
+### Responsive shell
+
+Compact is `max-width: 1023px` (`useCompact`). At `lg+`: sidebar, table lists (`ResponsiveRecords`), form/detail drawers. Below `lg`: top bar + slide-over nav + bottom bar, stacked cards, bottom sheets only. Alerts use `ConfirmDialog` / sheets; multi-field panels are never centered modals on desktop.
+
+```mermaid
+flowchart TB
+  width{viewport}
+  width -->|lg+| desk[sidebar + table + drawer Dialog]
+  width -->|compact| mob[top bar + cards + bottom sheets]
+```
+
+---
+
+## Mobile app flows
+
+Expo Router. `CLIENT` only. Token in session store + secure storage. `@rentflow/client` gets `EXPO_PUBLIC_API_URL`, `getToken`, and `onUnauthorized` → clear token and `router.replace('/login')`.
+
+Tabs: Explore, Contracts, Profile, Settings. Stack routes: vehicle detail, create reservation, contract sign/PDF, password.
+
+### Session gate
+
+```mermaid
+flowchart TB
+  splash[index splash] --> ready{session hydrated}
+  ready --> token{hasToken?}
+  token -->|no| auth["(auth) onboarding / login / register"]
+  token -->|yes| app["(app) tabs + stacks"]
+  auth -->|login or register success| app
+  app -->|logout or 401| auth
+```
+
+`routeAccess(hasToken)`: no token → `(app)` redirects to `/login`; token → `(auth)` redirects to `/explore`.
+
+### Explore → rent
+
+```mermaid
+sequenceDiagram
+  participant U as Client
+  participant M as Mobile
+  participant API as API
+
+  U->>M: Explore tab
+  M->>API: GET /vehicle-categories/active
+  M->>API: GET /vehicles/catalog pageSize 12
+  API-->>M: items + total
+  U->>M: search or category filter
+  M->>API: catalog q / categoryId
+  U->>M: open vehicle
+  M->>API: GET /vehicles/:id
+  U->>M: pick dates create reservation
+  M->>API: POST /reservations
+  API-->>M: PENDING reservation
+```
+
+### Contracts
+
+Contracts screen joins `GET /contracts` with `GET /reservations`:
+
+- `PENDING` → waiting (no sign)
+- `APPROVED` without contract → Sign
+- signed → open PDF
+
+```mermaid
+sequenceDiagram
+  participant U as Client
+  participant M as Mobile
+  participant API as API
+
+  U->>M: Contracts tab
+  M->>API: GET /contracts
+  M->>API: GET /reservations
+  M->>M: buildContractRows
+  alt PENDING
+    M-->>U: waiting
+  else APPROVED unsigned
+    U->>M: Sign
+    M->>API: GET /rental-terms
+    U->>M: license + signature
+    M->>API: POST /contracts multipart
+    API-->>M: contract
+  else signed
+    U->>M: open PDF
+    M->>API: GET /contracts/:id/pdf
+  end
+```
+
+### Profile and settings
+
+```mermaid
+flowchart LR
+  profile[Profile tab] --> me[GET /users/me]
+  me --> name[PATCH /users/me]
+  me --> license[POST /users/me/document]
+  settings[Settings tab] --> lang[local locale sheet]
+  settings --> password[PATCH /users/me/password]
+  settings --> logout[clear token → /login]
+```
+
+There is no settings API. Language and logout are local only.

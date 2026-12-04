@@ -137,11 +137,6 @@ export function ContractSignScreen() {
                 ) : null}
               </View>
             </View>
-            {sign.formError ? (
-              <Text className="font-body text-body-sm text-error">
-                {sign.formError}
-              </Text>
-            ) : null}
           </View>
           <View className="pb-gutter-md">
             <PrimaryButton

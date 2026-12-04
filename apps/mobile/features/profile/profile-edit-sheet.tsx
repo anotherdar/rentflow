@@ -41,11 +41,6 @@ export function ProfileEditSheet({ actions }: { actions: ProfileActions }) {
           placeholder={t('profile.fullNamePlaceholder')}
           error={errors.fullName ? t('profile.nameRequired') : undefined}
         />
-        {actions.formError ? (
-          <Text className="font-body text-body-sm text-error">
-            {actions.formError}
-          </Text>
-        ) : null}
         <View className="gap-gutter-sm">
           <PrimaryButton
             label={

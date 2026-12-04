@@ -71,11 +71,6 @@ export function ReservationsPage() {
         onChange={setStatus}
       />
       <PageScroll>
-      {approve.error || updateStatus.error ? (
-        <p role="alert" className="font-body text-body-sm text-error">
-          {errorMessage(approve.error ?? updateStatus.error)}
-        </p>
-      ) : null}
       <QueryBody
         isLoading={reservations.isLoading || users.isLoading}
         isError={Boolean(error)}
@@ -240,13 +235,6 @@ export function ReservationsPage() {
             : t('reservations.rejectConfirm')
         }
         pending={reject.isPending || updateStatus.isPending}
-        error={
-          reject.error
-            ? errorMessage(reject.error)
-            : updateStatus.error
-              ? errorMessage(updateStatus.error)
-              : null
-        }
         onOpenChange={onPendingOpenChange}
         onConfirm={confirmPending}
       />

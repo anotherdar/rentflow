@@ -9,8 +9,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { notify } from '@/components/toaster.js';
 import i18n from '@/i18n/index.js';
 import { zMsg } from '@/i18n/message.js';
+import { errorMessage } from '@/lib/error-message.js';
 
 const profileSchema = z.object({
   fullName: z
@@ -64,10 +66,29 @@ export function useProfile() {
     resolver: zodResolver(termsSchema),
     defaultValues: { body: '' },
   });
-  const saveProfile = useUpdateProfile();
-  const saveTerms = useUpdateRentalTerms();
+  const saveProfile = useUpdateProfile({
+    onSuccess: () => notify.success(i18n.t('profile.saved')),
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
+  });
+  const saveTerms = useUpdateRentalTerms({
+    onSuccess: () => notify.success(i18n.t('profile.termsSaved')),
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
+  });
   const changePasswordMutation = useChangePassword({
-    onSuccess: () => passwordForm.reset(),
+    onSuccess: () => {
+      notify.success(i18n.t('profile.updated'));
+      passwordForm.reset();
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   useEffect(() => {

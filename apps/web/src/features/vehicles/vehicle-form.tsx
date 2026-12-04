@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input, Select } from '@/components/field.js';
-import { errorMessage } from '@/lib/error-message.js';
 import { useVehicleForm } from './use-vehicle-form.js';
 
 export function VehicleFormDialog({
@@ -159,11 +158,6 @@ export function VehicleFormDialog({
               }}
             />
           </label>
-          {save.error ? (
-            <p role="alert" className="font-body text-body-sm text-error">
-              {errorMessage(save.error)}
-            </p>
-          ) : null}
         </div>
         <footer className="flex shrink-0 flex-col-reverse gap-gutter-sm border-t border-surface-container-high pt-gutter-md lg:flex-row lg:justify-end">
           <Button

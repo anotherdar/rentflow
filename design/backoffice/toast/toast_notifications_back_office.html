@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toast Notifications — RentFlow Back Office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased relative">
+  <!-- Background Fleet Management Screen (Visually dimmed by scrim) -->
+  <div class="min-h-[1024px] w-full flex pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+          <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOVnQx6mN20Q1Gu5hcuJ4BdUhHnuo5e0Rb_GrLrLwRdXHbqAmZJEqi1jjXRXOSXtd2HlqZ9PebXKY0085s6pVqWxhUTs7On_Tp87fpqaEy18lM75nxbmT8rRrrLDPKAJYSGQ2UAK6GaFHcafVR69M3qdORdJBDcbxt_regNs7kBz9xViXHJOZ3iPT9rEcJc57aGfGKl9O55nHsLZBjZvSbq2GMUA_BYaJiXiwoAv54PCmIsUU87OkwnQ" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+          </div>
+          <span class="font-display text-title-md text-on-surface">RentFlow</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Dashboard</div>
+          <div class="px-gutter-md py-gutter-md rounded bg-surface-container-high text-on-surface font-headline text-label-lg">Fleet</div>
+          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Categories</div>
+          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Reservations</div>
+          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Contracts</div>
+          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Users</div>
+          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Profile &amp; Settings</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="flex-1 p-section flex flex-col gap-gutter-xl">
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="font-display text-headline-lg text-on-surface">Fleet Management</div>
+          <div class="font-body text-body-md text-on-surface-variant">Manage active vehicles, availability, and daily pricing</div>
+        </div>
+        <div class="bg-surface-container-high text-on-surface font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md">+ Add Vehicle</div>
+      </div>
+
+      <div class="bg-surface-container border border-surface-container-high rounded-md overflow-hidden">
+        <div class="px-gutter-lg py-gutter-md border-b border-surface-container-high grid grid-cols-5 gap-gutter-md font-label text-label-sm text-on-surface-variant uppercase">
+          <span>Vehicle</span>
+          <span>Plate</span>
+          <span>Category</span>
+          <span>Rate</span>
+          <span>Status</span>
+        </div>
+        <div class="divide-y divide-surface-container-high">
+          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
+            <span>Toyota Corolla</span>
+            <span class="font-mono text-mono-md">A849201</span>
+            <span>Sedan</span>
+            <span class="font-mono text-mono-md">$64/day</span>
+            <span>Available</span>
+          </div>
+          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
+            <span>BMW 3 Series</span>
+            <span class="font-mono text-mono-md">B310482</span>
+            <span>Executive</span>
+            <span class="font-mono text-mono-md">$128/day</span>
+            <span>Rented</span>
+          </div>
+          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
+            <span>Polestar 2</span>
+            <span class="font-mono text-mono-md">E992104</span>
+            <span>Electric</span>
+            <span class="font-mono text-mono-md">$110/day</span>
+            <span>Available</span>
+          </div>
+          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
+            <span>Rivian R1S</span>
+            <span class="font-mono text-mono-md">R408211</span>
+            <span>SUV</span>
+            <span class="font-mono text-mono-md">$165/day</span>
+            <span>Maintenance</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dimming Scrim -->
+  <div class="fixed inset-0 z-20 bg-surface/80 pointer-events-none" aria-hidden="true"></div>
+
+  <!-- Pinned Bottom-Right Toast Stack (380px width, 12px gap) -->
+  <aside aria-label="Notifications" class="fixed bottom-gutter-xl right-gutter-xl z-30 flex flex-col gap-gutter-md" style="width: 380px;">
+    <!-- 1. Info Toast (Neutral Blue/Slate Accent #3B82F6) -->
+    <article role="status" class="toast-banner w-full bg-surface-container border border-surface-container-high rounded shadow-none overflow-hidden flex items-stretch">
+      <span aria-hidden="true" class="shrink-0" style="width: 3px; background-color: #3B82F6;"></span>
+      <div class="flex-1 px-gutter-md py-gutter-md flex items-center gap-gutter-md min-w-0">
+        <span class="material-symbols-outlined text-title-md shrink-0 mt-gutter-xs" style="color: #3B82F6;" aria-hidden="true">info</span>
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">New Reservation Request</h2>
+            <a href="#reservations" class="font-headline text-label-sm text-primary hover:underline shrink-0" data-design-text-token="label-sm">View</a>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">Carlos Mendez just requested a Toyota Corolla for Dec 10–13.</p>
+        </div>
+        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 2. Warning Toast (Amber Accent #FFAA00) -->
+    <article role="alert" class="toast-banner w-full bg-surface-container border border-surface-container-high rounded shadow-none overflow-hidden flex items-stretch">
+      <span aria-hidden="true" class="shrink-0 bg-primary" style="width: 3px;"></span>
+      <div class="flex-1 px-gutter-md py-gutter-md flex items-center gap-gutter-md min-w-0">
+        <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-gutter-xs" aria-hidden="true">warning</span>
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Driver&#39;s License Missing</h2>
+          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">This client hasn&#39;t uploaded a driver&#39;s license photo yet.</p>
+        </div>
+        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 3. Error Toast (Muted Red Accent #EF4444) -->
+    <article role="alert" class="toast-banner w-full bg-surface-container border border-surface-container-high rounded shadow-none overflow-hidden flex items-stretch">
+      <span aria-hidden="true" class="shrink-0" style="width: 3px; background-color: #EF4444;"></span>
+      <div class="flex-1 px-gutter-md py-gutter-md flex items-center gap-gutter-md min-w-0">
+        <span class="material-symbols-outlined text-title-md shrink-0 mt-gutter-xs" style="color: #EF4444;" aria-hidden="true">cancel</span>
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Couldn&#39;t Save Changes</h2>
+            <button type="button" class="font-label text-label-sm text-on-surface underline hover:text-primary shrink-0" data-design-text-token="label-sm">Retry</button>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">We lost connection for a moment. Please try again.</p>
+        </div>
+        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- 4. Success Toast (Muted Green Accent #22C55E) -->
+    <article role="status" class="toast-banner w-full bg-surface-container border border-surface-container-high rounded shadow-none overflow-hidden flex items-stretch">
+      <span aria-hidden="true" class="shrink-0" style="width: 3px; background-color: #22C55E;"></span>
+      <div class="flex-1 px-gutter-md py-gutter-md flex items-center gap-gutter-md min-w-0">
+        <span class="material-symbols-outlined text-title-md shrink-0 mt-gutter-xs" style="color: #22C55E;" aria-hidden="true">check_circle</span>
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Vehicle Updated</h2>
+          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">Toyota Corolla (A849201) is now marked as Available.</p>
+        </div>
+        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </article>
+  </aside>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.toast-close').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const banner = btn.closest('.toast-banner');
+          if (banner) banner.classList.add('hidden');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

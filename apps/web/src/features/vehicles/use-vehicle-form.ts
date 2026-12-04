@@ -8,6 +8,9 @@ import {
 import type { Vehicle } from '@rentflow/shared';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
+import { errorMessage } from '@/lib/error-message.js';
 import {
   toFormValues,
   toVehicleWrite,
@@ -29,10 +32,24 @@ export function useVehicleForm(
     defaultValues: toFormValues(vehicle),
   });
   const createVehicle = useCreateVehicle({
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      notify.success(i18n.t('toast.vehicleCreated'));
+      onOpenChange(false);
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
   });
   const updateVehicle = useUpdateVehicle({
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      notify.success(i18n.t('toast.vehicleUpdated'));
+      onOpenChange(false);
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   const categoryOptions = useMemo(
@@ -87,7 +104,6 @@ export function useVehicleForm(
   const save = {
     mutate: saveVehicle,
     isPending: createVehicle.isPending || updateVehicle.isPending,
-    error: updateVehicle.error ?? createVehicle.error,
   };
 
   return {

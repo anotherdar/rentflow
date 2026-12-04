@@ -168,6 +168,9 @@ export function useCreateUser(
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(user, variables);
     },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
   });
 }
 
@@ -191,6 +194,9 @@ export function useUpdateUser(
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(user, variables);
     },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
   });
 }
 
@@ -204,6 +210,9 @@ export function useDeleteUser(handlers?: MutationHandlers<void, string>) {
     onSuccess: async (data, id) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(data, id);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
     },
   });
 }

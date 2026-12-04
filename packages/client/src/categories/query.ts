@@ -110,5 +110,8 @@ export function useDeleteCategory(handlers?: MutationHandlers<void, string>) {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.list });
       await handlersRef.current?.onSuccess?.(data, id);
     },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
   });
 }

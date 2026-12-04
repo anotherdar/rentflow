@@ -5,6 +5,8 @@ import {
   useSaveCategory,
 } from '@rentflow/client';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
 import { errorMessage } from '@/lib/error-message.js';
 
 type Draft = {
@@ -37,13 +39,26 @@ export function useCategoriesPage() {
   }
 
   const save = useSaveCategory({
-    onSuccess: () => closeForm(),
-    onError: (error) => setFormError(errorMessage(error)),
+    onSuccess: (_result, variables) => {
+      notify.success(
+        i18n.t(variables.id ? 'toast.categoryUpdated' : 'toast.categoryCreated'),
+      );
+      closeForm();
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
   });
   const remove = useDeleteCategory({
     onSuccess: (_result, id) => {
+      notify.success(i18n.t('toast.categoryDeleted'));
       if (draftRef.current.id === id) closeForm();
     },
+    onError: (error) =>
+      notify.error(i18n.t('toast.deleteFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   const rows = useMemo(() => {

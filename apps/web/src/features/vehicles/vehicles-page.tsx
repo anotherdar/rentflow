@@ -203,7 +203,6 @@ export function VehiclesPage() {
         }
         confirmLabel={t('vehicles.deleteConfirm')}
         pending={remove.isPending}
-        error={remove.error ? errorMessage(remove.error) : null}
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}

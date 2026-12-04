@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { notify } from '@/components/toaster';
 import { useSessionStore } from '@/lib/store/session';
 import { writeToken } from '@/lib/storage/token';
 
@@ -24,7 +25,6 @@ function loginMessage(error: Error, t: (key: string) => string) {
 export function useLoginForm() {
   const { t } = useTranslation();
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -42,18 +42,16 @@ export function useLoginForm() {
       });
     },
     onError: (error) => {
-      setFormError(loginMessage(error, t));
+      notify.error(loginMessage(error, t));
     },
   });
 
   return {
     form,
-    formError,
     passwordVisible,
     togglePassword: () => setPasswordVisible((current) => !current),
     submit: form.handleSubmit((values) => {
       if (login.isPending) return;
-      setFormError(null);
       login.mutate({
         email: values.email.trim(),
         password: values.password,

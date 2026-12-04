@@ -118,6 +118,9 @@ export function useApproveReservation(
       await queryClient.invalidateQueries({ queryKey: reservationKeys.all });
       await handlersRef.current?.onSuccess?.(reservation, id);
     },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
   });
 }
 
@@ -133,6 +136,9 @@ export function useRejectReservation(
     onSuccess: async (reservation, id) => {
       await queryClient.invalidateQueries({ queryKey: reservationKeys.all });
       await handlersRef.current?.onSuccess?.(reservation, id);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
     },
   });
 }
@@ -150,6 +156,9 @@ export function useSetReservationStatus(
     onSuccess: async (reservation, variables) => {
       await queryClient.invalidateQueries({ queryKey: reservationKeys.all });
       await handlersRef.current?.onSuccess?.(reservation, variables);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
     },
   });
 }

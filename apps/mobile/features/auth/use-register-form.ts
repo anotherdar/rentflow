@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { notify } from '@/components/toaster';
 import { useSessionStore } from '@/lib/store/session';
 import { writeToken } from '@/lib/storage/token';
 
@@ -26,7 +27,6 @@ function registerMessage(error: Error, t: (key: string) => string) {
 export function useRegisterForm() {
   const { t } = useTranslation();
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -46,18 +46,16 @@ export function useRegisterForm() {
       });
     },
     onError: (error) => {
-      setFormError(registerMessage(error, t));
+      notify.error(registerMessage(error, t));
     },
   });
 
   return {
     form,
-    formError,
     passwordVisible,
     togglePassword: () => setPasswordVisible((current) => !current),
     submit: form.handleSubmit((values) => {
       if (register.isPending) return;
-      setFormError(null);
       register.mutate({
         fullName: values.fullName.trim(),
         email: values.email.trim(),

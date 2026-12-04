@@ -87,11 +87,6 @@ export function AuthGateScreen() {
               <MaterialIcons name="file-upload" size={22} color="#ADABAA" />
             </Pressable>
           ) : null}
-          {(mode.registering ? register.formError : login.formError) ? (
-            <Text className="font-body text-body-sm text-error">
-              {mode.registering ? register.formError : login.formError}
-            </Text>
-          ) : null}
           <PrimaryButton
             label={
               mode.registering ? t('auth.createAccount') : t('auth.signIn')

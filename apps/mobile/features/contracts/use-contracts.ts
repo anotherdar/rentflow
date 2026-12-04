@@ -1,6 +1,7 @@
 import { useContracts, useReservations } from '@rentflow/client';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { notify } from '@/components/toaster';
 import {
   buildContractRows,
   filterContractRows,
@@ -29,7 +30,6 @@ export function useContractsScreen() {
   const locale = useLocale();
   const [tab, setTab] = useState<ContractTab>('active');
   const [openingId, setOpeningId] = useState<string | null>(null);
-  const [pdfError, setPdfError] = useState<string | null>(null);
   const contracts = useContracts();
   const reservations = useReservations();
 
@@ -62,7 +62,6 @@ export function useContractsScreen() {
     isLoading,
     isError,
     refreshing,
-    pdfError,
     openingId,
     empty: !isLoading && !isError && visible.length === 0,
     refetch: () => {
@@ -72,16 +71,15 @@ export function useContractsScreen() {
     openPdf: async (id: string) => {
       const token = useSessionStore.getState().token;
       if (!token) {
-        setPdfError(t('contracts.pdfFailed'));
+        notify.error(t('contracts.pdfFailed'));
         return;
       }
       if (openingId) return;
-      setPdfError(null);
       setOpeningId(id);
       try {
         await openContractPdf(id, token);
       } catch {
-        setPdfError(t('contracts.pdfFailed'));
+        notify.error(t('contracts.pdfFailed'));
       } finally {
         setOpeningId(null);
       }

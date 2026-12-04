@@ -21,6 +21,7 @@ import { SpaceMono_400Regular } from '@expo-google-fonts/space-mono';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PortalHost } from '@rn-primitives/portal';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { AppToaster } from '@/components/toaster';
 import { apiBaseUrl } from '@/lib/api-url';
 import { routeAccess } from '@/lib/route-access';
 import { clearToken, readToken } from '@/lib/storage/token';
@@ -130,6 +131,7 @@ export default function RootLayout() {
                   </Stack.Protected>
                 </Stack>
                 <PortalHost />
+                <AppToaster />
               </ThemeProvider>
             </BottomSheetModalProvider>
           </RentflowClientProvider>

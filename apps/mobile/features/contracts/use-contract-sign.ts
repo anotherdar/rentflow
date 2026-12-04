@@ -10,6 +10,7 @@ import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SignatureInkHandle } from 'react-native-signature-ink';
+import { notify } from '@/components/toaster';
 import { useLocale } from '@/lib/store/session';
 
 function formatRange(start: string, end: string, language: string) {
@@ -51,15 +52,17 @@ export function useContractSign(reservationId: string | undefined) {
   const [license, setLicense] = useState<UploadFile | null>(null);
   const [licenseLabel, setLicenseLabel] = useState<string | null>(null);
   const [hasInk, setHasInk] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
   const reservations = useReservations();
   const terms = useRentalTerms();
   const create = useCreateContract({
     onSuccess: () => {
+      notify.success(t('contract.signed'), {
+        description: t('contract.signedBody'),
+      });
       router.replace('/contracts');
     },
     onError: (error: Error) => {
-      setFormError(signMessage(error, t));
+      notify.error(signMessage(error, t));
     },
   });
 
@@ -88,7 +91,7 @@ export function useContractSign(reservationId: string | undefined) {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setFormError(t('contract.permissionDenied'));
+      notify.error(t('contract.permissionDenied'));
       return;
     }
     const result =
@@ -110,7 +113,6 @@ export function useContractSign(reservationId: string | undefined) {
       type,
     });
     setLicenseLabel(licenseName(asset));
-    setFormError(null);
   }
 
   return {
@@ -119,7 +121,6 @@ export function useContractSign(reservationId: string | undefined) {
     termsBody,
     licenseLabel,
     hasInk,
-    formError,
     isLoading: reservations.isLoading || terms.isLoading,
     isError:
       reservations.isError ||
@@ -138,21 +139,20 @@ export function useContractSign(reservationId: string | undefined) {
     submit: async () => {
       if (!reservationId || create.isPending) return;
       if (!license) {
-        setFormError(t('contract.licenseRequired'));
+        notify.warning(t('contract.licenseRequired'));
         return;
       }
       const empty = await signatureRef.current?.isEmpty();
       if (empty !== false) {
-        setFormError(t('contract.signatureRequired'));
+        notify.warning(t('contract.signatureRequired'));
         return;
       }
-      setFormError(null);
       const uri = await signatureRef.current?.toFile({
         format: 'png',
         trim: true,
       });
       if (!uri) {
-        setFormError(t('contract.signatureRequired'));
+        notify.warning(t('contract.signatureRequired'));
         return;
       }
       create.mutate({

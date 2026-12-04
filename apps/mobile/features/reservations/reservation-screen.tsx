@@ -158,11 +158,6 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
         </View>
       </View>
       <View className="gap-gutter-md pb-gutter-md">
-        {draft.formError ? (
-          <Text className="font-body text-body-sm text-error">
-            {draft.formError}
-          </Text>
-        ) : null}
         <PrimaryButton
           label={
             draft.isPending

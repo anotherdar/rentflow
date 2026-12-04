@@ -415,5 +415,31 @@
     "signedIn": "This route does not exist, or the record was archived.",
     "signedOut": "This page does not exist. Sign in to continue.",
     "dashboard": "Back to dashboard"
+  },
+  "errorRecovery": {
+    "badge": "Temporary connection issue",
+    "title": "We couldn't load this page",
+    "body": "It looks like we lost connection for a moment or something didn't load properly. Your saved data is safe.",
+    "dashboard": "Go to dashboard",
+    "help": "Need extra help? Contact your system administrator (Ref: #{{ref}})."
+  },
+  "toast": {
+    "saveFailed": "Couldn't save changes",
+    "deleteFailed": "Couldn't delete",
+    "actionFailed": "Action failed",
+    "pdfFailed": "Couldn't open PDF",
+    "vehicleCreated": "Vehicle created",
+    "vehicleUpdated": "Vehicle updated",
+    "vehicleDeleted": "Vehicle deleted",
+    "categoryCreated": "Category created",
+    "categoryUpdated": "Category updated",
+    "categoryDeleted": "Category deleted",
+    "userCreated": "User created",
+    "userUpdated": "User updated",
+    "userDeleted": "User deleted",
+    "reservationApproved": "Reservation approved",
+    "reservationRejected": "Reservation rejected",
+    "reservationUpdated": "Reservation updated",
+    "reservationCancelled": "Reservation cancelled"
   }
 }

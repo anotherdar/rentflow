@@ -131,11 +131,6 @@ export function ContractsScreen() {
                 ))}
               </TabsContent>
             </Tabs>
-            {contracts.pdfError ? (
-              <Text className="font-body text-body-sm text-error">
-                {contracts.pdfError}
-              </Text>
-            ) : null}
           </View>
         )}
       </View>

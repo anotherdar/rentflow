@@ -1,6 +1,9 @@
 import type { Vehicle, VehicleStatus } from '@rentflow/shared';
 import { useDeleteVehicle, useVehicles } from '@rentflow/client';
 import { useMemo, useState } from 'react';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
+import { errorMessage } from '@/lib/error-message.js';
 
 export function useVehiclesPage() {
   const [status, setStatus] = useState<VehicleStatus | 'ALL'>('ALL');
@@ -9,7 +12,14 @@ export function useVehiclesPage() {
   const [pendingDelete, setPendingDelete] = useState<Vehicle | null>(null);
   const vehicles = useVehicles(status === 'ALL' ? undefined : status);
   const remove = useDeleteVehicle({
-    onSuccess: () => setPendingDelete(null),
+    onSuccess: () => {
+      notify.success(i18n.t('toast.vehicleDeleted'));
+      setPendingDelete(null);
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.deleteFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   const rows = useMemo(() => {

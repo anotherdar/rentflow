@@ -1,14 +1,13 @@
 import { useContract, useContractPdf } from '@rentflow/client';
-import { useState } from 'react';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
 import { errorMessage } from '@/lib/error-message.js';
 
 export function useContractInspection(contractId: string) {
   const detail = useContract(contractId);
   const pdf = useContractPdf();
-  const [pdfError, setPdfError] = useState<string | null>(null);
 
   async function openPdf() {
-    setPdfError(null);
     try {
       const blob = await pdf.mutateAsync(contractId);
       const url = URL.createObjectURL(blob);
@@ -20,9 +19,11 @@ export function useContractInspection(contractId: string) {
         anchor.click();
       }
     } catch (error) {
-      setPdfError(errorMessage(error));
+      notify.error(i18n.t('toast.pdfFailed'), {
+        description: errorMessage(error),
+      });
     }
   }
 
-  return { detail, pdfError, pdfPending: pdf.isPending, openPdf };
+  return { detail, pdfPending: pdf.isPending, openPdf };
 }

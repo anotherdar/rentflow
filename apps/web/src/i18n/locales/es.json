@@ -415,5 +415,31 @@
     "signedIn": "Esta ruta no existe o el registro se archivó.",
     "signedOut": "Esta página no existe. Inicia sesión para continuar.",
     "dashboard": "Volver al panel"
+  },
+  "errorRecovery": {
+    "badge": "Problema de conexión temporal",
+    "title": "No pudimos cargar esta página",
+    "body": "Parece que perdimos la conexión un momento o algo no cargó bien. Tus datos guardados están seguros.",
+    "dashboard": "Ir al panel",
+    "help": "¿Necesitas más ayuda? Contacta a tu administrador del sistema (Ref: #{{ref}})."
+  },
+  "toast": {
+    "saveFailed": "No se pudieron guardar los cambios",
+    "deleteFailed": "No se pudo eliminar",
+    "actionFailed": "La acción falló",
+    "pdfFailed": "No se pudo abrir el PDF",
+    "vehicleCreated": "Vehículo creado",
+    "vehicleUpdated": "Vehículo actualizado",
+    "vehicleDeleted": "Vehículo eliminado",
+    "categoryCreated": "Categoría creada",
+    "categoryUpdated": "Categoría actualizada",
+    "categoryDeleted": "Categoría eliminada",
+    "userCreated": "Usuario creado",
+    "userUpdated": "Usuario actualizado",
+    "userDeleted": "Usuario eliminado",
+    "reservationApproved": "Reserva aprobada",
+    "reservationRejected": "Reserva rechazada",
+    "reservationUpdated": "Reserva actualizada",
+    "reservationCancelled": "Reserva cancelada"
   }
 }

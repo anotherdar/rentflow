@@ -1,4 +1,7 @@
 {
+  "common": {
+    "close": "Cerrar"
+  },
   "splash": {
     "tagline": "Alquiler digital de autos"
   },
@@ -104,7 +107,8 @@
     "endAfter": "El fin es al menos un día después",
     "unavailable": "Ese vehículo no se puede reservar ahora.",
     "overlap": "Esas fechas se solapan con otra reserva.",
-    "createFailed": "No se pudo crear la reserva."
+    "createFailed": "No se pudo crear la reserva.",
+    "created": "Reserva creada"
   },
   "contracts": {
     "title": "Mis contratos",
@@ -152,7 +156,9 @@
     "notApproved": "Solo se pueden firmar reservas aprobadas.",
     "exists": "Esta reserva ya tiene un contrato.",
     "invalidUpload": "La licencia o la firma no son válidas.",
-    "signFailed": "No se pudo firmar el contrato."
+    "signFailed": "No se pudo firmar el contrato.",
+    "signed": "Contrato firmado",
+    "signedBody": "Tu contrato quedó guardado en Mis contratos."
   },
   "profile": {
     "verified": "Conductor verificado",
@@ -178,8 +184,10 @@
     "library": "Galería",
     "saveInvalid": "Ese nombre no es válido.",
     "saveFailed": "No se pudo guardar el perfil.",
+    "saved": "Perfil actualizado",
     "licenseInvalid": "Ese archivo de licencia no es válido.",
     "licenseFailed": "No se pudo subir la licencia.",
+    "licenseUploaded": "Licencia subida",
     "permissionDenied": "Permite acceso a la cámara o a las fotos para continuar.",
     "loadError": "No se pudo cargar el perfil.",
     "retry": "Reintentar"

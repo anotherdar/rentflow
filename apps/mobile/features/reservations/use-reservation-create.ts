@@ -1,7 +1,7 @@
 import { ApiError, useCreateReservation } from '@rentflow/client';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { notify } from '@/components/toaster';
 import { useReservationDraft } from '@/features/reservations/use-reservation-draft';
 
 function createMessage(error: Error, t: (key: string) => string) {
@@ -22,27 +22,31 @@ function createMessage(error: Error, t: (key: string) => string) {
 export function useReservationCreate(vehicleId: string, dailyRate: number) {
   const { t } = useTranslation();
   const draft = useReservationDraft(dailyRate);
-  const [formError, setFormError] = useState<string | null>(null);
   const create = useCreateReservation({
     onSuccess: () => {
+      notify.success(t('reservation.created'));
       router.replace('/explore');
     },
     onError: (error: Error) => {
-      setFormError(createMessage(error, t));
+      const message = createMessage(error, t);
+      if (
+        error instanceof ApiError &&
+        (error.code === 'RESERVATION_OVERLAP' ||
+          error.code === 'VEHICLE_UNAVAILABLE')
+      ) {
+        notify.warning(message);
+        return;
+      }
+      notify.error(message);
     },
   });
 
   return {
     ...draft,
-    formError,
     isPending: create.isPending,
     submit: () => {
       if (create.isPending) return;
-      if (!draft.dates.ok) {
-        setFormError(null);
-        return;
-      }
-      setFormError(null);
+      if (!draft.dates.ok) return;
       create.mutate({
         vehicleId,
         startDate: draft.startDate,

@@ -29,7 +29,6 @@ export function UserFormDialog({
     setDocument,
     showPassword,
     toggleShowPassword,
-    error,
   } = useUserForm(open, user, onOpenChange);
 
   return (
@@ -153,11 +152,6 @@ export function UserFormDialog({
               onChange={(event) => setDocument(event.target.files?.[0] ?? null)}
             />
           </label>
-        ) : null}
-        {error ? (
-          <p role="alert" className="font-body text-body-sm text-error">
-            {error}
-          </p>
         ) : null}
         <footer className="flex flex-col gap-gutter-md border-t border-surface-container-high pt-gutter-md sm:flex-row sm:items-center sm:justify-between">
           {user && canDelete ? (

@@ -56,11 +56,6 @@ export function LoginScreen() {
             }
             error={errors.password ? t('auth.passwordShort') : undefined}
           />
-          {login.formError ? (
-            <Text className="font-body text-body-sm text-error">
-              {login.formError}
-            </Text>
-          ) : null}
           <PrimaryButton label={t('auth.signIn')} onPress={login.submit} />
         </View>
         <View className="items-center border-t border-surface-container-high pb-gutter-md pt-gutter-lg">

@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-router';
 import type { RouterHistory } from '@tanstack/react-router';
 import { SessionFrame } from '@/components/session-frame.js';
+import { AppToaster } from '@/components/toaster.js';
 import { LoginPage } from '@/features/auth/login-page.js';
 import { ClientsPage } from '@/features/clients/clients-page.js';
 import { ContractsPage } from '@/features/contracts/contracts-page.js';
@@ -21,6 +22,7 @@ import { ProfilePage } from '@/features/profile/profile-page.js';
 import { ReservationsPage } from '@/features/reservations/reservations-page.js';
 import { UsersPage } from '@/features/users/users-page.js';
 import { CategoriesPage } from '@/features/categories/categories-page.js';
+import { ErrorRecoveryPage } from '@/features/error-recovery/error-recovery-page.js';
 import { NotFoundPage } from '@/features/not-found/not-found-page.js';
 import { VehiclesPage } from '@/features/vehicles/vehicles-page.js';
 import { clearSession, getAccessToken } from '@/lib/session.js';
@@ -62,6 +64,7 @@ export function createAppRouter(history?: RouterHistory) {
   const rootRoute = createRootRoute({
     component: Root,
     notFoundComponent: NotFoundPage,
+    errorComponent: ErrorRecoveryPage,
   });
   const indexRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -153,11 +156,6 @@ export function createAppRouter(history?: RouterHistory) {
     routeTree,
     history: history ?? createBrowserHistory(),
     defaultNotFoundComponent: NotFoundPage,
-    defaultErrorComponent: ({ error }) => (
-      <pre>
-        {error instanceof Error ? error.message : 'Something went wrong'}
-      </pre>
-    ),
   });
 }
 
@@ -168,6 +166,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <AppToaster />
     </QueryClientProvider>
   );
 }

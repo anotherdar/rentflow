@@ -67,11 +67,6 @@ export function CategoriesPage() {
         placeholder={t('categories.searchPlaceholder')}
       />
       <PageScroll className="max-lg:pb-20">
-      {remove.error ? (
-        <p role="alert" className="font-body text-body-sm text-error">
-          {errorMessage(remove.error)}
-        </p>
-      ) : null}
       <QueryBody
         isLoading={categories.isLoading}
         isError={categories.isError}

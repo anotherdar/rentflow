@@ -192,8 +192,7 @@ function Inspection({
   client?: PublicUser;
 }) {
   const { t } = useTranslation();
-  const { detail, pdfError, pdfPending, openPdf } =
-    useContractInspection(contractId);
+  const { detail, pdfPending, openPdf } = useContractInspection(contractId);
 
   return (
     <aside
@@ -233,11 +232,6 @@ function Inspection({
       {summary ? (
         <p className="font-body text-body-sm text-on-surface-variant">
           {t('contracts.signedOn', { date: formatDate(summary.signedAt) })}
-        </p>
-      ) : null}
-      {pdfError ? (
-        <p role="alert" className="font-body text-body-sm text-error">
-          {pdfError}
         </p>
       ) : null}
       <Button

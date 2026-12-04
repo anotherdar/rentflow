@@ -24,30 +24,9 @@ packages/config    Shared TypeScript configuration
 
 ## Architecture
 
+Diagrams (system, schema, API edge, web, mobile) live in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Settings are local (language, password, logout). Postgres and private file buckets live on Supabase.
-
-```mermaid
-flowchart LR
-  Web["apps/web<br/>React admin"]
-  Mobile["apps/mobile<br/>Expo client"]
-  API["apps/api<br/>Fastify"]
-  Client["@rentflow/client"]
-  Shared["@rentflow/shared"]
-  Database["@rentflow/database"]
-  Postgres["Supabase Postgres"]
-  Storage["Supabase Storage<br/>private buckets"]
-
-  Web --> API
-  Mobile --> API
-  Web --> Client
-  Client --> Shared
-  Web --> Shared
-  Mobile --> Shared
-  API --> Shared
-  API --> Database
-  Database --> Postgres
-  API --> Storage
-```
 
 Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores the object and returns its own URL (`/api/v1/.../image`, `/document`, or `/pdf`).
 
@@ -57,99 +36,13 @@ Screen references live in `design/` and publish to [GitHub Pages](https://anothe
 
 ## Database
 
-Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency. Deletes are restricted on every foreign key.
-
-```mermaid
-erDiagram
-  users ||--o{ reservations : books
-  vehicle_categories ||--o{ vehicles : classifies
-  vehicles ||--o{ reservations : "is booked in"
-  reservations ||--o| contracts : "is signed as"
-
-  users {
-    text id PK
-    text email UK
-    text password_hash
-    text full_name
-    text role "CLIENT or ADMIN"
-    text phone
-    text document_url
-    text created_at
-  }
-
-  vehicle_categories {
-    text id PK
-    text name UK
-    text description
-    text status "ACTIVE or INACTIVE"
-    text created_at
-  }
-
-  vehicles {
-    text id PK
-    text license_plate UK
-    text category_id FK
-    text brand
-    text model
-    int year
-    int daily_rate
-    text currency "DOP or USD"
-    text status "AVAILABLE, RENTED, or MAINTENANCE"
-    text image_url
-    text created_at
-  }
-
-  reservations {
-    text id PK
-    text user_id FK
-    text vehicle_id FK
-    text start_date
-    text end_date
-    int total_cost
-    text currency
-    text status "PENDING, APPROVED, ACTIVE, COMPLETED, or CANCELLED"
-    text created_at
-  }
-
-  contracts {
-    text id PK
-    text reservation_id UK
-    text driver_license_base64
-    text signature_base64
-    text pdf_url
-    text signed_at
-  }
-
-  rental_terms {
-    text id PK
-    text body
-    text updated_at
-  }
-```
+Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency. Deletes are restricted on every foreign key. The ER diagram is in [ARCHITECTURE.md](ARCHITECTURE.md#database).
 
 ## API
 
 Prefix is `/api/v1`. `GET /health` and `GET /docs` sit outside that prefix. Swagger is on for local development only. It is off in tests and in production.
 
-CORS, rate limits, and response headers run before the route handler. `/health` is not counted. Allowed methods are `GET`, `HEAD`, `POST`, `PATCH`, and `DELETE`.
-
-```mermaid
-flowchart TD
-  Origin["Origin header"] --> Mode{"CORS_ORIGIN"}
-  Mode -->|"* outside production"| Open["Reflects the request origin"]
-  Mode -->|listed origins| Listed["Access-Control-Allow-Origin"]
-  Mode -->|"* or blank in production"| Boot["Process refuses to start"]
-```
-
-```mermaid
-flowchart TD
-  Request["Request from the connection IP"] --> Route{"Route"}
-  Route -->|"GET /health"| Skip["Not counted"]
-  Route -->|"POST /auth/login or /auth/register"| Auth["10 per minute each"]
-  Route -->|other routes| Global["100 per minute, shared"]
-  Auth -->|over cap| Limited["429 RATE_LIMITED"]
-  Global -->|over cap| Limited
-```
+CORS, rate limits, and response headers run before the route handler. `/health` is not counted. Allowed methods are `GET`, `HEAD`, `POST`, `PATCH`, and `DELETE`. Request-path diagrams are in [ARCHITECTURE.md](ARCHITECTURE.md#edge).
 
 `TRUST_PROXY=true` counts the forwarded client IP. Leave it unset when the API is reached directly. The auth cap cannot exceed `RATE_LIMIT_MAX`.
 
@@ -158,22 +51,6 @@ Helmet sets `nosniff`, `X-Frame-Options: DENY`, and `Cross-Origin-Resource-Polic
 Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_MAX=10`.
 
 A protected route checks the bearer JWT (`sub`, `role`), then the role. A missing or bad token is `401`. The wrong role is `403`. A client reading another user's reservation or contract gets `404`.
-
-```mermaid
-flowchart TD
-  Request["HTTP request"] --> Path{"Path"}
-  Path -->|"GET /health"| Health["200"]
-  Path -->|"/docs, local only"| Docs["Swagger"]
-  Path -->|"/api/v1"| Gate{"JWT required?"}
-  Gate -->|no| Handler["Route handler"]
-  Gate -->|yes| Verify["Verify bearer token"]
-  Verify -->|invalid| Denied["401"]
-  Verify --> Role{"Role allowed?"}
-  Role -->|no| Forbidden["403"]
-  Role -->|yes| Handler
-  Handler --> Postgres["Postgres"]
-  Handler --> Files["Storage buckets"]
-```
 
 Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name.
 
@@ -194,20 +71,7 @@ Login and register return `{ accessToken, user }`. The web app keeps that token 
 
 ### Reservation
 
-`POST /reservations` is `CLIENT` only. Dates come from `@rentflow/shared`: start is today or later in UTC, end is at least one UTC day after start, and `totalCost` is `dailyRate * days`. The vehicle must be `AVAILABLE`, and the range must not overlap a `PENDING`, `APPROVED`, or `ACTIVE` reservation for that vehicle. The row is stored as `PENDING` in the vehicle currency.
-
-```mermaid
-stateDiagram-v2
-  [*] --> PENDING: CLIENT creates
-  PENDING --> APPROVED: ADMIN approve
-  PENDING --> CANCELLED: ADMIN reject
-  APPROVED --> ACTIVE: ADMIN status
-  APPROVED --> CANCELLED: ADMIN status
-  ACTIVE --> COMPLETED: ADMIN status
-  ACTIVE --> CANCELLED: ADMIN status
-  COMPLETED --> [*]
-  CANCELLED --> [*]
-```
+`POST /reservations` is `CLIENT` only. Dates come from `@rentflow/shared`: start is today or later in UTC, end is at least one UTC day after start, and `totalCost` is `dailyRate * days`. The vehicle must be `AVAILABLE`, and the range must not overlap a `PENDING`, `APPROVED`, or `ACTIVE` reservation for that vehicle. The row is stored as `PENDING` in the vehicle currency. Lifecycle diagram: [ARCHITECTURE.md](ARCHITECTURE.md#reservation-lifecycle).
 
 `POST /reservations/:id/approve` moves `PENDING` to `APPROVED`. `POST /reservations/:id/reject` cancels a `PENDING` reservation. `PATCH /reservations/:id/status` only accepts the edges above.
 

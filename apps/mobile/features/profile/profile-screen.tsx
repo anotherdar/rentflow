@@ -182,11 +182,6 @@ function ProfileBody({
                   )}
                 </Text>
               </Button>
-              {actions.licenseError ? (
-                <Text className="font-body text-body-sm text-error">
-                  {actions.licenseError}
-                </Text>
-              ) : null}
             </Card>
           </View>
           <PrimaryButton

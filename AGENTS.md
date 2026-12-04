@@ -1,6 +1,6 @@
 # RentFlow
 
-Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, contracts, and rental terms. The Expo app is the client foundation: session guards, Spanish and English, and the explore catalog. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads `GET /users/me`, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved reservations. Signing loads `GET /rental-terms` for the terms text (`{{dates}}` becomes the rental period). Settings are local (language, password, logout). Do not invent domain behavior.
+Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, contracts, and rental terms. The Expo app is the client foundation: session guards, Spanish and English, and the explore catalog. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads `GET /users/me`, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved reservations. Signing loads `GET /rental-terms` for the terms text (`{{dates}}` becomes the rental period). Settings are local (language, password, logout). Do not invent domain behavior. Flow diagrams: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Layout
 

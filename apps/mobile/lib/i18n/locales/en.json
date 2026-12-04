@@ -1,4 +1,7 @@
 {
+  "common": {
+    "close": "Close"
+  },
   "splash": {
     "tagline": "Fast digital car rentals"
   },
@@ -104,7 +107,8 @@
     "endAfter": "End is at least one day after start",
     "unavailable": "That vehicle cannot be reserved right now.",
     "overlap": "Those dates overlap another reservation.",
-    "createFailed": "Could not create the reservation."
+    "createFailed": "Could not create the reservation.",
+    "created": "Reservation created"
   },
   "contracts": {
     "title": "My contracts",
@@ -152,7 +156,9 @@
     "notApproved": "Only approved reservations can be signed.",
     "exists": "This reservation already has a contract.",
     "invalidUpload": "License or signature file is not valid.",
-    "signFailed": "Could not sign the contract."
+    "signFailed": "Could not sign the contract.",
+    "signed": "Contract signed",
+    "signedBody": "Your rental agreement is saved in My Contracts."
   },
   "profile": {
     "verified": "Verified driver",
@@ -178,8 +184,10 @@
     "library": "Photo library",
     "saveInvalid": "That name is not valid.",
     "saveFailed": "Could not save the profile.",
+    "saved": "Profile updated",
     "licenseInvalid": "That license file is not supported.",
     "licenseFailed": "Could not upload the license.",
+    "licenseUploaded": "License uploaded",
     "permissionDenied": "Allow camera or photo access to continue.",
     "loadError": "Could not load profile.",
     "retry": "Try again"

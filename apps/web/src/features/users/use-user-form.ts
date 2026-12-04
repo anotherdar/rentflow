@@ -3,6 +3,8 @@ import { useCreateUser, useUpdateUser } from '@rentflow/client';
 import type { PublicUser } from '@rentflow/shared';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { notify } from '@/components/toaster.js';
+import i18n from '@/i18n/index.js';
 import { errorMessage } from '@/lib/error-message.js';
 import {
   toFormValues,
@@ -24,10 +26,24 @@ export function useUserForm(
   });
   const role = form.watch('role');
   const createUser = useCreateUser({
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      notify.success(i18n.t('toast.userCreated'));
+      onOpenChange(false);
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
   });
   const updateUser = useUpdateUser({
-    onSuccess: () => onOpenChange(false),
+    onSuccess: () => {
+      notify.success(i18n.t('toast.userUpdated'));
+      onOpenChange(false);
+    },
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
   });
 
   useEffect(() => {
@@ -63,9 +79,7 @@ export function useUserForm(
   const save = {
     mutate: saveUser,
     isPending: createUser.isPending || updateUser.isPending,
-    error: updateUser.error ?? createUser.error,
   };
-  const error = save.error ? errorMessage(save.error) : null;
 
   return {
     form,
@@ -75,6 +89,5 @@ export function useUserForm(
     setDocument,
     showPassword,
     toggleShowPassword,
-    error,
   };
 }

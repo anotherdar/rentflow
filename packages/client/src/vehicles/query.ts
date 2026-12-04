@@ -123,6 +123,9 @@ export function useCreateVehicle(
       await queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
       await handlersRef.current?.onSuccess?.(vehicle, variables);
     },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
   });
 }
 
@@ -146,6 +149,9 @@ export function useUpdateVehicle(
       await queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
       await handlersRef.current?.onSuccess?.(vehicle, variables);
     },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
   });
 }
 
@@ -159,6 +165,9 @@ export function useDeleteVehicle(handlers?: MutationHandlers<void, string>) {
     onSuccess: async (data, id) => {
       await queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
       await handlersRef.current?.onSuccess?.(data, id);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
     },
   });
 }

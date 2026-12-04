@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { notify } from '@/components/toaster';
 
 const editSchema = z.object({
   fullName: z.string().trim().min(1).max(200),
@@ -41,8 +42,6 @@ function licenseName(asset: ImagePicker.ImagePickerAsset) {
 export function useProfileActions(fullName: string) {
   const { t } = useTranslation();
   const [editOpen, setEditOpen] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [licenseError, setLicenseError] = useState<string | null>(null);
   const [licenseBusy, setLicenseBusy] = useState(false);
   const form = useForm<ProfileEditValues>({
     resolver: zodResolver(editSchema),
@@ -50,21 +49,21 @@ export function useProfileActions(fullName: string) {
   });
   const save = useUpdateProfile({
     onSuccess: () => {
-      setFormError(null);
       setEditOpen(false);
+      notify.success(t('profile.saved'));
     },
     onError: (error: Error) => {
-      setFormError(profileMessage(error, t));
+      notify.error(profileMessage(error, t));
     },
   });
   const upload = useUploadMyDocument({
     onSuccess: () => {
-      setLicenseError(null);
       setLicenseBusy(false);
+      notify.success(t('profile.licenseUploaded'));
     },
     onError: (error: Error) => {
       setLicenseBusy(false);
-      setLicenseError(licenseMessage(error, t));
+      notify.error(licenseMessage(error, t));
     },
   });
 
@@ -78,7 +77,7 @@ export function useProfileActions(fullName: string) {
         ? await ImagePicker.requestCameraPermissionsAsync()
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      setLicenseError(t('profile.permissionDenied'));
+      notify.error(t('profile.permissionDenied'));
       return;
     }
     const result =
@@ -98,7 +97,6 @@ export function useProfileActions(fullName: string) {
       name: licenseName(asset),
       type: asset.mimeType ?? 'image/jpeg',
     };
-    setLicenseError(null);
     setLicenseBusy(true);
     upload.mutate(file);
   }
@@ -106,22 +104,17 @@ export function useProfileActions(fullName: string) {
   return {
     editOpen,
     form,
-    formError,
-    licenseError,
     licenseBusy: licenseBusy || upload.isPending,
     saving: save.isPending,
     openEdit: () => {
-      setFormError(null);
       form.reset({ fullName });
       setEditOpen(true);
     },
     closeEdit: () => {
       setEditOpen(false);
-      setFormError(null);
     },
     saveEdit: form.handleSubmit((values) => {
       if (save.isPending) return;
-      setFormError(null);
       save.mutate({ fullName: values.fullName.trim() });
     }),
     pickLicense: (source: 'camera' | 'library') => {
