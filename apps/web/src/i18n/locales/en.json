@@ -187,7 +187,7 @@
   },
   "dashboard": {
     "title": "Operations",
-    "description": "Live fleet availability, active contracts, and recent reservations.",
+    "description": "Live fleet availability, rental revenue, and recent reservations.",
     "loading": "Loading operations…",
     "metrics": "Key metrics",
     "available": "Available vehicles",
@@ -198,10 +198,10 @@
     "action": "Action",
     "clear": "Clear",
     "signed": "Signed",
-    "breakdown": "Fleet status",
-    "units_one": "{{count}} unit",
-    "units_other": "{{count}} units",
-    "breakdownLabel": "Fleet status: {{available}} available, {{rented}} rented, {{maintenance}} in maintenance",
+    "revenue": "Rental revenue",
+    "revenueNote": "Approved, active, and completed",
+    "revenueChart": "Rental revenue",
+    "revenueChartDescription": "Approved, active, and completed bookings over the last 6 months.",
     "recent": "Recent reservations",
     "viewAll": "View all",
     "empty": "No reservations yet.",
@@ -268,7 +268,10 @@
     "shortDescription": "Short description",
     "descriptionPlaceholder": "Brief classification summary",
     "statusGroup": "Category status",
-    "save": "Save"
+    "save": "Save",
+    "deleteTitle": "Delete category",
+    "deleteDescription": "Remove {{name}} from the fleet classifications. Vehicles keep their current category.",
+    "deleteConfirm": "Delete category"
   },
   "reservations": {
     "title": "Reservations",
@@ -294,10 +297,13 @@
     "cancel": "Cancel reservation",
     "cancelTitle": "Cancel reservation",
     "rejectTitle": "Reject reservation",
+    "approveTitle": "Approve reservation",
     "cancelDescription": "This stops the rental. The reservation will be marked cancelled.",
     "rejectDescription": "This cancels the pending request. The customer will need a new reservation.",
+    "approveDescription": "This approves the booking. The customer can sign the contract next.",
     "cancelConfirm": "Cancel reservation",
-    "rejectConfirm": "Reject reservation"
+    "rejectConfirm": "Reject reservation",
+    "approveConfirm": "Approve reservation"
   },
   "contracts": {
     "title": "Contracts",
@@ -366,6 +372,7 @@
     "licenseDescription": "Uploaded driver's license.",
     "loadingLicense": "Loading license…",
     "licenseAlt": "Driver license",
+    "noLicense": "No driver license has been submitted.",
     "noLicenseImage": "No license image is available.",
     "editTitle": "Edit user",
     "addTitle": "Add user",

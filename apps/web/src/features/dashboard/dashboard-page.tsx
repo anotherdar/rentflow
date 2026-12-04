@@ -1,11 +1,20 @@
 import type { Reservation } from '@rentflow/shared';
 import { Link } from '@tanstack/react-router';
 import { utcToday } from '@rentflow/shared';
+import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { useTranslation } from 'react-i18next';
 import { QueryBody } from '@/components/feedback.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { DashboardSkeleton } from '@/components/skeleton.js';
 import { PageFrame, PageScroll, StatusBadge } from '@/components/status.js';
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart.js';
 import {
   Table,
   TableBody,
@@ -22,6 +31,7 @@ import {
   percent,
   shortId,
 } from '@/lib/format.js';
+import type { MonthlyRevenuePoint, RevenueTotals } from './rental-revenue.js';
 import { useDashboard } from './use-dashboard.js';
 
 export function DashboardPage() {
@@ -69,6 +79,8 @@ function DashboardContent({
   pending,
   total,
   contractCount,
+  revenue,
+  revenueSeries,
   names,
   recent,
 }: {
@@ -78,6 +90,8 @@ function DashboardContent({
   pending: number;
   total: number;
   contractCount: number;
+  revenue: RevenueTotals;
+  revenueSeries: MonthlyRevenuePoint[];
   names: Map<string, string>;
   recent: Reservation[];
 }) {
@@ -87,7 +101,7 @@ function DashboardContent({
     <>
       <section
         aria-label={t('dashboard.metrics')}
-        className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-5"
+        className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-3"
       >
         <Metric
           label={t('dashboard.available')}
@@ -116,39 +130,14 @@ function DashboardContent({
           value={contractCount}
           note={t('dashboard.signed')}
         />
+        <MoneyMetric
+          label={t('dashboard.revenue')}
+          dop={revenue.DOP}
+          usd={revenue.USD}
+          note={t('dashboard.revenueNote')}
+        />
       </section>
-      <section className="flex flex-col gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
-        <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-md">
-            {t('dashboard.breakdown')}
-          </h2>
-          <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
-            {t('dashboard.units', { count: total })}
-          </span>
-        </div>
-        <div
-          className="flex h-3 gap-gutter-xs overflow-hidden rounded-full bg-surface"
-          role="img"
-          aria-label={t('dashboard.breakdownLabel', {
-            available,
-            rented,
-            maintenance,
-          })}
-        >
-          <div
-            className="h-full bg-success"
-            style={{ width: `${percent(available, total)}%` }}
-          />
-          <div
-            className="h-full bg-primary"
-            style={{ width: `${percent(rented, total)}%` }}
-          />
-          <div
-            className="h-full bg-error"
-            style={{ width: `${percent(maintenance, total)}%` }}
-          />
-        </div>
-      </section>
+      <RevenueChart data={revenueSeries} />
       <section className="min-w-0 overflow-hidden rounded-md border border-surface-container-high bg-surface-container">
         <div className="flex items-center justify-between border-b border-surface-container-high px-gutter-lg py-gutter-md">
           <h2 className="font-headline text-title-md">
@@ -248,6 +237,95 @@ function DashboardContent({
   );
 }
 
+const revenueChartConfig = {
+  DOP: {
+    label: 'DOP',
+    color: 'var(--color-success)',
+  },
+  USD: {
+    label: 'USD',
+    color: 'var(--color-primary)',
+  },
+} satisfies ChartConfig;
+
+function RevenueChart({ data }: { data: MonthlyRevenuePoint[] }) {
+  const { t } = useTranslation();
+
+  return (
+    <section className="flex flex-col gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
+      <div className="flex flex-col gap-gutter-xs sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="font-headline text-title-md">
+            {t('dashboard.revenueChart')}
+          </h2>
+          <p className="font-body text-body-sm text-on-surface-variant">
+            {t('dashboard.revenueChartDescription')}
+          </p>
+        </div>
+      </div>
+      <ChartContainer
+        config={revenueChartConfig}
+        className="aspect-auto h-56 w-full"
+      >
+        <AreaChart
+          accessibilityLayer
+          data={data}
+          margin={{ left: 12, right: 12 }}
+        >
+          <CartesianGrid vertical={false} />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+          />
+          <ChartTooltip
+            cursor={false}
+            content={
+              <ChartTooltipContent
+                indicator="line"
+                formatter={(value, name) => {
+                  if (typeof value !== 'number') {
+                    throw new Error('Revenue chart value must be a number');
+                  }
+                  if (name !== 'DOP' && name !== 'USD') {
+                    throw new Error('Revenue chart series must be DOP or USD');
+                  }
+                  return (
+                    <div className="flex w-full items-center justify-between gap-gutter-md">
+                      <span className="text-muted-foreground">
+                        {revenueChartConfig[name].label}
+                      </span>
+                      <span className="font-mono font-medium tabular-nums">
+                        {formatMoney(value, name)}
+                      </span>
+                    </div>
+                  );
+                }}
+              />
+            }
+          />
+          <Area
+            dataKey="DOP"
+            type="natural"
+            fill="var(--color-DOP)"
+            fillOpacity={0.35}
+            stroke="var(--color-DOP)"
+          />
+          <Area
+            dataKey="USD"
+            type="natural"
+            fill="var(--color-USD)"
+            fillOpacity={0.45}
+            stroke="var(--color-USD)"
+          />
+          <ChartLegend content={<ChartLegendContent />} />
+        </AreaChart>
+      </ChartContainer>
+    </section>
+  );
+}
+
 function Metric({
   label,
   value,
@@ -275,6 +353,37 @@ function Metric({
           {value}
         </span>
         <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
+          {note}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+function MoneyMetric({
+  label,
+  dop,
+  usd,
+  note,
+}: {
+  label: string;
+  dop: number;
+  usd: number;
+  note: string;
+}) {
+  return (
+    <article className="flex min-w-0 flex-col justify-between gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg shadow-none">
+      <span className="font-body text-label-md text-on-surface-variant">
+        {label}
+      </span>
+      <div className="flex flex-col gap-gutter-xs">
+        <span className="font-display text-headline-md text-primary tabular-nums">
+          {formatMoney(usd, 'USD')}
+        </span>
+        <span className="font-mono text-mono-md tabular-nums text-on-surface">
+          {formatMoney(dop, 'DOP')}
+        </span>
+        <span className="font-body text-body-sm text-on-surface-variant">
           {note}
         </span>
       </div>

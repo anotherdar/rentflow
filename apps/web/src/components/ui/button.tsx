@@ -10,28 +10,34 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary text-on-primary hover:bg-primary-hover',
         outline:
-          'border-surface-container-high bg-surface text-on-surface hover:bg-surface-container-high',
+          'border-surface-container-high bg-transparent text-on-surface hover:bg-surface-container-high',
         secondary:
-          'border-surface-container-high bg-surface-container-high text-on-surface hover:bg-outline-variant',
+          'border-outline-variant bg-surface-container-high text-on-surface hover:bg-outline-variant',
         ghost:
-          'border-surface-container-high bg-surface text-on-surface hover:bg-surface-container-high',
+          'border-transparent bg-transparent text-on-surface hover:bg-surface-container-high',
         destructive:
           'border-surface-container-high bg-surface text-error hover:bg-surface-container-high',
         success:
-          'bg-success-container text-on-success-container hover:opacity-90',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'border-transparent bg-success-container text-on-success-container hover:opacity-90',
+        link: 'border-transparent bg-transparent text-primary underline-offset-4 hover:underline',
       },
       size: {
-        default: 'px-gutter-xl py-gutter-md text-label-lg',
+        default: 'px-gutter-lg py-gutter-sm text-label-lg',
         xs: 'rounded px-gutter-sm py-gutter-xs text-label-sm',
         sm: 'rounded px-gutter-md py-gutter-xs text-label-sm',
-        lg: 'px-gutter-xl py-gutter-md text-label-lg',
-        icon: 'size-9 rounded',
+        lg: 'px-gutter-xl py-gutter-lg text-label-lg',
+        icon: 'size-8 rounded',
         'icon-xs': 'size-6 rounded',
         'icon-sm': 'size-8 rounded',
         'icon-lg': 'size-10 rounded',
       },
     },
+    compoundVariants: [
+      {
+        variant: 'link',
+        class: 'h-auto rounded-none px-0 py-0 text-label-md',
+      },
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',

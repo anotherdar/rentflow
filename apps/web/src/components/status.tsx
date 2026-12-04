@@ -64,9 +64,9 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="flex shrink-0 flex-col gap-gutter-md sm:flex-row sm:items-start sm:justify-between">
+    <header className="flex shrink-0 items-start justify-between gap-gutter-md">
       <div className="min-w-0">
-        <h1 className="font-display text-headline-md text-on-surface sm:text-headline-lg">
+        <h1 className="font-display text-headline-md text-on-surface lg:text-headline-lg">
           {title}
         </h1>
         <p className="font-body text-body-md text-on-surface-variant">
@@ -74,7 +74,7 @@ export function PageHeader({
         </p>
       </div>
       {action ? (
-        <div className="w-full shrink-0 sm:w-auto [&_button]:w-full sm:[&_button]:w-auto">
+        <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md max-lg:[&_button]:w-full lg:shrink-0">
           {action}
         </div>
       ) : null}

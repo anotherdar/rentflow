@@ -12,9 +12,9 @@ import { cn } from '@/lib/cn.js';
 
 const layouts = {
   modal:
-    'inset-x-0 bottom-0 max-h-[92vh] w-full gap-gutter-lg overflow-y-auto rounded-t-md p-gutter-lg sm:inset-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[90vh] sm:w-[calc(100%-48px)] sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md sm:p-gutter-xl',
+    'inset-x-0 bottom-0 max-h-[92vh] w-full gap-gutter-lg overflow-hidden rounded-t-md p-gutter-lg max-lg:data-open:slide-in-from-bottom max-lg:data-closed:slide-out-to-bottom lg:inset-auto lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:max-h-[90vh] lg:w-[calc(100%-48px)] lg:max-w-xl lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-md lg:p-gutter-xl lg:data-open:zoom-in-95 lg:data-closed:zoom-out-95',
   drawer:
-    'inset-x-0 bottom-0 max-h-[92vh] w-full gap-gutter-lg overflow-hidden rounded-t-md p-gutter-lg lg:inset-y-gutter-sm lg:right-0 lg:left-auto lg:h-auto lg:max-h-none lg:w-[min(36rem,calc(100%-0.5rem))] lg:rounded-l-md lg:rounded-r-none lg:border-r-0 lg:p-gutter-xl',
+    'inset-x-0 bottom-0 max-h-[92vh] w-full gap-gutter-lg overflow-hidden rounded-t-md p-gutter-lg max-lg:data-open:slide-in-from-bottom max-lg:data-closed:slide-out-to-bottom lg:inset-y-gutter-sm lg:right-0 lg:left-auto lg:max-h-none lg:w-[min(36rem,calc(100%-0.5rem))] lg:rounded-l-md lg:rounded-r-none lg:border-r-0 lg:p-gutter-xl lg:data-open:slide-in-from-right lg:data-closed:slide-out-to-right',
 } as const;
 
 export function Dialog({
@@ -23,6 +23,7 @@ export function Dialog({
   title,
   description,
   children,
+  footer,
   className,
   layout = 'modal',
 }: {
@@ -31,6 +32,7 @@ export function Dialog({
   title: string;
   description?: string;
   children: ReactNode;
+  footer?: ReactNode;
   className?: string;
   layout?: keyof typeof layouts;
 }) {
@@ -41,7 +43,7 @@ export function Dialog({
         showCloseButton={false}
         className={cn(layouts[layout], className)}
       >
-        <header className="flex items-start justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
+        <header className="flex shrink-0 items-start justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <DialogTitle className="font-display text-headline-md wrap-break-word text-on-surface">
               {title}
@@ -61,7 +63,12 @@ export function Dialog({
             <X className="size-5" />
           </DialogClose>
         </header>
-        {children}
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+        {footer ? (
+          <footer className="shrink-0 border-t border-surface-container-high pt-gutter-md">
+            {footer}
+          </footer>
+        ) : null}
       </DialogContent>
     </DialogRoot>
   );

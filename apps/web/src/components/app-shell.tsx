@@ -18,6 +18,12 @@ import {
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/cn.js';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from '@/components/ui/sheet.js';
 import { useAppShell } from './use-app-shell.js';
 
 const links = [
@@ -54,7 +60,7 @@ export function AppShell({
     <div className="flex h-dvh overflow-hidden bg-surface text-on-surface">
       <aside
         className={cn(
-          'hidden h-full shrink-0 flex-col justify-between overflow-hidden border-r border-surface-container-high bg-surface-container lg:flex',
+          'hidden h-full shrink-0 flex-col justify-between overflow-hidden border-r border-surface-container-high bg-surface-container transition-[width,padding] duration-200 ease-in-out lg:flex',
           collapsed ? 'w-20 px-gutter-sm py-gutter-lg' : 'w-64 p-gutter-lg',
         )}
       >
@@ -142,60 +148,33 @@ export function AppShell({
             })}
           </div>
         </nav>
-        {menuOpen ? (
-          <MobileMenu
-            pathname={pathname}
-            user={user}
-            onClose={() => setMenuOpen(false)}
-            onLogout={logout}
-          />
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function MobileMenu({
-  pathname,
-  user,
-  onClose,
-  onLogout,
-}: {
-  pathname: string;
-  user: PublicUser;
-  onClose: () => void;
-  onLogout: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="lg:hidden">
-      <button
-        type="button"
-        aria-label={t('nav.closeMenu')}
-        className="fixed inset-0 z-30 bg-surface/80"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('nav.menu')}
-        className="fixed top-0 right-0 bottom-0 z-40 flex w-[min(100%,280px)] flex-col justify-between border-l border-surface-container-high bg-surface-container p-gutter-lg"
-      >
-        <div className="flex flex-col gap-gutter-xl">
-          <div className="flex items-center justify-between">
-            <Brand />
-            <button
-              type="button"
-              aria-label={t('nav.closeMenu')}
-              onClick={onClose}
-              className="inline-flex size-10 items-center justify-center rounded border border-surface-container-high"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-          <Nav pathname={pathname} />
-        </div>
-        <UserFooter user={user} onLogout={onLogout} />
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent
+            side="right"
+            showCloseButton={false}
+            className="data-[side=right]:inset-y-gutter-sm data-[side=right]:right-0 data-[side=right]:h-auto w-[min(100%,280px)] justify-between gap-0 rounded-l-md border-surface-container-high p-gutter-lg sm:max-w-[280px]"
+          >
+            <SheetTitle className="sr-only">{t('nav.menu')}</SheetTitle>
+            <SheetDescription className="sr-only">
+              {t('nav.sidebar')}
+            </SheetDescription>
+            <div className="flex flex-col gap-gutter-xl">
+              <div className="flex items-center justify-between">
+                <Brand />
+                <button
+                  type="button"
+                  aria-label={t('nav.closeMenu')}
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex size-10 items-center justify-center rounded border border-surface-container-high"
+                >
+                  <X className="size-5" />
+                </button>
+              </div>
+              <Nav pathname={pathname} />
+            </div>
+            <UserFooter user={user} onLogout={logout} />
+          </SheetContent>
+        </Sheet>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import type { VehicleCategory } from '@rentflow/shared';
 import { Car, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
+import { ConfirmDialog } from '@/components/confirm-dialog.js';
 import { Dialog } from '@/components/dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { Field, Input, Textarea } from '@/components/field.js';
@@ -37,6 +38,7 @@ export function CategoriesPage() {
     setDraft,
     formOpen,
     formError,
+    pendingDelete,
     categories,
     save,
     remove,
@@ -46,6 +48,9 @@ export function CategoriesPage() {
     edit,
     submit,
     pickStatus,
+    requestDelete,
+    onDeleteOpenChange,
+    confirmDelete,
   } = useCategoriesPage();
 
   return (
@@ -106,7 +111,7 @@ export function CategoriesPage() {
                       key={category.id}
                       category={category}
                       onEdit={() => edit(category)}
-                      onDelete={() => remove.mutate(category.id)}
+                      onDelete={() => requestDelete(category)}
                     />
                   ))}
                 </TableBody>
@@ -138,7 +143,7 @@ export function CategoriesPage() {
                   <CategoryActions
                     category={category}
                     onEdit={() => edit(category)}
-                    onDelete={() => remove.mutate(category.id)}
+                    onDelete={() => requestDelete(category)}
                   />
                 </div>
               </li>
@@ -147,6 +152,19 @@ export function CategoriesPage() {
         </Panel>
       </QueryBody>
       </PageScroll>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={t('categories.deleteTitle')}
+        description={
+          pendingDelete
+            ? t('categories.deleteDescription', { name: pendingDelete.name })
+            : ''
+        }
+        confirmLabel={t('categories.deleteConfirm')}
+        pending={remove.isPending}
+        onOpenChange={onDeleteOpenChange}
+        onConfirm={confirmDelete}
+      />
       <Dialog
         open={formOpen}
         onOpenChange={(open) => {
@@ -154,73 +172,12 @@ export function CategoriesPage() {
         }}
         layout="drawer"
         title={draft.id ? t('categories.editTitle') : t('categories.addTitle')}
-      >
-        <form
-          className="flex min-h-0 flex-1 flex-col"
-          onSubmit={(event) =>
-            submit(event, t('validation.categoryNameRequired'))
-          }
-        >
-          <div className="flex min-h-0 flex-1 flex-col gap-gutter-md overflow-y-auto">
-            <Field label={t('categories.nameLabel')}>
-              <Input
-                value={draft.name}
-                placeholder={t('categories.namePlaceholder')}
-                onChange={(event) =>
-                  setDraft((current) => ({
-                    ...current,
-                    name: event.target.value,
-                  }))
-                }
-              />
-            </Field>
-            <Field label={t('categories.shortDescription')}>
-              <Textarea
-                rows={3}
-                value={draft.description}
-                placeholder={t('categories.descriptionPlaceholder')}
-                onChange={(event) =>
-                  setDraft((current) => ({
-                    ...current,
-                    description: event.target.value,
-                  }))
-                }
-              />
-            </Field>
-            <div className="flex flex-col gap-gutter-xs">
-              <span className="font-body text-label-md text-on-surface-variant">
-                {t('common.status')}
-              </span>
-              <ToggleGroup
-                aria-label={t('categories.statusGroup')}
-                value={[draft.status]}
-                onValueChange={pickStatus}
-                className="grid w-full grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
-              >
-                <ToggleGroupItem
-                  value="ACTIVE"
-                  className="h-auto rounded px-gutter-sm py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-success-container aria-pressed:text-on-success-container"
-                >
-                  {t('status.ACTIVE')}
-                </ToggleGroupItem>
-                <ToggleGroupItem
-                  value="INACTIVE"
-                  className="h-auto rounded px-gutter-sm py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-surface-container-high aria-pressed:text-on-surface"
-                >
-                  {t('status.INACTIVE')}
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-            {formError ? (
-              <p role="alert" className="font-body text-body-sm text-error">
-                {formError}
-              </p>
-            ) : null}
-          </div>
-          <footer className="flex shrink-0 flex-col-reverse gap-gutter-sm border-t border-surface-container-high pt-gutter-md lg:flex-row lg:justify-end">
+        footer={
+          <div className="grid grid-cols-1 gap-gutter-sm lg:grid-cols-2">
             <Button
+              type="button"
               variant="secondary"
-              className="w-full lg:w-auto"
+              className="w-full"
               onClick={closeForm}
               disabled={save.isPending}
             >
@@ -228,12 +185,76 @@ export function CategoriesPage() {
             </Button>
             <Button
               type="submit"
-              className="w-full lg:w-auto"
+              form="category-form"
+              className="w-full"
               loading={save.isPending}
             >
               {t('categories.save')}
             </Button>
-          </footer>
+          </div>
+        }
+      >
+        <form
+          id="category-form"
+          className="flex flex-col gap-gutter-md"
+          onSubmit={(event) =>
+            submit(event, t('validation.categoryNameRequired'))
+          }
+        >
+          <Field label={t('categories.nameLabel')}>
+            <Input
+              value={draft.name}
+              placeholder={t('categories.namePlaceholder')}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  name: event.target.value,
+                }))
+              }
+            />
+          </Field>
+          <Field label={t('categories.shortDescription')}>
+            <Textarea
+              rows={3}
+              value={draft.description}
+              placeholder={t('categories.descriptionPlaceholder')}
+              onChange={(event) =>
+                setDraft((current) => ({
+                  ...current,
+                  description: event.target.value,
+                }))
+              }
+            />
+          </Field>
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-body text-label-md text-on-surface-variant">
+              {t('common.status')}
+            </span>
+            <ToggleGroup
+              aria-label={t('categories.statusGroup')}
+              value={[draft.status]}
+              onValueChange={pickStatus}
+              className="grid w-full grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
+            >
+              <ToggleGroupItem
+                value="ACTIVE"
+                className="h-auto rounded px-gutter-sm py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-success-container aria-pressed:text-on-success-container"
+              >
+                {t('status.ACTIVE')}
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="INACTIVE"
+                className="h-auto rounded px-gutter-sm py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-surface-container-high aria-pressed:text-on-surface"
+              >
+                {t('status.INACTIVE')}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+          {formError ? (
+            <p role="alert" className="font-body text-body-sm text-error">
+              {formError}
+            </p>
+          ) : null}
         </form>
       </Dialog>
     </PageFrame>
@@ -293,7 +314,7 @@ function CategoryActions({
   return (
     <div className="inline-flex gap-gutter-xs">
       <Button
-        variant="ghost"
+        variant="secondary"
         size="icon"
         aria-label={t('common.editNamed', { name: category.name })}
         onClick={onEdit}
@@ -302,7 +323,7 @@ function CategoryActions({
       </Button>
       {category.vehicleCount === 0 ? (
         <Button
-          variant="ghost"
+          variant="secondary"
           size="icon"
           aria-label={t('common.deleteNamed', { name: category.name })}
           onClick={onDelete}

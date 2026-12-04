@@ -187,7 +187,7 @@
   },
   "dashboard": {
     "title": "Operaciones",
-    "description": "Disponibilidad de la flota, contratos activos y reservas recientes.",
+    "description": "Disponibilidad de la flota, ingresos por alquiler y reservas recientes.",
     "loading": "Cargando operaciones…",
     "metrics": "Indicadores",
     "available": "Vehículos disponibles",
@@ -198,10 +198,10 @@
     "action": "Acción",
     "clear": "Al día",
     "signed": "Firmados",
-    "breakdown": "Estado de la flota",
-    "units_one": "{{count}} unidad",
-    "units_other": "{{count}} unidades",
-    "breakdownLabel": "Estado de la flota: {{available}} disponibles, {{rented}} alquilados, {{maintenance}} en mantenimiento",
+    "revenue": "Ingresos por alquiler",
+    "revenueNote": "Aprobadas, activas y completadas",
+    "revenueChart": "Ingresos por alquiler",
+    "revenueChartDescription": "Reservas aprobadas, activas y completadas de los últimos 6 meses.",
     "recent": "Reservas recientes",
     "viewAll": "Ver todas",
     "empty": "Aún no hay reservas.",
@@ -268,7 +268,10 @@
     "shortDescription": "Descripción breve",
     "descriptionPlaceholder": "Resumen de la clasificación",
     "statusGroup": "Estado de la categoría",
-    "save": "Guardar"
+    "save": "Guardar",
+    "deleteTitle": "Eliminar categoría",
+    "deleteDescription": "Quita {{name}} de las clasificaciones. Los vehículos conservan su categoría actual.",
+    "deleteConfirm": "Eliminar categoría"
   },
   "reservations": {
     "title": "Reservas",
@@ -294,10 +297,13 @@
     "cancel": "Cancelar reserva",
     "cancelTitle": "Cancelar reserva",
     "rejectTitle": "Rechazar reserva",
+    "approveTitle": "Aprobar reserva",
     "cancelDescription": "Esto detiene el alquiler. La reserva quedará cancelada.",
     "rejectDescription": "Esto cancela la solicitud. El cliente tendrá que crear otra reserva.",
+    "approveDescription": "Esto aprueba la reserva. El cliente podrá firmar el contrato después.",
     "cancelConfirm": "Cancelar reserva",
-    "rejectConfirm": "Rechazar reserva"
+    "rejectConfirm": "Rechazar reserva",
+    "approveConfirm": "Aprobar reserva"
   },
   "contracts": {
     "title": "Contratos",
@@ -366,6 +372,7 @@
     "licenseDescription": "Licencia de conducir cargada.",
     "loadingLicense": "Cargando licencia…",
     "licenseAlt": "Licencia de conducir",
+    "noLicense": "No hay una licencia enviada.",
     "noLicenseImage": "No hay una imagen de la licencia.",
     "editTitle": "Editar usuario",
     "addTitle": "Agregar usuario",

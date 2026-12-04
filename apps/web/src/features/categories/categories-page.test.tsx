@@ -51,6 +51,7 @@ it('searches categories and deletes only an unused one', async () => {
 
   await user.clear(screen.getByLabelText('Buscar categorías'));
   await user.click(screen.getByRole('button', { name: 'Eliminar Pickup' }));
+  await user.click(screen.getByRole('button', { name: 'Eliminar categoría' }));
   await waitFor(() => {
     expect(
       calls.some(

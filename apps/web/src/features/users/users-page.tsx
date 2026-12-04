@@ -73,12 +73,10 @@ export function UsersPage() {
         title={t('users.title')}
         description={t('users.description')}
         action={
-          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
-            <Button onClick={openCreate}>
-              <Plus className="size-4" />
-              {t('users.create')}
-            </Button>
-          </div>
+          <Button onClick={openCreate}>
+            <Plus className="size-4" />
+            {t('users.create')}
+          </Button>
         }
       />
       <ListToolbar
@@ -326,14 +324,14 @@ function UserActions({
   onDelete: () => void;
 }) {
   const { t } = useTranslation();
-  const canView = licenseStatus(user) === 'VERIFIED';
+  const canView = licenseStatus(user) !== 'NA';
   return (
     <div
       className={cn('inline-flex items-center gap-gutter-xs', wide && 'w-full')}
     >
       <Button
         size="icon"
-        variant="ghost"
+        variant="secondary"
         aria-label={t('common.viewLicenseNamed', { name: user.fullName })}
         disabled={!canView}
         onClick={onView}
@@ -342,7 +340,7 @@ function UserActions({
       </Button>
       <Button
         size="icon"
-        variant="ghost"
+        variant="secondary"
         aria-label={t('common.editNamed', { name: user.fullName })}
         onClick={onEdit}
       >
@@ -350,7 +348,7 @@ function UserActions({
       </Button>
       <Button
         size="icon"
-        variant="ghost"
+        variant="secondary"
         aria-label={t('common.deleteNamed', { name: user.fullName })}
         disabled={self}
         onClick={onDelete}
@@ -378,8 +376,22 @@ function LicenseDialog({
       onOpenChange={onOpenChange}
       title={user?.fullName ?? t('users.licenseTitle')}
       description={t('users.licenseDescription')}
+      layout="drawer"
+      footer={
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() => onOpenChange(false)}
+        >
+          {t('common.close')}
+        </Button>
+      }
     >
-      {document.isLoading ? (
+      {!user?.documentUrl ? (
+        <p className="font-body text-body-md text-on-surface-variant">
+          {t('users.noLicense')}
+        </p>
+      ) : document.isLoading ? (
         <p className="font-body text-body-md text-on-surface-variant">
           {t('users.loadingLicense')}
         </p>

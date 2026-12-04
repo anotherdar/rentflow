@@ -28,6 +28,9 @@ export function useCategoriesPage() {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [formOpen, setFormOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<VehicleCategory | null>(
+    null,
+  );
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const categories = useCategories();
@@ -53,6 +56,7 @@ export function useCategoriesPage() {
   const remove = useDeleteCategory({
     onSuccess: (_result, id) => {
       notify.success(i18n.t('toast.categoryDeleted'));
+      setPendingDelete(null);
       if (draftRef.current.id === id) closeForm();
     },
     onError: (error) =>
@@ -110,6 +114,19 @@ export function useCategoriesPage() {
     });
   }
 
+  function requestDelete(category: VehicleCategory) {
+    setPendingDelete(category);
+  }
+
+  function onDeleteOpenChange(open: boolean) {
+    if (!open) setPendingDelete(null);
+  }
+
+  function confirmDelete() {
+    if (!pendingDelete) return;
+    remove.mutate(pendingDelete.id);
+  }
+
   return {
     search,
     setSearch,
@@ -117,6 +134,7 @@ export function useCategoriesPage() {
     setDraft,
     formOpen,
     formError,
+    pendingDelete,
     categories,
     save,
     remove,
@@ -126,5 +144,8 @@ export function useCategoriesPage() {
     edit,
     submit,
     pickStatus,
+    requestDelete,
+    onDeleteOpenChange,
+    confirmDelete,
   };
 }

@@ -80,7 +80,12 @@ export function LoginPage() {
               </button>
             </div>
           </Field>
-          <Button type="submit" className="w-full" loading={login.isPending}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={login.isPending}
+          >
             {t('auth.submit')}
           </Button>
         </form>

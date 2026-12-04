@@ -181,9 +181,9 @@ function ClientAction({
   const { t } = useTranslation();
   return (
     <Button
-      variant={verified ? 'default' : 'ghost'}
-      size="sm"
-      className={wide ? 'w-full' : undefined}
+      variant={verified ? 'default' : 'link'}
+      size={verified ? 'sm' : undefined}
+      className={wide ? 'w-full justify-start' : undefined}
       onClick={onOpen}
     >
       {verified ? t('clients.viewLicense') : t('clients.viewHistory')}
@@ -263,7 +263,17 @@ function ClientDialog({
       onOpenChange={onOpenChange}
       title={client?.fullName ?? t('clients.fallbackTitle')}
       description={t('clients.dialogDescription')}
-      className="max-w-3xl"
+      layout="drawer"
+      className="lg:w-[min(48rem,calc(100%-0.5rem))]"
+      footer={
+        <Button
+          variant="secondary"
+          className="w-full"
+          onClick={() => onOpenChange(false)}
+        >
+          {t('common.close')}
+        </Button>
+      }
     >
       <ClientLicense contractId={contractId} />
       <div className="flex flex-col gap-gutter-sm">

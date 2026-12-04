@@ -5,8 +5,11 @@ import {
   useVehicles,
 } from '@rentflow/client';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { monthlyRevenue, rentalRevenue } from './rental-revenue.js';
 
 export function useDashboard() {
+  const { i18n } = useTranslation();
   const vehicles = useVehicles();
   const reservations = useReservations();
   const contracts = useContracts();
@@ -19,6 +22,8 @@ export function useDashboard() {
     users.isLoading;
   const error =
     vehicles.error ?? reservations.error ?? contracts.error ?? users.error;
+
+  const locale = i18n.language.startsWith('en') ? 'en-US' : 'es-MX';
 
   const metrics = useMemo(() => {
     if (
@@ -49,10 +54,12 @@ export function useDashboard() {
       pending,
       total: vehicles.data.length,
       contractCount: contracts.data.length,
+      revenue: rentalRevenue(reservations.data),
+      revenueSeries: monthlyRevenue(reservations.data, locale),
       names,
       recent: reservations.data.slice(0, 6),
     };
-  }, [contracts.data, reservations.data, users.data, vehicles.data]);
+  }, [contracts.data, locale, reservations.data, users.data, vehicles.data]);
 
   function refetch() {
     void vehicles.refetch();

@@ -37,9 +37,45 @@ export function UserFormDialog({
       onOpenChange={onOpenChange}
       title={user ? t('users.editTitle') : t('users.addTitle')}
       description={t('users.formDescription')}
-      className="max-w-lg"
+      layout="drawer"
+      footer={
+        <div className="flex flex-col gap-gutter-md lg:flex-row lg:items-center lg:justify-between">
+          {user && canDelete ? (
+            <button
+              type="button"
+              onClick={onDelete}
+              className="inline-flex items-center gap-gutter-xs font-body text-label-md text-error"
+            >
+              <Trash2 className="size-4" />
+              {t('users.delete')}
+            </button>
+          ) : (
+            <span />
+          )}
+          <div className="grid grid-cols-1 gap-gutter-sm lg:grid-cols-2 lg:w-auto lg:min-w-72">
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() => onOpenChange(false)}
+              disabled={save.isPending}
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              form="user-form"
+              className="w-full"
+              loading={save.isPending}
+            >
+              {t('users.save')}
+            </Button>
+          </div>
+        </div>
+      }
     >
       <form
+        id="user-form"
         className="flex flex-col gap-gutter-md"
         onSubmit={form.handleSubmit((values) => save.mutate(values))}
       >
@@ -153,32 +189,6 @@ export function UserFormDialog({
             />
           </label>
         ) : null}
-        <footer className="flex flex-col gap-gutter-md border-t border-surface-container-high pt-gutter-md sm:flex-row sm:items-center sm:justify-between">
-          {user && canDelete ? (
-            <button
-              type="button"
-              onClick={onDelete}
-              className="inline-flex items-center gap-gutter-xs font-body text-label-md text-error"
-            >
-              <Trash2 className="size-4" />
-              {t('users.delete')}
-            </button>
-          ) : (
-            <span />
-          )}
-          <div className="flex items-center justify-end gap-gutter-sm">
-            <Button
-              variant="secondary"
-              onClick={() => onOpenChange(false)}
-              disabled={save.isPending}
-            >
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" loading={save.isPending}>
-              {t('users.save')}
-            </Button>
-          </div>
-        </footer>
       </form>
     </Dialog>
   );

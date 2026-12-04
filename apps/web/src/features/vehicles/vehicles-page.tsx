@@ -52,11 +52,7 @@ export function VehiclesPage() {
         title={t('vehicles.title')}
         description={t('vehicles.description')}
         action={
-          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t max-lg:border-surface-container-high max-lg:bg-surface max-lg:px-gutter-lg max-lg:py-gutter-md md:flex md:justify-end">
-            <Button onClick={() => setEditor('create')}>
-              {t('vehicles.add')}
-            </Button>
-          </div>
+          <Button onClick={() => setEditor('create')}>{t('vehicles.add')}</Button>
         }
       />
       <ListToolbar
@@ -246,7 +242,7 @@ function VehicleActions({
   return (
     <div className="inline-flex gap-gutter-xs">
       <Button
-        variant="ghost"
+        variant="secondary"
         size="icon"
         aria-label={t('common.editNamed', { name })}
         onClick={onEdit}
@@ -254,7 +250,7 @@ function VehicleActions({
         <Pencil className="size-4" />
       </Button>
       <Button
-        variant="ghost"
+        variant="secondary"
         size="icon"
         aria-label={t('common.deleteNamed', { name })}
         onClick={onDelete}

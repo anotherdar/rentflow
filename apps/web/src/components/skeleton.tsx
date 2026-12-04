@@ -31,8 +31,8 @@ export function SkeletonRegion({
 
 function MetricBones() {
   return (
-    <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-5">
-      {Array.from({ length: 5 }, (_, index) => (
+    <div className="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }, (_, index) => (
         <div
           key={index}
           className="flex flex-col gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg"
@@ -52,7 +52,7 @@ export function DashboardSkeleton() {
       <MetricBones />
       <div className="rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
         <Bone className="mb-gutter-md h-4 w-40" />
-        <Bone className="h-3 w-full rounded-full" />
+        <Bone className="h-56 w-full rounded-md" />
       </div>
       <ListSkeleton label="" columns={6} nested />
     </SkeletonRegion>
