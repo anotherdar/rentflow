@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/app-shell.js';
-import { ErrorState } from '@/components/feedback.js';
 import { ShellSkeleton } from '@/components/skeleton.js';
-import { errorMessage } from '@/lib/error-message.js';
+import { ErrorRecoveryPage } from '@/features/error-recovery/error-recovery-page.js';
 import { useSession } from './use-session.js';
 
 export function SessionFrame({ children }: { children: ReactNode }) {
@@ -11,12 +10,10 @@ export function SessionFrame({ children }: { children: ReactNode }) {
   if (me.isLoading) return <ShellSkeleton />;
   if (me.isError) {
     return (
-      <div className="p-section">
-        <ErrorState
-          message={errorMessage(me.error)}
-          onRetry={() => void me.refetch()}
-        />
-      </div>
+      <ErrorRecoveryPage
+        error={me.error}
+        reset={() => void me.refetch()}
+      />
     );
   }
   if (!me.data || me.data.role !== 'ADMIN') {
