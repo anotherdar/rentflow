@@ -6,9 +6,10 @@ import {
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
-import type { Contract, ContractSummary } from '@rentflow/shared';
-import { desc, eq } from 'drizzle-orm';
+import type { Contract, ContractSummary, Page } from '@rentflow/shared';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { AppError, isUniqueViolation } from '../../errors.js';
+import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 import type { ObjectStore } from '../media/object-store.js';
 import { renderContractPdf } from './pdf.js';
 import { removeFiles, writeContractFiles } from './storage.js';
@@ -46,29 +47,69 @@ function requireUpload(
   }
 }
 
-export async function listContracts(
-  db: RentFlowDatabase,
-  userId?: string,
-): Promise<ContractSummary[]> {
-  const rows = await db
-    .select({
-      id: contracts.id,
-      reservationId: contracts.reservationId,
-      pdfUrl: contracts.pdfUrl,
-      signedAt: contracts.signedAt,
-      ownerId: reservations.userId,
-    })
-    .from(contracts)
-    .innerJoin(reservations, eq(contracts.reservationId, reservations.id))
-    .where(userId ? eq(reservations.userId, userId) : undefined)
-    .orderBy(desc(contracts.signedAt));
+function contractWhere(filter: { userId?: string; reservationId?: string }) {
+  const conditions = [];
+  if (filter.userId) conditions.push(eq(reservations.userId, filter.userId));
+  if (filter.reservationId) {
+    conditions.push(eq(contracts.reservationId, filter.reservationId));
+  }
+  if (conditions.length === 0) return undefined;
+  return and(...conditions);
+}
 
-  return rows.map((row) => ({
+function toContractSummary(row: {
+  id: string;
+  reservationId: string;
+  pdfUrl: string;
+  signedAt: string;
+}): ContractSummary {
+  return {
     id: row.id,
     reservationId: row.reservationId,
     pdfUrl: row.pdfUrl,
     signedAt: row.signedAt,
-  }));
+  };
+}
+
+export async function listContracts(
+  db: RentFlowDatabase,
+  filter: { userId?: string; reservationId?: string; page?: PageBounds },
+): Promise<ContractSummary[] | Page<ContractSummary>> {
+  const where = contractWhere(filter);
+  const listed = () =>
+    db
+      .select({
+        id: contracts.id,
+        reservationId: contracts.reservationId,
+        pdfUrl: contracts.pdfUrl,
+        signedAt: contracts.signedAt,
+      })
+      .from(contracts)
+      .innerJoin(reservations, eq(contracts.reservationId, reservations.id))
+      .where(where)
+      .orderBy(desc(contracts.signedAt));
+
+  if (!filter.page) {
+    const rows = await listed();
+    return rows.map(toContractSummary);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(contracts)
+    .innerJoin(reservations, eq(contracts.reservationId, reservations.id))
+    .where(where);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count contracts');
+  }
+  const rows = await listed()
+    .limit(filter.page.pageSize)
+    .offset((filter.page.page - 1) * filter.page.pageSize);
+  return pageResult(
+    rows.map(toContractSummary),
+    filter.page,
+    rowTotal(counted.total),
+  );
 }
 
 export async function getContract(

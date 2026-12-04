@@ -76,6 +76,11 @@ export function RegisterScreen() {
               {t('auth.licenseOptional')}
             </Text>
           </Pressable>
+          {register.formError ? (
+            <Text className="font-body text-body-sm text-error">
+              {register.formError}
+            </Text>
+          ) : null}
           <PrimaryButton
             label={t('auth.createAccount')}
             onPress={register.submit}

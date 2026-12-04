@@ -13,9 +13,9 @@ export function ContractSignScreen() {
   const { t } = useTranslation();
 
   return (
-    <Screen>
-      <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
-        <View className="gap-gutter-lg">
+    <Screen
+      header={
+        <View className="bg-surface px-page-margin pb-gutter-md pt-gutter-xl">
           <View className="flex-row items-center justify-between gap-gutter-md">
             <View className="flex-row items-center gap-gutter-md">
               <Pressable
@@ -41,6 +41,11 @@ export function ContractSignScreen() {
               </Text>
             </Badge>
           </View>
+        </View>
+      }
+    >
+      <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
+        <View className="gap-gutter-lg">
           <View className="gap-gutter-sm">
             <Text className="font-title text-title-md text-on-surface">
               {t('contract.terms')}

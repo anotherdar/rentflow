@@ -15,7 +15,7 @@ export function useLoginForm() {
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'alex.mercer@rentflow.io',
+      email: '',
       password: '',
     },
   });

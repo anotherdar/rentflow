@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import type { ContractSummary, Page } from '@rentflow/shared';
+import { useMutation, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useRentflowClient } from '../client.js';
 import { fetchContractPdf, getContract, listContracts } from './api.js';
 
@@ -7,11 +8,42 @@ export const contractKeys = {
   detail: (id: string) => ['contracts', id] as const,
 };
 
-export function useContracts() {
+export function useContracts(): UseQueryResult<ContractSummary[]>;
+export function useContracts(
+  query:
+    | { page: number; pageSize?: number }
+    | { page?: number; pageSize: number },
+): UseQueryResult<Page<ContractSummary>>;
+export function useContracts(query?: {
+  page?: number;
+  pageSize?: number;
+}): UseQueryResult<ContractSummary[] | Page<ContractSummary>> {
   const client = useRentflowClient();
-  return useQuery({
-    queryKey: contractKeys.list,
-    queryFn: () => listContracts(client),
+  const paged = query?.page !== undefined || query?.pageSize !== undefined;
+  return useQuery<ContractSummary[] | Page<ContractSummary>>({
+    queryKey: paged
+      ? ([
+          ...contractKeys.list,
+          query?.page ?? 'all',
+          query?.pageSize ?? 'all',
+        ] as const)
+      : contractKeys.list,
+    queryFn: () => {
+      if (!query || (query.page === undefined && query.pageSize === undefined)) {
+        return listContracts(client);
+      }
+      if (query.page !== undefined && query.pageSize !== undefined) {
+        return listContracts(client, {
+          page: query.page,
+          pageSize: query.pageSize,
+        });
+      }
+      if (query.page !== undefined) {
+        return listContracts(client, { page: query.page });
+      }
+      if (query.pageSize === undefined) throw new Error('pageSize is required');
+      return listContracts(client, { pageSize: query.pageSize });
+    },
   });
 }
 

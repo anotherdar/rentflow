@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { vehicles } from '@rentflow/database';
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
@@ -221,4 +223,180 @@ it('rejects a new inactive category and keeps one already assigned', async () =>
     payload: { categoryId: inactiveId },
   });
   expect(switched.statusCode).toBe(400);
+});
+
+it('pages available vehicles for the public catalog', async () => {
+  const suvId = await insertCategory(app, { name: 'SUV' });
+  const sedan = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ licensePlate: 'sedan1', model: 'Corolla' }),
+  });
+  const suv = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({
+      licensePlate: 'suv001',
+      brand: 'Honda',
+      model: 'CR-V',
+      categoryId: suvId,
+    }),
+  });
+  const hidden = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ licensePlate: 'shop01', status: 'MAINTENANCE' }),
+  });
+  expect(sedan.statusCode).toBe(201);
+  expect(suv.statusCode).toBe(201);
+  expect(hidden.statusCode).toBe(201);
+
+  const first = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles/catalog?pageSize=1',
+  });
+  expect(first.statusCode).toBe(200);
+  expect(first.json().items).toHaveLength(1);
+  expect(first.json()).toMatchObject({ page: 1, pageSize: 1, total: 2 });
+  expect(first.json().items[0].categoryName).toEqual(expect.any(String));
+
+  const second = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles/catalog?page=2&pageSize=1',
+  });
+  expect(second.json().items).toHaveLength(1);
+  expect(second.json().total).toBe(2);
+  expect([first.json().items[0].id, second.json().items[0].id].sort()).toEqual(
+    [sedan.json().id, suv.json().id].sort(),
+  );
+
+  const past = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles/catalog?page=3&pageSize=1',
+  });
+  expect(past.json().items).toEqual([]);
+  expect(past.json().total).toBe(2);
+
+  const byModel = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles/catalog?q=cr-v',
+  });
+  expect(byModel.json().items).toEqual([
+    expect.objectContaining({
+      brand: 'Honda',
+      model: 'CR-V',
+      categoryName: 'SUV',
+    }),
+  ]);
+
+  const byType = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles/catalog?q=suv',
+  });
+  expect(byType.json().items).toHaveLength(1);
+  expect(byType.json().items[0].id).toBe(suv.json().id);
+
+  const byCategory = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/catalog?categoryId=${suvId}`,
+  });
+  expect(byCategory.json().items).toHaveLength(1);
+
+  const badPage = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles/catalog?pageSize=101',
+  });
+  expect(badPage.statusCode).toBe(400);
+});
+
+it('pages vehicles only when page or pageSize is sent', async () => {
+  await app.db.insert(vehicles).values([
+    {
+      id: randomUUID(),
+      licensePlate: 'OLD1',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2020,
+      dailyRate: 4500,
+      currency: 'USD',
+      status: 'AVAILABLE',
+      categoryId,
+      imageUrl: null,
+      createdAt: '2024-01-01T00:00:00.000Z',
+    },
+    {
+      id: randomUUID(),
+      licensePlate: 'MID1',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2021,
+      dailyRate: 4500,
+      currency: 'USD',
+      status: 'AVAILABLE',
+      categoryId,
+      imageUrl: null,
+      createdAt: '2024-01-02T00:00:00.000Z',
+    },
+    {
+      id: randomUUID(),
+      licensePlate: 'NEW1',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2022,
+      dailyRate: 4500,
+      currency: 'USD',
+      status: 'MAINTENANCE',
+      categoryId,
+      imageUrl: null,
+      createdAt: '2024-01-03T00:00:00.000Z',
+    },
+  ]);
+
+  const all = await app.inject({ method: 'GET', url: '/api/v1/vehicles' });
+  expect(all.statusCode).toBe(200);
+  expect(all.json()).toHaveLength(3);
+  expect(all.json()[0].licensePlate).toBe('NEW1');
+
+  const available = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles?status=AVAILABLE',
+  });
+  expect(available.json()).toHaveLength(2);
+
+  const first = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles?status=AVAILABLE&pageSize=1',
+  });
+  expect(first.statusCode).toBe(200);
+  expect(first.json()).toMatchObject({ page: 1, pageSize: 1, total: 2 });
+  expect(first.json().items[0].licensePlate).toBe('MID1');
+
+  const second = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles?page=2&pageSize=1',
+  });
+  expect(second.json().items[0].licensePlate).toBe('MID1');
+
+  const past = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles?page=9&pageSize=1',
+  });
+  expect(past.json()).toEqual({ items: [], page: 9, pageSize: 1, total: 3 });
+
+  const sized = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles?page=1',
+  });
+  expect(sized.json().pageSize).toBe(20);
+  expect(sized.json().items).toHaveLength(3);
+
+  const rejected = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles?pageSize=101',
+  });
+  expect(rejected.statusCode).toBe(400);
+  expect(rejected.json().error.code).toBe('VALIDATION_ERROR');
 });

@@ -4,8 +4,17 @@ import {
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
-import type { Currency, Vehicle, VehicleStatus } from '@rentflow/shared';
-import { desc, eq } from 'drizzle-orm';
+import {
+  defaultPage,
+  defaultPageSize,
+  type Currency,
+  type Page,
+  type Vehicle,
+  type VehicleCatalogItem,
+  type VehicleStatus,
+} from '@rentflow/shared';
+import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
+import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import {
   AppError,
   isCheckViolation,
@@ -91,12 +100,108 @@ function translateVehicleError(error: unknown): never {
 export async function listVehicles(
   db: RentFlowDatabase,
   status?: VehicleStatus,
-): Promise<Vehicle[]> {
-  const query = db.select().from(vehicles).orderBy(desc(vehicles.createdAt));
-  const rows = status
-    ? await query.where(eq(vehicles.status, status))
-    : await query;
-  return rows.map(toVehicle);
+  page?: PageBounds,
+): Promise<Vehicle[] | Page<Vehicle>> {
+  const where = status ? eq(vehicles.status, status) : undefined;
+  if (!page) {
+    const rows = await db
+      .select()
+      .from(vehicles)
+      .where(where)
+      .orderBy(desc(vehicles.createdAt));
+    return rows.map(toVehicle);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(vehicles)
+    .where(where);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count vehicles');
+  }
+  const rows = await db
+    .select()
+    .from(vehicles)
+    .where(where)
+    .orderBy(desc(vehicles.createdAt))
+    .limit(page.pageSize)
+    .offset((page.page - 1) * page.pageSize);
+  return pageResult(rows.map(toVehicle), page, rowTotal(counted.total));
+}
+
+function containsPattern(value: string): string {
+  return `%${value.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
+function integerCount(value: unknown): number {
+  if (typeof value === 'number' && Number.isInteger(value)) return value;
+  if (typeof value === 'string' && /^\d+$/.test(value)) return Number(value);
+  throw new AppError(500, 'INTERNAL_ERROR', 'Could not count vehicles');
+}
+
+export async function listVehicleCatalog(
+  db: RentFlowDatabase,
+  input: {
+    q?: string;
+    categoryId?: string;
+    page?: string;
+    pageSize?: string;
+  },
+): Promise<Page<VehicleCatalogItem>> {
+  const page = input.page ? Number(input.page) : defaultPage;
+  const pageSize = input.pageSize ? Number(input.pageSize) : defaultPageSize;
+  const needle = input.q?.trim() ?? '';
+  const filters = [eq(vehicles.status, 'AVAILABLE')];
+  if (input.categoryId) {
+    filters.push(eq(vehicles.categoryId, input.categoryId));
+  }
+  if (needle) {
+    const pattern = containsPattern(needle);
+    const match = or(
+      ilike(vehicles.brand, pattern),
+      ilike(vehicles.model, pattern),
+      ilike(vehicleCategories.name, pattern),
+    );
+    if (!match) {
+      throw new AppError(500, 'INTERNAL_ERROR', 'Could not search vehicles');
+    }
+    filters.push(match);
+  }
+  const where = and(...filters);
+  if (!where) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not list vehicles');
+  }
+
+  const [counted] = await db
+    .select({ value: sql<number>`cast(count(*) as integer)` })
+    .from(vehicles)
+    .innerJoin(vehicleCategories, eq(vehicles.categoryId, vehicleCategories.id))
+    .where(where);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count vehicles');
+  }
+
+  const rows = await db
+    .select({
+      vehicle: vehicles,
+      categoryName: vehicleCategories.name,
+    })
+    .from(vehicles)
+    .innerJoin(vehicleCategories, eq(vehicles.categoryId, vehicleCategories.id))
+    .where(where)
+    .orderBy(desc(vehicles.createdAt), desc(vehicles.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  return {
+    items: rows.map((row) => ({
+      ...toVehicle(row.vehicle),
+      categoryName: row.categoryName,
+    })),
+    page,
+    pageSize,
+    total: integerCount(counted.value),
+  };
 }
 
 export async function getVehicle(

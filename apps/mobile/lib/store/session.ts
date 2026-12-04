@@ -11,6 +11,11 @@ type SessionState = {
   locale: AppLocale;
   notificationsEnabled: boolean;
   hydrate: (token: string | null) => void;
+  setSession: (session: {
+    token: string;
+    userId: string;
+    role: UserRole;
+  }) => void;
   setLocale: (locale: AppLocale) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   clearSession: () => void;
@@ -24,6 +29,12 @@ export const useSessionStore = create<SessionState>((set) => ({
   locale: 'es',
   notificationsEnabled: true,
   hydrate: (token) => set({ ready: true, token }),
+  setSession: (session) =>
+    set({
+      token: session.token,
+      userId: session.userId,
+      role: session.role,
+    }),
   setLocale: (locale) => set({ locale }),
   setNotificationsEnabled: (notificationsEnabled) =>
     set({ notificationsEnabled }),

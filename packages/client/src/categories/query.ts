@@ -1,23 +1,81 @@
-import type { VehicleCategory } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Page, VehicleCategory } from '@rentflow/shared';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useRentflowClient, type MutationHandlers } from '../client.js';
-import { deleteCategory, listCategories, saveCategory } from './api.js';
+import {
+  deleteCategory,
+  listActiveCategories,
+  listCategories,
+  saveCategory,
+} from './api.js';
 import type { CategorySave } from './interface.js';
 
 export const categoryKeys = {
   list: ['vehicle-categories'] as const,
+  active: ['vehicle-categories', 'active'] as const,
 };
+
+export function useActiveCategories() {
+  const client = useRentflowClient();
+  return useQuery({
+    queryKey: categoryKeys.active,
+    queryFn: () => listActiveCategories(client),
+  });
+}
 
 type QueryOptions = {
   enabled?: boolean;
+  page?: number;
+  pageSize?: number;
 };
 
-export function useCategories(options?: QueryOptions) {
+export function useCategories(options?: {
+  enabled?: boolean;
+}): UseQueryResult<VehicleCategory[]>;
+export function useCategories(
+  options:
+    | { enabled?: boolean; page: number; pageSize?: number }
+    | { enabled?: boolean; page?: number; pageSize: number },
+): UseQueryResult<Page<VehicleCategory>>;
+export function useCategories(
+  options?: QueryOptions,
+): UseQueryResult<VehicleCategory[] | Page<VehicleCategory>> {
   const client = useRentflowClient();
-  return useQuery({
-    queryKey: categoryKeys.list,
-    queryFn: () => listCategories(client),
+  const paged = options?.page !== undefined || options?.pageSize !== undefined;
+  return useQuery<VehicleCategory[] | Page<VehicleCategory>>({
+    queryKey: paged
+      ? ([
+          ...categoryKeys.list,
+          options?.page ?? 'all',
+          options?.pageSize ?? 'all',
+        ] as const)
+      : categoryKeys.list,
+    queryFn: () => {
+      if (
+        !options ||
+        (options.page === undefined && options.pageSize === undefined)
+      ) {
+        return listCategories(client);
+      }
+      if (options.page !== undefined && options.pageSize !== undefined) {
+        return listCategories(client, {
+          page: options.page,
+          pageSize: options.pageSize,
+        });
+      }
+      if (options.page !== undefined) {
+        return listCategories(client, { page: options.page });
+      }
+      if (options.pageSize === undefined) {
+        throw new Error('pageSize is required');
+      }
+      return listCategories(client, { pageSize: options.pageSize });
+    },
     ...(options?.enabled !== undefined ? { enabled: options.enabled } : {}),
   });
 }

@@ -1,4 +1,4 @@
-import type { Reservation } from '@rentflow/shared';
+import type { Page, Reservation } from '@rentflow/shared';
 import { queryString, type RentflowClient } from '../client.js';
 import type {
   ReservationFilter,
@@ -8,11 +8,23 @@ import type {
 export function listReservations(
   client: RentflowClient,
   filter?: ReservationFilter,
-): Promise<Reservation[]> {
-  return client.request<Reservation[]>(
+): Promise<Reservation[]>;
+export function listReservations(
+  client: RentflowClient,
+  filter: ReservationFilter &
+    ({ page: number; pageSize?: number } | { page?: number; pageSize: number }),
+): Promise<Page<Reservation>>;
+export function listReservations(
+  client: RentflowClient,
+  filter?: ReservationFilter & { page?: number; pageSize?: number },
+): Promise<Reservation[] | Page<Reservation>> {
+  return client.request<Reservation[] | Page<Reservation>>(
     `/api/v1/reservations${queryString({
       status: filter?.status,
       userId: filter?.userId,
+      page: filter?.page === undefined ? undefined : String(filter.page),
+      pageSize:
+        filter?.pageSize === undefined ? undefined : String(filter.pageSize),
     })}`,
   );
 }

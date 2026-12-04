@@ -1,11 +1,37 @@
-import type { VehicleCategory } from '@rentflow/shared';
-import type { RentflowClient } from '../client.js';
+import type {
+  ActiveVehicleCategory,
+  Page,
+  VehicleCategory,
+} from '@rentflow/shared';
+import { queryString, type RentflowClient } from '../client.js';
 import type { CategorySave, CategoryWrite } from './interface.js';
 
+export function listActiveCategories(
+  client: RentflowClient,
+): Promise<ActiveVehicleCategory[]> {
+  return client.request<ActiveVehicleCategory[]>(
+    '/api/v1/vehicle-categories/active',
+  );
+}
+
+export function listCategories(client: RentflowClient): Promise<VehicleCategory[]>;
 export function listCategories(
   client: RentflowClient,
-): Promise<VehicleCategory[]> {
-  return client.request<VehicleCategory[]>('/api/v1/vehicle-categories');
+  query:
+    | { page: number; pageSize?: number }
+    | { page?: number; pageSize: number },
+): Promise<Page<VehicleCategory>>;
+export function listCategories(
+  client: RentflowClient,
+  query?: { page?: number; pageSize?: number },
+): Promise<VehicleCategory[] | Page<VehicleCategory>> {
+  return client.request<VehicleCategory[] | Page<VehicleCategory>>(
+    `/api/v1/vehicle-categories${queryString({
+      page: query?.page === undefined ? undefined : String(query.page),
+      pageSize:
+        query?.pageSize === undefined ? undefined : String(query.pageSize),
+    })}`,
+  );
 }
 
 export function createCategory(

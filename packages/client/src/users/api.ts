@@ -1,5 +1,10 @@
-import type { PublicUser } from '@rentflow/shared';
-import { formBody, type RentflowClient, type UploadFile } from '../client.js';
+import type { Page, PublicUser } from '@rentflow/shared';
+import {
+  formBody,
+  queryString,
+  type RentflowClient,
+  type UploadFile,
+} from '../client.js';
 import type {
   PasswordChange,
   ProfileUpdate,
@@ -32,8 +37,24 @@ export function changePassword(
   );
 }
 
-export function listUsers(client: RentflowClient): Promise<PublicUser[]> {
-  return client.request<PublicUser[]>('/api/v1/users');
+export function listUsers(client: RentflowClient): Promise<PublicUser[]>;
+export function listUsers(
+  client: RentflowClient,
+  query:
+    | { page: number; pageSize?: number }
+    | { page?: number; pageSize: number },
+): Promise<Page<PublicUser>>;
+export function listUsers(
+  client: RentflowClient,
+  query?: { page?: number; pageSize?: number },
+): Promise<PublicUser[] | Page<PublicUser>> {
+  return client.request<PublicUser[] | Page<PublicUser>>(
+    `/api/v1/users${queryString({
+      page: query?.page === undefined ? undefined : String(query.page),
+      pageSize:
+        query?.pageSize === undefined ? undefined : String(query.pageSize),
+    })}`,
+  );
 }
 
 export function createUser(

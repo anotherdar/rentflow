@@ -1,8 +1,16 @@
 import { users, type RentFlowDatabase } from '@rentflow/database';
-import type { PublicUser, UserRole } from '@rentflow/shared';
+import type { Page, PublicUser, UserRole } from '@rentflow/shared';
 import { Type } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
+import {
+  listBody,
+  pageQueryFields,
+  pageResult,
+  readPage,
+  rowTotal,
+  type PageBounds,
+} from '../../pagination.js';
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
@@ -30,9 +38,28 @@ import {
   type ManagedUserInput,
 } from './service.js';
 
-async function listUsers(db: RentFlowDatabase): Promise<PublicUser[]> {
-  const rows = await db.select().from(users).orderBy(desc(users.createdAt));
-  return rows.map(toPublicUser);
+async function listUsers(
+  db: RentFlowDatabase,
+  page?: PageBounds,
+): Promise<PublicUser[] | Page<PublicUser>> {
+  if (!page) {
+    const rows = await db.select().from(users).orderBy(desc(users.createdAt));
+    return rows.map(toPublicUser);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(users);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count users');
+  }
+  const rows = await db
+    .select()
+    .from(users)
+    .orderBy(desc(users.createdAt))
+    .limit(page.pageSize)
+    .offset((page.page - 1) * page.pageSize);
+  return pageResult(rows.map(toPublicUser), page, rowTotal(counted.total));
 }
 
 async function getUser(db: RentFlowDatabase, id: string): Promise<PublicUser> {
@@ -228,10 +255,13 @@ export function registerUserRoutes(app: AppInstance): void {
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
-        response: { 200: Type.Array(PublicUserSchema) },
+        querystring: Type.Object(pageQueryFields, {
+          additionalProperties: false,
+        }),
+        response: { 200: listBody(PublicUserSchema) },
       },
     },
-    async () => listUsers(app.db),
+    async (request) => listUsers(app.db, readPage(request.query)),
   );
 
   app.get(

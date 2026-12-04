@@ -15,6 +15,7 @@ export type {
   VehicleCategoryStatus,
   VehicleStatus,
 } from './domain.js';
+export { defaultPage, defaultPageSize, maxPageSize } from './models.js';
 export {
   calculateTotalCost,
   parseIsoDate,
@@ -27,10 +28,13 @@ export type {
   AuthResult,
   Contract,
   ContractSummary,
+  ActiveVehicleCategory,
+  Page,
   PublicUser,
   Reservation,
   ReservationVehicle,
   Vehicle,
+  VehicleCatalogItem,
   VehicleCategory,
 } from './models.js';
 

@@ -14,9 +14,11 @@ export function ProfileScreen() {
   const { t } = useTranslation();
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <View className="gap-gutter-xl px-page-margin pb-gutter-xl pt-gutter-xl">
-        <View className="items-center gap-gutter-md pt-gutter-sm">
+    <Screen
+      edges={['top', 'left', 'right']}
+      tab="profile"
+      header={
+        <View className="items-center gap-gutter-md bg-surface px-page-margin pb-gutter-lg pt-gutter-xl">
           <Avatar
             className="h-20 w-20 border border-surface-container-high bg-surface-container"
             alt={t('profile.verified')}
@@ -39,6 +41,9 @@ export function ProfileScreen() {
             </Text>
           </Badge>
         </View>
+      }
+    >
+      <View className="gap-gutter-xl px-page-margin pb-gutter-xl">
         <View className="gap-gutter-sm">
           <Text className="px-gutter-xs font-label text-label-md text-on-surface-variant">
             {t('profile.details')}

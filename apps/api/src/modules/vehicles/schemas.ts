@@ -47,8 +47,36 @@ export const UpdateVehicleBodySchema = Type.Object(
 export const VehicleListQuerySchema = Type.Object(
   {
     status: Type.Optional(VehicleStatusSchema),
+    page: Type.Optional(Type.String({ pattern: '^[1-9]\\d*$' })),
+    pageSize: Type.Optional(
+      Type.String({ pattern: '^(?:[1-9]|[1-9]\\d|100)$' }),
+    ),
   },
   { additionalProperties: false },
 );
+
+export const VehicleCatalogQuerySchema = Type.Object(
+  {
+    q: Type.Optional(Type.String({ maxLength: 80 })),
+    categoryId: Type.Optional(Type.String({ minLength: 1 })),
+    page: Type.Optional(Type.String({ pattern: '^[1-9]\\d*$' })),
+    pageSize: Type.Optional(
+      Type.String({ pattern: '^(?:[1-9]|[1-9]\\d|100)$' }),
+    ),
+  },
+  { additionalProperties: false },
+);
+
+export const VehicleCatalogPageSchema = Type.Object({
+  items: Type.Array(
+    Type.Composite([
+      VehicleSchema,
+      Type.Object({ categoryName: Type.String() }),
+    ]),
+  ),
+  page: Type.Integer({ minimum: 1 }),
+  pageSize: Type.Integer({ minimum: 1, maximum: 100 }),
+  total: Type.Integer({ minimum: 0 }),
+});
 
 export { VehicleSchema };

@@ -36,3 +36,28 @@ it('lists by status and patches the reservation status', async () => {
     status: 'ACTIVE',
   });
 });
+
+it('requests a reservation page', async () => {
+  const calls: string[] = [];
+  const page = { items: [], page: 2, pageSize: 5, total: 3 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(JSON.stringify(page), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  const result = await listReservations(client, { page: 2, pageSize: 5 });
+  expect(calls[0]).toBe(
+    'http://localhost:3001/api/v1/reservations?page=2&pageSize=5',
+  );
+  expect(result).toEqual(page);
+});

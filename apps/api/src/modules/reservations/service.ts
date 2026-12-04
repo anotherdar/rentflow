@@ -10,10 +10,12 @@ import {
   utcToday,
   validateReservationDates,
   type Currency,
+  type Page,
   type Reservation,
   type ReservationStatus,
 } from '@rentflow/shared';
-import { and, desc, eq, gt, inArray, lt } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, lt, sql } from 'drizzle-orm';
+import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 import { AppError } from '../../errors.js';
 
 const reservationColumns = {
@@ -103,19 +105,46 @@ async function requireReservation(
   return reservation;
 }
 
-export async function listReservations(
-  db: RentFlowDatabase,
-  filter: { userId?: string; status?: ReservationStatus },
-): Promise<Reservation[]> {
+function reservationWhere(filter: {
+  userId?: string;
+  status?: ReservationStatus;
+}) {
   const conditions = [];
   if (filter.userId) conditions.push(eq(reservations.userId, filter.userId));
   if (filter.status) conditions.push(eq(reservations.status, filter.status));
+  if (conditions.length === 0) return undefined;
+  return and(...conditions);
+}
 
+export async function listReservations(
+  db: RentFlowDatabase,
+  filter: { userId?: string; status?: ReservationStatus; page?: PageBounds },
+): Promise<Reservation[] | Page<Reservation>> {
+  const where = reservationWhere(filter);
+  if (!filter.page) {
+    const rows = await reservationQuery(db)
+      .where(where)
+      .orderBy(desc(reservations.createdAt));
+    return rows.map(mapReservation);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(reservations)
+    .where(where);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count reservations');
+  }
   const rows = await reservationQuery(db)
-    .where(conditions.length > 0 ? and(...conditions) : undefined)
-    .orderBy(desc(reservations.createdAt));
-
-  return rows.map(mapReservation);
+    .where(where)
+    .orderBy(desc(reservations.createdAt))
+    .limit(filter.page.pageSize)
+    .offset((filter.page.page - 1) * filter.page.pageSize);
+  return pageResult(
+    rows.map(mapReservation),
+    filter.page,
+    rowTotal(counted.total),
+  );
 }
 
 export async function createReservation(

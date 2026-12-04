@@ -4,9 +4,15 @@ import {
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
-import type { VehicleCategory, VehicleCategoryStatus } from '@rentflow/shared';
+import type {
+  ActiveVehicleCategory,
+  Page,
+  VehicleCategory,
+  VehicleCategoryStatus,
+} from '@rentflow/shared';
 import { asc, eq, sql } from 'drizzle-orm';
 import { AppError, isCheckViolation, isUniqueViolation } from '../../errors.js';
+import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 
 type CategoryInput = {
   name?: string;
@@ -77,10 +83,21 @@ function integerCount(value: unknown): number {
   );
 }
 
-export async function listVehicleCategories(
+export async function listActiveVehicleCategories(
   db: RentFlowDatabase,
-): Promise<VehicleCategory[]> {
-  const rows = await db
+): Promise<ActiveVehicleCategory[]> {
+  return db
+    .select({
+      id: vehicleCategories.id,
+      name: vehicleCategories.name,
+    })
+    .from(vehicleCategories)
+    .where(eq(vehicleCategories.status, 'ACTIVE'))
+    .orderBy(asc(vehicleCategories.name));
+}
+
+function categoryRows(db: RentFlowDatabase) {
+  return db
     .select({
       id: vehicleCategories.id,
       name: vehicleCategories.name,
@@ -99,15 +116,45 @@ export async function listVehicleCategories(
       vehicleCategories.createdAt,
     )
     .orderBy(asc(vehicleCategories.name));
+}
 
-  return rows.map((row) => ({
+function toCategory(row: {
+  id: string;
+  name: string;
+  description: string;
+  status: VehicleCategoryStatus;
+  createdAt: string;
+  vehicleCount: number;
+}): VehicleCategory {
+  return {
     id: row.id,
     name: row.name,
     description: row.description,
     status: row.status,
     createdAt: row.createdAt,
     vehicleCount: integerCount(row.vehicleCount),
-  }));
+  };
+}
+
+export async function listVehicleCategories(
+  db: RentFlowDatabase,
+  page?: PageBounds,
+): Promise<VehicleCategory[] | Page<VehicleCategory>> {
+  if (!page) {
+    const rows = await categoryRows(db);
+    return rows.map(toCategory);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(vehicleCategories);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count categories');
+  }
+  const rows = await categoryRows(db)
+    .limit(page.pageSize)
+    .offset((page.page - 1) * page.pageSize);
+  return pageResult(rows.map(toCategory), page, rowTotal(counted.total));
 }
 
 export async function createVehicleCategory(

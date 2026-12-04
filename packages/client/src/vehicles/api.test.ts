@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRentflowClient } from '../client.js';
-import { createVehicle, listVehicles } from './api.js';
+import { createVehicle, listVehicleCatalog, listVehicles } from './api.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -34,7 +34,8 @@ it('filters vehicles and posts JSON when there is no photo', async () => {
     getToken: () => 'token-1',
     onUnauthorized: () => undefined,
   });
-  await listVehicles(client, 'AVAILABLE');
+  const listed = await listVehicles(client, { status: 'AVAILABLE' });
+  expect(listed).toEqual([]);
   await createVehicle(client, { ...vehicle, imageUrl: null });
   expect(calls[0]?.url).toBe(
     'http://localhost:3001/api/v1/vehicles?status=AVAILABLE',
@@ -46,6 +47,63 @@ it('filters vehicles and posts JSON when there is no photo', async () => {
     imageUrl: null,
     dailyRate: 5000,
   });
+});
+
+it('requests a vehicle page', async () => {
+  const calls: string[] = [];
+  const page = { items: [], page: 2, pageSize: 5, total: 0 };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(JSON.stringify(page), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  const result = await listVehicles(client, {
+    status: 'AVAILABLE',
+    page: 2,
+    pageSize: 5,
+  });
+  expect(calls[0]).toBe(
+    'http://localhost:3001/api/v1/vehicles?status=AVAILABLE&page=2&pageSize=5',
+  );
+  expect(result).toEqual(page);
+});
+
+it('requests a catalog page with search, category, and page', async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(
+        JSON.stringify({ items: [], page: 2, pageSize: 12, total: 0 }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => null,
+    onUnauthorized: () => undefined,
+  });
+  await listVehicleCatalog(client, {
+    q: 'yaris',
+    categoryId: 'cat-1',
+    page: 2,
+    pageSize: 12,
+  });
+  expect(calls[0]).toBe(
+    'http://localhost:3001/api/v1/vehicles/catalog?q=yaris&categoryId=cat-1&page=2&pageSize=12',
+  );
 });
 
 it('sends a photo as form data without forcing the content type', async () => {

@@ -1,4 +1,9 @@
-import type { Vehicle, VehicleStatus } from '@rentflow/shared';
+import type {
+  Page,
+  Vehicle,
+  VehicleCatalogItem,
+  VehicleStatus,
+} from '@rentflow/shared';
 import {
   formBody,
   queryString,
@@ -7,12 +12,62 @@ import {
 } from '../client.js';
 import type { VehicleCreate, VehicleWrite } from './interface.js';
 
+export type VehicleCatalogQuery = {
+  q?: string;
+  categoryId?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export function listVehicleCatalog(
+  client: RentflowClient,
+  query: VehicleCatalogQuery = {},
+): Promise<Page<VehicleCatalogItem>> {
+  return client.request<Page<VehicleCatalogItem>>(
+    `/api/v1/vehicles/catalog${queryString({
+      q: query.q,
+      categoryId: query.categoryId,
+      page: query.page === undefined ? undefined : String(query.page),
+      pageSize:
+        query.pageSize === undefined ? undefined : String(query.pageSize),
+    })}`,
+  );
+}
+
+export function getVehicle(
+  client: RentflowClient,
+  id: string,
+): Promise<Vehicle> {
+  return client.request<Vehicle>(`/api/v1/vehicles/${encodeURIComponent(id)}`);
+}
+
+export type VehicleListQuery = {
+  status?: VehicleStatus;
+  page?: number;
+  pageSize?: number;
+};
+
 export function listVehicles(
   client: RentflowClient,
-  status?: VehicleStatus,
-): Promise<Vehicle[]> {
-  return client.request<Vehicle[]>(
-    `/api/v1/vehicles${queryString({ status })}`,
+  query?: { status?: VehicleStatus },
+): Promise<Vehicle[]>;
+export function listVehicles(
+  client: RentflowClient,
+  query:
+    | { status?: VehicleStatus; page: number; pageSize?: number }
+    | { status?: VehicleStatus; page?: number; pageSize: number },
+): Promise<Page<Vehicle>>;
+export function listVehicles(
+  client: RentflowClient,
+  query?: VehicleListQuery,
+): Promise<Vehicle[] | Page<Vehicle>> {
+  return client.request<Vehicle[] | Page<Vehicle>>(
+    `/api/v1/vehicles${queryString({
+      status: query?.status,
+      page: query?.page === undefined ? undefined : String(query.page),
+      pageSize:
+        query?.pageSize === undefined ? undefined : String(query.pageSize),
+    })}`,
   );
 }
 

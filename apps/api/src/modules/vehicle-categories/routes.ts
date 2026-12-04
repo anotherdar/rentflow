@@ -1,8 +1,10 @@
 import { Type } from '@sinclair/typebox';
+import { listBody, pageQueryFields, readPage } from '../../pagination.js';
 import type { AppInstance } from '../../types.js';
 import { requireRoles } from '../../plugins/auth.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
+  ActiveVehicleCategorySchema,
   CreateVehicleCategoryBodySchema,
   UpdateVehicleCategoryBodySchema,
   VehicleCategorySchema,
@@ -10,11 +12,23 @@ import {
 import {
   createVehicleCategory,
   deleteVehicleCategory,
+  listActiveVehicleCategories,
   listVehicleCategories,
   updateVehicleCategory,
 } from './service.js';
 
 export function registerVehicleCategoryRoutes(app: AppInstance): void {
+  app.get(
+    '/vehicle-categories/active',
+    {
+      schema: {
+        tags: ['vehicle-categories'],
+        response: { 200: Type.Array(ActiveVehicleCategorySchema) },
+      },
+    },
+    async () => listActiveVehicleCategories(app.db),
+  );
+
   app.get(
     '/vehicle-categories',
     {
@@ -22,10 +36,11 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       schema: {
         tags: ['vehicle-categories'],
         security: [{ bearerAuth: [] }],
-        response: { 200: Type.Array(VehicleCategorySchema) },
+        querystring: Type.Object(pageQueryFields, { additionalProperties: false }),
+        response: { 200: listBody(VehicleCategorySchema) },
       },
     },
-    async () => listVehicleCategories(app.db),
+    async (request) => listVehicleCategories(app.db, readPage(request.query)),
   );
 
   app.post(

@@ -1,108 +1,168 @@
+import type { Vehicle } from '@rentflow/shared';
+import { useMediaUrl, useVehicle } from '@rentflow/client';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, TextInput, View } from 'react-native';
+import { Image, Pressable, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import {
   formatCents,
   useReservationDraft,
 } from '@/features/reservations/use-reservation-draft';
-import { vehicleById } from '@/features/vehicles/placeholders';
+
+function vehicleParam(value: string | string[] | undefined) {
+  if (typeof value === 'string' && value) return value;
+  if (Array.isArray(value) && value[0]) return value[0];
+  return undefined;
+}
 
 export function ReservationScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
-  const vehicle = vehicleById(params.id ?? params.vehicleId);
+  const vehicleId = vehicleParam(params.vehicleId) ?? vehicleParam(params.id);
+  const vehicle = useVehicle(vehicleId);
+  const header = <ReservationHeader />;
+
+  if (!vehicleId || vehicle.isError) {
+    return (
+      <Screen header={header}>
+        <View className="px-page-margin py-gutter-xl">
+          <Text className="font-body text-body-md text-on-surface-variant">
+            {t('reservation.missing')}
+          </Text>
+        </View>
+      </Screen>
+    );
+  }
+
+  if (!vehicle.data) {
+    return (
+      <Screen header={header}>
+        <View className="px-page-margin py-gutter-xl">
+          <Skeleton className="h-28 w-full rounded-md bg-surface-container-high" />
+        </View>
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen header={header}>
+      <ReservationBody vehicle={vehicle.data} />
+    </Screen>
+  );
+}
+
+function ReservationHeader() {
+  const { t } = useTranslation();
+
+  return (
+    <View className="bg-surface px-page-margin pb-gutter-md pt-gutter-xl">
+      <View className="flex-row items-center gap-gutter-md">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('reservation.back')}
+          onPress={() => router.back()}
+          className="h-10 w-10 items-center justify-center rounded border border-outline-variant bg-surface-container"
+        >
+          <MaterialIcons name="arrow-back" size={22} color="#FFFFFF" />
+        </Pressable>
+        <Text className="font-display text-headline-md text-on-surface">
+          {t('reservation.title')}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation();
+  const mediaUrl = useMediaUrl();
+  const imageUrl = mediaUrl(vehicle.imageUrl);
   const draft = useReservationDraft(vehicle.dailyRate);
   const days = draft.dates.ok ? draft.dates.days : 0;
   const rate = formatCents(vehicle.dailyRate);
 
   return (
-    <Screen>
-      <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
-        <View className="gap-gutter-xl">
-          <View className="flex-row items-center gap-gutter-md">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('reservation.back')}
-              onPress={() => router.back()}
-              className="h-10 w-10 items-center justify-center rounded border border-outline-variant bg-surface-container"
-            >
-              <MaterialIcons name="arrow-back" size={22} color="#FFFFFF" />
-            </Pressable>
-            <Text className="font-display text-headline-md text-on-surface">
-              {t('reservation.title')}
+    <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
+      <View className="gap-gutter-xl">
+        <Card className="flex-row items-center gap-gutter-md rounded-md border-outline-variant bg-surface-container p-gutter-md py-gutter-md shadow-none">
+          {imageUrl ? (
+            <Image
+              accessibilityIgnoresInvertColors
+              source={{ uri: imageUrl }}
+              resizeMode="cover"
+              style={{ width: 112, height: 80, borderRadius: 4 }}
+            />
+          ) : (
+            <View className="h-20 w-28 rounded bg-surface-container-high" />
+          )}
+          <View className="flex-1 gap-gutter-xs">
+            <Text className="font-title text-title-md text-on-surface">
+              {vehicle.brand} {vehicle.model}
+            </Text>
+            <Text className="font-body text-body-sm text-on-surface-variant">
+              {vehicle.year}
+            </Text>
+            <Text className="font-title text-title-md text-primary">
+              {rate}
+              <Text className="font-body text-body-sm text-on-surface-variant">
+                {t('catalog.perDay')}
+              </Text>
             </Text>
           </View>
-          <Card className="flex-row items-center gap-gutter-md rounded-md border-outline-variant bg-surface-container p-gutter-md py-gutter-md shadow-none">
-            <View className="h-20 w-28 rounded bg-surface-container-high" />
-            <View className="flex-1 gap-gutter-xs">
+        </Card>
+        <View className="gap-gutter-md">
+          <Text className="font-title text-title-md text-on-surface">
+            {t('reservation.dates')}
+          </Text>
+          <View className="flex-row gap-gutter-md">
+            <DateField
+              label={t('reservation.start')}
+              value={draft.startDate}
+              onChangeText={draft.setStartDate}
+            />
+            <DateField
+              label={t('reservation.end')}
+              value={draft.endDate}
+              onChangeText={draft.setEndDate}
+            />
+          </View>
+          <DateError reason={draft.dates.ok ? null : draft.dates.reason} />
+        </View>
+        <View className="gap-gutter-md">
+          <Text className="font-title text-title-md text-on-surface">
+            {t('reservation.breakdown')}
+          </Text>
+          <Card className="gap-gutter-md rounded-md border-outline-variant bg-surface-container p-gutter-lg py-gutter-lg shadow-none">
+            <CostRow label={t('reservation.dailyRate')} value={rate} />
+            <CostRow
+              label={t('reservation.duration')}
+              value={t('reservation.days', { count: days })}
+            />
+            <CostRow
+              label={t('reservation.formula', { count: days, rate })}
+              value={draft.total === null ? '—' : formatCents(draft.total)}
+            />
+            <View className="flex-row items-center justify-between border-t border-outline-variant pt-gutter-md">
               <Text className="font-title text-title-md text-on-surface">
-                {vehicle.name}
+                {t('reservation.total')}
               </Text>
-              <Text className="font-body text-body-sm text-on-surface-variant">
-                {vehicle.year} · {t(`catalog.${vehicle.category}`)}
-              </Text>
-              <Text className="font-title text-title-md text-primary">
-                {rate}
-                <Text className="font-body text-body-sm text-on-surface-variant">
-                  {t('catalog.perDay')}
-                </Text>
+              <Text className="font-headline text-headline-md text-primary">
+                {draft.total === null ? '—' : formatCents(draft.total)}
               </Text>
             </View>
           </Card>
-          <View className="gap-gutter-md">
-            <Text className="font-title text-title-md text-on-surface">
-              {t('reservation.dates')}
-            </Text>
-            <View className="flex-row gap-gutter-md">
-              <DateField
-                label={t('reservation.start')}
-                value={draft.startDate}
-                onChangeText={draft.setStartDate}
-              />
-              <DateField
-                label={t('reservation.end')}
-                value={draft.endDate}
-                onChangeText={draft.setEndDate}
-              />
-            </View>
-            <DateError reason={draft.dates.ok ? null : draft.dates.reason} />
-          </View>
-          <View className="gap-gutter-md">
-            <Text className="font-title text-title-md text-on-surface">
-              {t('reservation.breakdown')}
-            </Text>
-            <Card className="gap-gutter-md rounded-md border-outline-variant bg-surface-container p-gutter-lg py-gutter-lg shadow-none">
-              <CostRow label={t('reservation.dailyRate')} value={rate} />
-              <CostRow
-                label={t('reservation.duration')}
-                value={t('reservation.days', { count: days })}
-              />
-              <CostRow
-                label={t('reservation.formula', { count: days, rate })}
-                value={draft.total === null ? '—' : formatCents(draft.total)}
-              />
-              <View className="flex-row items-center justify-between border-t border-outline-variant pt-gutter-md">
-                <Text className="font-title text-title-md text-on-surface">
-                  {t('reservation.total')}
-                </Text>
-                <Text className="font-headline text-headline-md text-primary">
-                  {draft.total === null ? '—' : formatCents(draft.total)}
-                </Text>
-              </View>
-            </Card>
-          </View>
-        </View>
-        <View className="pb-gutter-md">
-          <PrimaryButton label={t('reservation.confirm')} />
         </View>
       </View>
-    </Screen>
+      <View className="pb-gutter-md">
+        <PrimaryButton label={t('reservation.confirm')} />
+      </View>
+    </View>
   );
 }
 

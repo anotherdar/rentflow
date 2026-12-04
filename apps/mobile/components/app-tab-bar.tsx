@@ -9,6 +9,7 @@ import Animated, {
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/ui/text';
 import { motionDuration, stateChange } from '@/lib/motion';
+import { scrollTabToTop } from '@/lib/tab-scroll';
 
 const tabs = [
   { name: 'explore', icon: 'directions-car' },
@@ -42,6 +43,10 @@ export function AppTabBar({ state, navigateToTab }: AppTabBarProps) {
               selected={selected}
               onPress={() => {
                 if (!route) return;
+                if (selected) {
+                  scrollTabToTop(tab.name);
+                  return;
+                }
                 navigateToTab(route.key);
               }}
             />

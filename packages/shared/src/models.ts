@@ -44,6 +44,26 @@ export type Vehicle = {
   createdAt: string;
 };
 
+export type VehicleCatalogItem = Vehicle & {
+  categoryName: string;
+};
+
+export type Page<T> = {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export const defaultPage = 1;
+export const defaultPageSize = 20;
+export const maxPageSize = 100;
+
+export type ActiveVehicleCategory = {
+  id: string;
+  name: string;
+};
+
 export type ReservationVehicle = {
   licensePlate: string;
   brand: string;

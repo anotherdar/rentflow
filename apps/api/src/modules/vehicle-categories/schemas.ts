@@ -23,6 +23,11 @@ export const CreateVehicleCategoryBodySchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const ActiveVehicleCategorySchema = Type.Object({
+  id: Type.String(),
+  name: Type.String(),
+});
+
 export const UpdateVehicleCategoryBodySchema = Type.Object(
   {
     name: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),

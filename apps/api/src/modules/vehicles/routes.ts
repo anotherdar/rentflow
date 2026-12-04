@@ -1,4 +1,4 @@
-import { Type, type Static } from '@sinclair/typebox';
+import type { Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import {
   currencies,
@@ -10,10 +10,13 @@ import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
 import { findStoredImage, writeStoredImage } from '../media/storage.js';
 import { requireRoles } from '../../plugins/auth.js';
+import { listBody, readPage } from '../../pagination.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
   CreateVehicleBodySchema,
   UpdateVehicleBodySchema,
+  VehicleCatalogPageSchema,
+  VehicleCatalogQuerySchema,
   VehicleListQuerySchema,
   VehicleSchema,
 } from './schemas.js';
@@ -21,6 +24,7 @@ import {
   createVehicle,
   deleteVehicle,
   getVehicle,
+  listVehicleCatalog,
   listVehicles,
   updateVehicle,
 } from './service.js';
@@ -93,10 +97,23 @@ export function registerVehicleRoutes(app: AppInstance): void {
       schema: {
         tags: ['vehicles'],
         querystring: VehicleListQuerySchema,
-        response: { 200: Type.Array(VehicleSchema) },
+        response: { 200: listBody(VehicleSchema) },
       },
     },
-    async (request) => listVehicles(app.db, request.query.status),
+    async (request) =>
+      listVehicles(app.db, request.query.status, readPage(request.query)),
+  );
+
+  app.get(
+    '/vehicles/catalog',
+    {
+      schema: {
+        tags: ['vehicles'],
+        querystring: VehicleCatalogQuerySchema,
+        response: { 200: VehicleCatalogPageSchema },
+      },
+    },
+    async (request) => listVehicleCatalog(app.db, request.query),
   );
 
   app.get(

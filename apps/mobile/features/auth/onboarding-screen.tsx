@@ -6,6 +6,7 @@ import { FadeSurface } from '@/components/motion/fade-surface';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 import { StatePressable } from '@/components/motion/state-pressable';
+import { OnboardingArt } from '@/features/auth/onboarding-art';
 import { useOnboarding } from '@/features/auth/use-onboarding';
 
 export function OnboardingScreen() {
@@ -38,9 +39,11 @@ export function OnboardingScreen() {
           shift={24}
           className="my-auto gap-gutter-xl py-gutter-xl"
         >
-          <View className="aspect-square max-h-72 items-center justify-center rounded-md border border-surface-container-high bg-surface-container p-gutter-xl">
-            <View className="h-16 w-40 rounded-md bg-on-surface" />
-            <View className="mt-gutter-md h-2 w-24 rounded-full bg-primary" />
+          <View className="aspect-square w-full max-w-72 self-center items-center justify-center rounded-md border border-surface-container-high bg-surface-container p-gutter-xl">
+            <OnboardingArt
+              slide={slide}
+              accessibilityLabel={t(`onboarding.slides.${slide}.title`)}
+            />
           </View>
           <View className="gap-gutter-md">
             <Text className="font-display text-display-lg-mobile text-on-surface">

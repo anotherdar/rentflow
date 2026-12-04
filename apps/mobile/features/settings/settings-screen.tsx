@@ -40,12 +40,19 @@ export function SettingsScreen() {
     locale === 'en' ? t('settings.english') : t('settings.spanish');
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <View className="flex-1 justify-between px-page-margin pb-gutter-xl pt-gutter-xl">
-        <View className="gap-gutter-xl">
+    <Screen
+      edges={['top', 'left', 'right']}
+      tab="settings"
+      header={
+        <View className="bg-surface px-page-margin pb-gutter-lg pt-gutter-xl">
           <Text className="font-display text-headline-lg text-on-surface">
             {t('settings.title')}
           </Text>
+        </View>
+      }
+    >
+      <View className="flex-1 justify-between px-page-margin pb-gutter-xl">
+        <View className="gap-gutter-xl">
           <Section title={t('settings.security')}>
             <Pressable
               onPress={() => router.push('/profile/password')}

@@ -5,7 +5,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from 'react-hook-form';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
@@ -44,7 +44,7 @@ export function AuthField<T extends FieldValues>({
           <Label className="font-label text-label-md text-on-surface-variant">
             {label}
           </Label>
-          <View className="justify-center">
+          <View className="h-12 flex-row items-center overflow-hidden rounded border border-surface-container-high bg-surface-container px-gutter-lg">
             <Input
               value={field.value}
               onChangeText={field.onChange}
@@ -56,14 +56,21 @@ export function AuthField<T extends FieldValues>({
               autoCapitalize={
                 keyboard === 'email-address' ? 'none' : 'sentences'
               }
-              className="h-auto rounded border-surface-container-high bg-surface-container px-gutter-lg py-gutter-md font-body text-body-lg text-on-surface shadow-none"
+              textAlignVertical="center"
+              underlineColorAndroid="transparent"
+              style={
+                Platform.OS === 'android'
+                  ? { height: 48, includeFontPadding: false, paddingVertical: 0 }
+                  : { height: 48, paddingVertical: 0 }
+              }
+              className="flex-1 border-0 bg-transparent p-0 font-body text-body-lg text-on-surface shadow-none"
             />
             {onToggle ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={toggleLabel}
                 onPress={onToggle}
-                className="absolute right-gutter-md p-gutter-xs"
+                className="ml-gutter-sm p-gutter-xs"
               >
                 <MaterialIcons
                   name={visible ? 'visibility-off' : 'visibility'}

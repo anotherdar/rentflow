@@ -56,7 +56,9 @@
     "emailInvalid": "Ingresa un correo válido",
     "passwordShort": "Mínimo 8 caracteres",
     "nameRequired": "Ingresa tu nombre",
-    "phoneRequired": "Ingresa tu teléfono"
+    "phoneRequired": "Ingresa tu teléfono",
+    "emailInUse": "Ese correo ya está registrado.",
+    "createFailed": "No se pudo crear la cuenta."
   },
   "tabs": {
     "explore": "Explorar",
@@ -75,7 +77,10 @@
     "compact": "Compacto",
     "perDay": "/día",
     "rent": "Rentar",
-    "empty": "Ningún vehículo coincide con la búsqueda."
+    "empty": "Ningún vehículo coincide con la búsqueda.",
+    "loadError": "No se pudieron cargar los vehículos.",
+    "categoriesError": "No se pudieron cargar las categorías.",
+    "retry": "Reintentar"
   },
   "reservation": {
     "title": "Reserva",
@@ -90,6 +95,7 @@
     "formula": "{{count}} días × {{rate}}/día",
     "total": "Total",
     "confirm": "Confirmar reserva",
+    "missing": "Ese vehículo no está disponible.",
     "invalidDate": "Usa fechas AAAA-MM-DD",
     "startPast": "El inicio es hoy o después",
     "endAfter": "El fin es al menos un día después"

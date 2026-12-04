@@ -14,9 +14,9 @@ export function PasswordScreen() {
   const errors = password.form.formState.errors;
 
   return (
-    <Screen>
-      <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
-        <View className="gap-gutter-xl">
+    <Screen
+      header={
+        <View className="bg-surface px-page-margin pb-gutter-md pt-gutter-xl">
           <View className="flex-row items-center gap-gutter-md">
             <Pressable
               accessibilityRole="button"
@@ -30,6 +30,11 @@ export function PasswordScreen() {
               {t('password.title')}
             </Text>
           </View>
+        </View>
+      }
+    >
+      <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
+        <View className="gap-gutter-xl">
           <View className="gap-gutter-lg">
             <AuthField
               control={password.form.control}

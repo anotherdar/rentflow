@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { reservations, users } from '@rentflow/database';
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
@@ -219,4 +222,99 @@ it('prevents overlapping reservations and lets admins approve or reject them', a
     payload: { vehicleId, startDate: '2030-09-01', endDate: '2030-09-02' },
   });
   expect(rebooked.statusCode).toBe(201);
+});
+
+it('pages reservations and keeps the status and owner filters', async () => {
+  const [client] = await app.db
+    .select()
+    .from(users)
+    .where(eq(users.email, 'client@rentflow.local'));
+  const [other] = await app.db
+    .select()
+    .from(users)
+    .where(eq(users.email, 'other@rentflow.local'));
+  if (!client || !other) throw new Error('users missing');
+  const vehicleId = await createVehicle();
+  await app.db.insert(reservations).values([
+    {
+      id: randomUUID(),
+      userId: client.id,
+      vehicleId,
+      startDate: '2031-01-01',
+      endDate: '2031-01-03',
+      totalCost: 9000,
+      currency: 'USD',
+      status: 'PENDING',
+      createdAt: '2031-01-01T00:00:00.000Z',
+    },
+    {
+      id: randomUUID(),
+      userId: client.id,
+      vehicleId,
+      startDate: '2031-02-01',
+      endDate: '2031-02-03',
+      totalCost: 9000,
+      currency: 'USD',
+      status: 'PENDING',
+      createdAt: '2031-02-01T00:00:00.000Z',
+    },
+    {
+      id: randomUUID(),
+      userId: other.id,
+      vehicleId,
+      startDate: '2031-03-01',
+      endDate: '2031-03-03',
+      totalCost: 9000,
+      currency: 'USD',
+      status: 'CANCELLED',
+      createdAt: '2031-03-01T00:00:00.000Z',
+    },
+  ]);
+
+  const all = await app.inject({
+    method: 'GET',
+    url: '/api/v1/reservations',
+    headers: bearer(adminToken),
+  });
+  expect(all.statusCode).toBe(200);
+  expect(all.json()).toHaveLength(3);
+
+  const pending = await app.inject({
+    method: 'GET',
+    url: '/api/v1/reservations?status=PENDING',
+    headers: bearer(adminToken),
+  });
+  expect(pending.json()).toHaveLength(2);
+
+  const first = await app.inject({
+    method: 'GET',
+    url: '/api/v1/reservations?status=PENDING&pageSize=1',
+    headers: bearer(adminToken),
+  });
+  expect(first.statusCode).toBe(200);
+  expect(first.json()).toMatchObject({ page: 1, pageSize: 1, total: 2 });
+  expect(first.json().items[0].status).toBe('PENDING');
+
+  const past = await app.inject({
+    method: 'GET',
+    url: '/api/v1/reservations?page=9&pageSize=1',
+    headers: bearer(adminToken),
+  });
+  expect(past.json()).toEqual({ items: [], page: 9, pageSize: 1, total: 3 });
+
+  const own = await app.inject({
+    method: 'GET',
+    url: '/api/v1/reservations?page=1',
+    headers: bearer(clientToken),
+  });
+  expect(own.json()).toMatchObject({ page: 1, pageSize: 20, total: 2 });
+  expect(own.json().items).toHaveLength(2);
+
+  const rejected = await app.inject({
+    method: 'GET',
+    url: '/api/v1/reservations?pageSize=101',
+    headers: bearer(adminToken),
+  });
+  expect(rejected.statusCode).toBe(400);
+  expect(rejected.json().error.code).toBe('VALIDATION_ERROR');
 });

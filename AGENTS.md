@@ -1,12 +1,12 @@
 # RentFlow
 
-Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, and contracts. The Expo app is the client foundation: session guards, Spanish and English, and visual placeholders. It does not call the API yet. Do not invent domain behavior.
+Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, and contracts. The Expo app is the client foundation: session guards, Spanish and English, and the explore catalog. Account creation stores the access token. Explore reads the public vehicle catalog. Contracts, profile, and settings are still visual placeholders. Do not invent domain behavior.
 
 ## Layout
 
 - `apps/api` — Fastify REST API. Depends on `@rentflow/shared` and `@rentflow/database`.
 - `apps/web` — React + Vite admin back office. Depends on `@rentflow/shared` and `@rentflow/client`.
-- `apps/mobile` — Expo client app for iOS and Android. Depends on `@rentflow/shared` and `@rentflow/client`. `CLIENT` only. Placeholder screens match `design/mobile/`. `EXPO_PUBLIC_API_URL` is the API base URL. A missing token sends `(app)` to `/login`. A token sends `(auth)` to `/explore`.
+- `apps/mobile` — Expo client app for iOS and Android. Depends on `@rentflow/shared` and `@rentflow/client`. `CLIENT` only. Explore lists available vehicles from `GET /vehicles/catalog` (12 per page) and active categories from `GET /vehicle-categories/active`. Search matches brand, model, or category name. Rent loads `GET /vehicles/:id`. Other screens match `design/mobile/` and do not call the API yet. `EXPO_PUBLIC_API_URL` is the API base URL. A missing token sends `(app)` to `/login`. A token sends `(auth)` to `/explore`.
 - `packages/client` — HTTP client plus one folder per domain (`auth`, `users`, `categories`, `vehicles`, `reservations`, `contracts`). Each folder has `api.ts` and `query.ts`. `interface.ts` holds types the client owns. Shared models stay in `@rentflow/shared`. Apps pass `baseUrl`, `getToken`, and `onUnauthorized`. No app imports.
 - `packages/shared` — domain enums, models, reservation date rules, and cost calculation. No app imports. `@rentflow/client` depends on it.
 - `packages/database` — Drizzle schema, Postgres client, and migrations. No app imports.
@@ -26,14 +26,16 @@ Postgres tables on Supabase: `users`, `vehicle_categories`, `vehicles`, `reserva
 - A contract exists only for an `APPROVED` reservation, one per reservation. `POST /contracts` is multipart (`reservationId`, license file, signature image). The API stores the files and the PDF, and keeps the license and signature as base64 on the row.
 - Auth is JWT. Login and register return `{ accessToken, user }`. Web session is the access token. `401` clears it and sends the user to `/login`. The wrong role is `403`. A client reading another user's reservation or contract gets `404`.
 
-API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local only, and off in tests and production. In production the API refuses to start when `CORS_ORIGIN` is `*` or blank. Public reads: `GET /vehicles`, `GET /vehicles/:id`, `GET /vehicles/:id/image`.
+API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local only, and off in tests and production. In production the API refuses to start when `CORS_ORIGIN` is `*` or blank. Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`.
 
 - Auth: register, login.
 - Users: me, password, license document, admin list/create/update/delete.
-- Categories: admin list, create, update, delete (`/vehicle-categories`).
-- Vehicles: list, get, create, update, delete, image. Writes are admin.
+- Categories: admin list, create, update, delete (`/vehicle-categories`). `GET /vehicle-categories/active` is public and returns `{ id, name }` for `ACTIVE` rows.
+- Vehicles: list, catalog, get, create, update, delete, image. Writes are admin. `GET /vehicles/catalog` returns available vehicles only, as `{ items, page, pageSize, total }`. Each item includes `categoryName`. `q` matches brand, model, or category name. `categoryId` filters one category. `page` starts at 1. `pageSize` defaults to 20 and caps at 100.
 - Reservations: create, list, get, approve, reject, status. `CLIENT` creates; both list and get; `ADMIN` decides.
 - Contracts: create, list, get, pdf. `CLIENT` signs; both read.
+
+Users, vehicles, categories, reservations, and contracts lists return the array when `page` and `pageSize` are both omitted. Sending either one returns `{ items, page, pageSize, total }`. `page` defaults to 1 and `pageSize` to 20, with a maximum of 100. A page past the end is an empty `items` list with the real total. Invalid `page` or `pageSize` is `400`.
 
 ## Web
 

@@ -1,5 +1,10 @@
-import type { Reservation, ReservationStatus } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Page, Reservation, ReservationStatus } from '@rentflow/shared';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useRentflowClient, type MutationHandlers } from '../client.js';
 import {
@@ -23,11 +28,57 @@ export const reservationKeys = {
   },
 };
 
-export function useReservations(filter?: ReservationFilter) {
+export function useReservations(
+  filter?: ReservationFilter,
+): UseQueryResult<Reservation[]>;
+export function useReservations(
+  filter: ReservationFilter &
+    ({ page: number; pageSize?: number } | { page?: number; pageSize: number }),
+): UseQueryResult<Page<Reservation>>;
+export function useReservations(
+  filter?: ReservationFilter & { page?: number; pageSize?: number },
+): UseQueryResult<Reservation[] | Page<Reservation>> {
   const client = useRentflowClient();
-  return useQuery({
-    queryKey: reservationKeys.list(filter?.status, filter?.userId),
-    queryFn: () => listReservations(client, filter),
+  const paged = filter?.page !== undefined || filter?.pageSize !== undefined;
+  return useQuery<Reservation[] | Page<Reservation>>({
+    queryKey: paged
+      ? ([
+          ...reservationKeys.list(filter?.status, filter?.userId),
+          filter?.page ?? 'all',
+          filter?.pageSize ?? 'all',
+        ] as const)
+      : reservationKeys.list(filter?.status, filter?.userId),
+    queryFn: () => {
+      if (
+        !filter ||
+        (filter.page === undefined && filter.pageSize === undefined)
+      ) {
+        return listReservations(client, filter);
+      }
+      if (filter.page !== undefined && filter.pageSize !== undefined) {
+        return listReservations(client, {
+          status: filter.status,
+          userId: filter.userId,
+          page: filter.page,
+          pageSize: filter.pageSize,
+        });
+      }
+      if (filter.page !== undefined) {
+        return listReservations(client, {
+          status: filter.status,
+          userId: filter.userId,
+          page: filter.page,
+        });
+      }
+      if (filter.pageSize === undefined) {
+        throw new Error('pageSize is required');
+      }
+      return listReservations(client, {
+        status: filter.status,
+        userId: filter.userId,
+        pageSize: filter.pageSize,
+      });
+    },
   });
 }
 

@@ -15,17 +15,22 @@ export function ContractsScreen() {
   const contracts = useContractTabs();
 
   return (
-    <Screen edges={['top', 'left', 'right']}>
-      <View className="gap-gutter-xl px-page-margin pb-gutter-xl pt-gutter-xl">
+    <Screen
+      edges={['top', 'left', 'right']}
+      tab="contracts"
+      header={
+        <View className="flex-row items-center justify-between bg-surface px-page-margin pb-gutter-lg pt-gutter-xl">
+          <Text className="font-display text-headline-lg text-on-surface">
+            {t('contracts.title')}
+          </Text>
+          <Text className="font-mono text-mono-md text-on-surface-variant">
+            {t('contracts.activeCount', { count: 2 })}
+          </Text>
+        </View>
+      }
+    >
+      <View className="gap-gutter-xl px-page-margin pb-gutter-xl">
         <View className="gap-gutter-lg">
-          <View className="flex-row items-center justify-between">
-            <Text className="font-display text-headline-lg text-on-surface">
-              {t('contracts.title')}
-            </Text>
-            <Text className="font-mono text-mono-md text-on-surface-variant">
-              {t('contracts.activeCount', { count: 2 })}
-            </Text>
-          </View>
           <Tabs
             value={contracts.tab}
             onValueChange={(value) => {

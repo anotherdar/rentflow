@@ -9,6 +9,7 @@ import { Stack, router } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
+import { Image, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { Geist_400Regular, Geist_500Medium } from '@expo-google-fonts/geist';
@@ -31,6 +32,7 @@ import {
 } from '@/lib/store/session';
 import { i18n } from '@/lib/i18n';
 import { NAV_THEME } from '@/lib/theme';
+import mark from '../assets/images/splash-icon-dark.png';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -78,7 +80,27 @@ export default function RootLayout() {
   );
 
   if (fontError) throw fontError;
-  if (!fontsLoaded || !ready) return null;
+  if (!fontsLoaded || !ready) {
+    return (
+      <View
+        onLayout={() => {
+          void SplashScreen.hideAsync();
+        }}
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#121212',
+        }}
+      >
+        <Image
+          accessibilityIgnoresInvertColors
+          source={mark}
+          style={{ width: 224, height: 224 }}
+        />
+      </View>
+    );
+  }
 
   const access = routeAccess(hasToken);
 

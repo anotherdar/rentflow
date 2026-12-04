@@ -18,6 +18,10 @@ export const ReservationListQuerySchema = Type.Object(
   {
     status: Type.Optional(ReservationStatusSchema),
     userId: Type.Optional(Type.String({ minLength: 1 })),
+    page: Type.Optional(Type.String({ pattern: '^[1-9]\\d*$' })),
+    pageSize: Type.Optional(
+      Type.String({ pattern: '^(?:[1-9]|[1-9]\\d|100)$' }),
+    ),
   },
   { additionalProperties: false },
 );

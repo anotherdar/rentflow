@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { contracts, reservations, users } from '@rentflow/database';
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
@@ -179,4 +182,150 @@ it('creates one contract for an approved reservation and serves the PDF', async 
     headers: bearer(adminToken),
   });
   expect(adminPdf.statusCode).toBe(200);
+});
+
+it('pages contracts and keeps the owner and reservation filters', async () => {
+  const [client] = await app.db
+    .select()
+    .from(users)
+    .where(eq(users.email, 'client@rentflow.local'));
+  const [other] = await app.db
+    .select()
+    .from(users)
+    .where(eq(users.email, 'other@rentflow.local'));
+  if (!client || !other) throw new Error('users missing');
+  const vehicleId = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: {
+      licensePlate: 'CTR1',
+      brand: 'Toyota',
+      model: 'Corolla',
+      year: 2024,
+      dailyRate: 4500,
+      currency: 'USD',
+      categoryId,
+    },
+  });
+  expect(vehicleId.statusCode).toBe(201);
+  const vehicle = vehicleId.json().id as string;
+  const firstReservation = randomUUID();
+  const secondReservation = randomUUID();
+  const otherReservation = randomUUID();
+  await app.db.insert(reservations).values([
+    {
+      id: firstReservation,
+      userId: client.id,
+      vehicleId: vehicle,
+      startDate: '2031-01-01',
+      endDate: '2031-01-03',
+      totalCost: 9000,
+      currency: 'USD',
+      status: 'APPROVED',
+      createdAt: '2031-01-01T00:00:00.000Z',
+    },
+    {
+      id: secondReservation,
+      userId: client.id,
+      vehicleId: vehicle,
+      startDate: '2031-02-01',
+      endDate: '2031-02-03',
+      totalCost: 9000,
+      currency: 'USD',
+      status: 'APPROVED',
+      createdAt: '2031-02-01T00:00:00.000Z',
+    },
+    {
+      id: otherReservation,
+      userId: other.id,
+      vehicleId: vehicle,
+      startDate: '2031-03-01',
+      endDate: '2031-03-03',
+      totalCost: 9000,
+      currency: 'USD',
+      status: 'APPROVED',
+      createdAt: '2031-03-01T00:00:00.000Z',
+    },
+  ]);
+  await app.db.insert(contracts).values([
+    {
+      id: randomUUID(),
+      reservationId: firstReservation,
+      driverLicenseBase64: 'license',
+      signatureBase64: 'sign',
+      pdfUrl: '/api/v1/contracts/one/pdf',
+      signedAt: '2031-01-04T00:00:00.000Z',
+    },
+    {
+      id: randomUUID(),
+      reservationId: secondReservation,
+      driverLicenseBase64: 'license',
+      signatureBase64: 'sign',
+      pdfUrl: '/api/v1/contracts/two/pdf',
+      signedAt: '2031-02-04T00:00:00.000Z',
+    },
+    {
+      id: randomUUID(),
+      reservationId: otherReservation,
+      driverLicenseBase64: 'license',
+      signatureBase64: 'sign',
+      pdfUrl: '/api/v1/contracts/three/pdf',
+      signedAt: '2031-03-04T00:00:00.000Z',
+    },
+  ]);
+
+  const all = await app.inject({
+    method: 'GET',
+    url: '/api/v1/contracts',
+    headers: bearer(adminToken),
+  });
+  expect(all.statusCode).toBe(200);
+  expect(all.json()).toHaveLength(3);
+
+  const first = await app.inject({
+    method: 'GET',
+    url: '/api/v1/contracts?pageSize=1',
+    headers: bearer(adminToken),
+  });
+  expect(first.statusCode).toBe(200);
+  expect(first.json()).toMatchObject({ page: 1, pageSize: 1, total: 3 });
+  expect(first.json().items[0].reservationId).toBe(otherReservation);
+
+  const second = await app.inject({
+    method: 'GET',
+    url: '/api/v1/contracts?page=2&pageSize=1',
+    headers: bearer(adminToken),
+  });
+  expect(second.json().items[0].reservationId).toBe(secondReservation);
+
+  const past = await app.inject({
+    method: 'GET',
+    url: '/api/v1/contracts?page=9&pageSize=1',
+    headers: bearer(adminToken),
+  });
+  expect(past.json()).toEqual({ items: [], page: 9, pageSize: 1, total: 3 });
+
+  const own = await app.inject({
+    method: 'GET',
+    url: '/api/v1/contracts?page=1',
+    headers: bearer(clientToken),
+  });
+  expect(own.json()).toMatchObject({ page: 1, pageSize: 20, total: 2 });
+
+  const filtered = await app.inject({
+    method: 'GET',
+    url: `/api/v1/contracts?reservationId=${firstReservation}&page=1`,
+    headers: bearer(adminToken),
+  });
+  expect(filtered.json()).toMatchObject({ total: 1, pageSize: 20 });
+  expect(filtered.json().items).toHaveLength(1);
+
+  const rejected = await app.inject({
+    method: 'GET',
+    url: '/api/v1/contracts?pageSize=101',
+    headers: bearer(adminToken),
+  });
+  expect(rejected.statusCode).toBe(400);
+  expect(rejected.json().error.code).toBe('VALIDATION_ERROR');
 });

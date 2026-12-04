@@ -12,9 +12,9 @@ export type {
   RentflowClientConfig,
   UploadFile,
 } from './client.js';
-export { login } from './auth/api.js';
-export { useLogin } from './auth/query.js';
-export type { LoginBody } from './auth/interface.js';
+export { login, register } from './auth/api.js';
+export { useLogin, useRegister } from './auth/query.js';
+export type { LoginBody, RegisterBody } from './auth/interface.js';
 export {
   changePassword,
   createUser,
@@ -40,12 +40,14 @@ export type { UserCreate, UserUpdate } from './users/interface.js';
 export {
   createCategory,
   deleteCategory,
+  listActiveCategories,
   listCategories,
   saveCategory,
   updateCategory,
 } from './categories/api.js';
 export {
   categoryKeys,
+  useActiveCategories,
   useCategories,
   useDeleteCategory,
   useSaveCategory,
@@ -54,13 +56,19 @@ export type { CategorySave, CategoryWrite } from './categories/interface.js';
 export {
   createVehicle,
   deleteVehicle,
+  getVehicle,
+  listVehicleCatalog,
   listVehicles,
   updateVehicle,
 } from './vehicles/api.js';
+export type { VehicleCatalogQuery } from './vehicles/api.js';
 export {
+  catalogPageSize,
   useCreateVehicle,
   useDeleteVehicle,
   useUpdateVehicle,
+  useVehicle,
+  useVehicleCatalog,
   useVehicles,
   vehicleKeys,
 } from './vehicles/query.js';

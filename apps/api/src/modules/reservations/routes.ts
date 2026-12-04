@@ -1,7 +1,7 @@
-import { Type } from '@sinclair/typebox';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
 import { requireRoles } from '../../plugins/auth.js';
+import { listBody, readPage } from '../../pagination.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
   CreateReservationBodySchema,
@@ -58,13 +58,17 @@ export function registerReservationRoutes(app: AppInstance): void {
         tags: ['reservations'],
         security: [{ bearerAuth: [] }],
         querystring: ReservationListQuerySchema,
-        response: { 200: Type.Array(ReservationSchema) },
+        response: { 200: listBody(ReservationSchema) },
       },
     },
     async (request) => {
       const userId =
         request.user.role === 'ADMIN' ? request.query.userId : request.user.sub;
-      return listReservations(app.db, { userId, status: request.query.status });
+      return listReservations(app.db, {
+        userId,
+        status: request.query.status,
+        page: readPage(request.query),
+      });
     },
   );
 

@@ -1,4 +1,5 @@
 import { Type } from '@sinclair/typebox';
+import { listBody, pageQueryFields, readPage } from '../../pagination.js';
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
@@ -14,6 +15,7 @@ import { createContract, getContract, listContracts } from './service.js';
 const ContractListQuerySchema = Type.Object(
   {
     reservationId: Type.Optional(Type.String({ minLength: 1 })),
+    ...pageQueryFields,
   },
   { additionalProperties: false },
 );
@@ -85,17 +87,17 @@ export function registerContractRoutes(app: AppInstance): void {
         tags: ['contracts'],
         security: [{ bearerAuth: [] }],
         querystring: ContractListQuerySchema,
-        response: { 200: Type.Array(ContractSummarySchema) },
+        response: { 200: listBody(ContractSummarySchema) },
       },
     },
     async (request) => {
       const userId =
         request.user.role === 'ADMIN' ? undefined : request.user.sub;
-      const contractsForUser = await listContracts(app.db, userId);
-      if (!request.query.reservationId) return contractsForUser;
-      return contractsForUser.filter(
-        (contract) => contract.reservationId === request.query.reservationId,
-      );
+      return listContracts(app.db, {
+        userId,
+        reservationId: request.query.reservationId,
+        page: readPage(request.query),
+      });
     },
   );
 

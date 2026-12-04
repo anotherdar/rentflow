@@ -24,7 +24,7 @@ packages/config    Shared TypeScript configuration
 
 ## Architecture
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. The mobile screens are visual placeholders and do not call the API yet. Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Account creation stores the access token. Explore reads the public vehicle catalog. Contracts, profile, and settings are still visual placeholders. Postgres and private file buckets live on Supabase.
 
 ```mermaid
 flowchart LR
@@ -169,7 +169,9 @@ flowchart TD
   Handler --> Files["Storage buckets"]
 ```
 
-Public reads: `GET /vehicles`, `GET /vehicles/:id`, `GET /vehicles/:id/image`.
+Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name.
+
+Users, vehicles, categories, reservations, and contracts lists return the full array unless `page` or `pageSize` is sent. Either field returns `{ items, page, pageSize, total }`. `page` defaults to 1 and `pageSize` to 20, with a maximum of 100.
 
 | Area         | Who                                                  | Routes                                                                                                       |
 | ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |

@@ -1,5 +1,10 @@
-import type { PublicUser } from '@rentflow/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Page, PublicUser } from '@rentflow/shared';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { useRef } from 'react';
 import {
   useRentflowClient,
@@ -44,11 +49,33 @@ export function useMe(options?: QueryOptions) {
   });
 }
 
-export function useUsers() {
+export function useUsers(): UseQueryResult<PublicUser[]>;
+export function useUsers(
+  query:
+    | { page: number; pageSize?: number }
+    | { page?: number; pageSize: number },
+): UseQueryResult<Page<PublicUser>>;
+export function useUsers(query?: {
+  page?: number;
+  pageSize?: number;
+}): UseQueryResult<PublicUser[] | Page<PublicUser>> {
   const client = useRentflowClient();
-  return useQuery({
-    queryKey: userKeys.list,
-    queryFn: () => listUsers(client),
+  const paged = query?.page !== undefined || query?.pageSize !== undefined;
+  return useQuery<PublicUser[] | Page<PublicUser>>({
+    queryKey: paged
+      ? ([...userKeys.list, query?.page ?? 'all', query?.pageSize ?? 'all'] as const)
+      : userKeys.list,
+    queryFn: () => {
+      if (!query || (query.page === undefined && query.pageSize === undefined)) {
+        return listUsers(client);
+      }
+      if (query.page !== undefined && query.pageSize !== undefined) {
+        return listUsers(client, { page: query.page, pageSize: query.pageSize });
+      }
+      if (query.page !== undefined) return listUsers(client, { page: query.page });
+      if (query.pageSize === undefined) throw new Error('pageSize is required');
+      return listUsers(client, { pageSize: query.pageSize });
+    },
   });
 }
 
