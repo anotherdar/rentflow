@@ -18,13 +18,13 @@ packages/config    Shared TypeScript configuration
 
 `apps/api` may depend on `@rentflow/shared` and `@rentflow/database`.
 `apps/web` depends on `@rentflow/shared` and `@rentflow/client`.
-`apps/mobile` depends on `@rentflow/shared` and may depend on `@rentflow/client`.
+`apps/mobile` depends on `@rentflow/shared` and `@rentflow/client`.
 `packages/client` depends on `@rentflow/shared`. It does not depend on application code.
 `packages/shared` and `packages/database` do not depend on application code.
 
 ## Architecture
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is a client shell. Both clients call the API. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. The web app passes its base URL, access token, and 401 handler. Expo can use the same package. Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. The mobile screens are visual placeholders and do not call the API yet. Postgres and private file buckets live on Supabase.
 
 ```mermaid
 flowchart LR
@@ -171,15 +171,15 @@ flowchart TD
 
 Public reads: `GET /vehicles`, `GET /vehicles/:id`, `GET /vehicles/:id/image`.
 
-| Area | Who | Routes |
-| --- | --- | --- |
-| Auth | public | `POST /auth/register`, `POST /auth/login` |
-| Profile | signed in | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document` |
-| Users | `ADMIN` | `GET/POST /users`, `GET/PATCH/DELETE /users/:id`, `GET /users/:id/document` |
-| Categories | `ADMIN` | `GET/POST /vehicle-categories`, `PATCH/DELETE /vehicle-categories/:id` |
-| Fleet writes | `ADMIN` | `POST /vehicles`, `PATCH/DELETE /vehicles/:id` |
+| Area         | Who                                                  | Routes                                                                                                       |
+| ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Auth         | public                                               | `POST /auth/register`, `POST /auth/login`                                                                    |
+| Profile      | signed in                                            | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`                                 |
+| Users        | `ADMIN`                                              | `GET/POST /users`, `GET/PATCH/DELETE /users/:id`, `GET /users/:id/document`                                  |
+| Categories   | `ADMIN`                                              | `GET/POST /vehicle-categories`, `PATCH/DELETE /vehicle-categories/:id`                                       |
+| Fleet writes | `ADMIN`                                              | `POST /vehicles`, `PATCH/DELETE /vehicles/:id`                                                               |
 | Reservations | `CLIENT` creates; both list and get; `ADMIN` decides | `POST/GET /reservations`, `GET /reservations/:id`, `POST .../approve`, `POST .../reject`, `PATCH .../status` |
-| Contracts | `CLIENT` signs; both read | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf` |
+| Contracts    | `CLIENT` signs; both read                            | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf`                                        |
 
 Login and register return `{ accessToken, user }`. The web app keeps that token as the session and sends the user to `/login` on `401`.
 
@@ -262,7 +262,7 @@ pnpm --filter @rentflow/shared build
 - API: http://localhost:3001/health
 - API docs: http://localhost:3001/docs
 - Web: http://localhost:5173
-- Mobile: Expo dev server on port 8081
+- Mobile: Expo dev server on port 8081. Copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL`. Do not hardcode the host in the app.
 
 Copy `apps/api/.env.example` to `apps/api/.env` before running the API outside Docker. Set `CORS_ORIGIN` to the web origin before production. `DATABASE_URL` is the Supabase Postgres connection. Vehicle images, license documents, and contract files live in private Supabase Storage buckets. Money is integer cents in `DOP` or `USD`. A reservation copies the vehicle currency. Rental length is the number of UTC calendar days from `startDate` until `endDate`.
 

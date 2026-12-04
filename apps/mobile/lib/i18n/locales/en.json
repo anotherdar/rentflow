@@ -1,0 +1,173 @@
+{
+  "splash": {
+    "tagline": "Fast digital car rentals"
+  },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get started",
+    "progress": "Onboarding progress",
+    "slides": {
+      "fleet": {
+        "title": "Find your ride in seconds",
+        "body": "Browse available vehicles with a clear daily rate."
+      },
+      "booking": {
+        "title": "Book without delays",
+        "body": "Pick your dates, see the cost, and reserve from your phone."
+      },
+      "contract": {
+        "title": "Sign and drive paperless",
+        "body": "Upload your license and sign the rental contract on screen."
+      }
+    }
+  },
+  "auth": {
+    "welcomeTitle": "Welcome back.",
+    "welcomeBody": "Sign in to manage bookings and unlock your vehicle.",
+    "driveTitle": "Drive in seconds.",
+    "driveBody": "Sign in to access your active rentals and instant pickup.",
+    "createTitle": "Create your account.",
+    "createBody": "Verify your driver's license once for instant rentals.",
+    "registerTitle": "Create account",
+    "registerBody": "Set up your driver profile in under a minute.",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "phone": "Phone number",
+    "emailPlaceholder": "driver@rentflow.io",
+    "passwordPlaceholder": "Enter your password",
+    "newPasswordPlaceholder": "Minimum 8 characters",
+    "namePlaceholder": "Alex Mercer",
+    "phonePlaceholder": "+1 (415) 555-0194",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "createAccount": "Create account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signInInstead": "Sign in",
+    "registerLicense": "Register with driver's license",
+    "newHere": "New to RentFlow?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "license": "Driver's license",
+    "licenseUpload": "Upload front photo (JPG or PNG)",
+    "licenseOptional": "Upload driver's license (optional)",
+    "emailInvalid": "Enter a valid email",
+    "passwordShort": "Minimum 8 characters",
+    "nameRequired": "Enter your name",
+    "phoneRequired": "Enter your phone number"
+  },
+  "tabs": {
+    "explore": "Explore",
+    "contracts": "Contracts",
+    "profile": "Profile",
+    "settings": "Settings"
+  },
+  "catalog": {
+    "city": "San Francisco",
+    "search": "Search make, model, or type",
+    "searchLabel": "Search vehicles",
+    "categories": "Vehicle categories",
+    "all": "All",
+    "sedan": "Sedan",
+    "suv": "SUV",
+    "compact": "Compact",
+    "perDay": "/day",
+    "rent": "Rent",
+    "empty": "No vehicles match that search."
+  },
+  "reservation": {
+    "title": "Reservation",
+    "back": "Back to catalog",
+    "dates": "Rental dates",
+    "start": "Start date",
+    "end": "End date",
+    "breakdown": "Cost breakdown",
+    "dailyRate": "Daily rate",
+    "duration": "Duration",
+    "days": "{{count}} days",
+    "formula": "{{count}} days × {{rate}}/day",
+    "total": "Total",
+    "confirm": "Confirm reservation",
+    "invalidDate": "Use YYYY-MM-DD dates",
+    "startPast": "Start is today or later",
+    "endAfter": "End is at least one day after start"
+  },
+  "contracts": {
+    "title": "My contracts",
+    "activeCount": "{{count}} active",
+    "filter": "Contract status filter",
+    "active": "Active",
+    "history": "History",
+    "plate": "Plate: {{plate}}",
+    "activeBadge": "Active contract",
+    "approved": "Approved",
+    "completed": "Completed",
+    "viewPdf": "View PDF",
+    "sign": "Sign contract"
+  },
+  "contract": {
+    "title": "Digital contract",
+    "back": "Back to contracts",
+    "approved": "Approved",
+    "terms": "Rental terms",
+    "termsBody": "Includes unlimited mileage, basic collision coverage ($500 deductible), and 24/7 roadside assistance for Dec 04 – Dec 07, 2026.",
+    "termsNote": "Return the vehicle with at least 20% battery to avoid a $25 recharge fee.",
+    "verify": "Driver verification",
+    "upload": "Upload or capture driver's license",
+    "signature": "Signature",
+    "clear": "Clear",
+    "signHere": "Sign here with your finger",
+    "accept": "Sign and accept contract"
+  },
+  "profile": {
+    "verified": "Verified driver",
+    "details": "Personal details",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone number",
+    "license": "Driver's license document",
+    "expires": "Expires 08/2029",
+    "replace": "Replace photo",
+    "edit": "Edit profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "security": "Account and security",
+    "changePassword": "Change password",
+    "preferences": "Preferences",
+    "notifications": "Push notifications",
+    "notificationsLabel": "Toggle push notifications",
+    "language": "Language: {{language}}",
+    "languageTitle": "Language",
+    "spanish": "Español",
+    "english": "English",
+    "legal": "Legal",
+    "terms": "Rental terms and conditions",
+    "privacy": "Privacy policy",
+    "logout": "Log out",
+    "logoutTitle": "Log out?",
+    "logoutBody": "You will leave your account on this device.",
+    "cancel": "Cancel"
+  },
+  "password": {
+    "title": "Change password",
+    "back": "Back to settings",
+    "current": "Current password",
+    "next": "New password",
+    "confirm": "Confirm new password",
+    "currentPlaceholder": "Enter current password",
+    "nextPlaceholder": "Enter new password",
+    "confirmPlaceholder": "Re-enter new password",
+    "hint": "Minimum 8 characters",
+    "mismatch": "Passwords do not match",
+    "update": "Update password"
+  },
+  "notFound": {
+    "code": "ERROR 404",
+    "title": "Route not found",
+    "body": "The vehicle or page you're looking for isn't parked here anymore.",
+    "back": "Back to explore"
+  }
+}

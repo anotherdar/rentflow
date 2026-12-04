@@ -1,0 +1,173 @@
+{
+  "splash": {
+    "tagline": "Alquiler digital de autos"
+  },
+  "onboarding": {
+    "skip": "Saltar",
+    "next": "Siguiente",
+    "start": "Empezar",
+    "progress": "Progreso de introducción",
+    "slides": {
+      "fleet": {
+        "title": "Encuentra tu auto en segundos",
+        "body": "Mira vehículos disponibles y la tarifa diaria."
+      },
+      "booking": {
+        "title": "Reserva sin esperas",
+        "body": "Elige las fechas, calcula el costo y reserva desde el teléfono."
+      },
+      "contract": {
+        "title": "Firma y maneja sin papel",
+        "body": "Sube tu licencia y firma el contrato en la pantalla."
+      }
+    }
+  },
+  "auth": {
+    "welcomeTitle": "Bienvenido",
+    "welcomeBody": "Entra para gestionar tus reservas y abrir el vehículo.",
+    "driveTitle": "Maneja en segundos.",
+    "driveBody": "Entra para ver tus rentas activas y recoger el auto.",
+    "createTitle": "Crea tu cuenta.",
+    "createBody": "Verifica tu licencia una vez y renta al instante.",
+    "registerTitle": "Crear cuenta",
+    "registerBody": "Arma tu perfil de conductor en menos de un minuto.",
+    "email": "Correo",
+    "password": "Contraseña",
+    "fullName": "Nombre",
+    "phone": "Teléfono",
+    "emailPlaceholder": "conductor@rentflow.io",
+    "passwordPlaceholder": "Ingresa tu contraseña",
+    "newPasswordPlaceholder": "Mínimo 8 caracteres",
+    "namePlaceholder": "Alex Mercer",
+    "phonePlaceholder": "+1 (415) 555-0194",
+    "signIn": "Iniciar sesión",
+    "signUp": "Regístrate",
+    "createAccount": "Crear cuenta",
+    "noAccount": "¿No tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "signInInstead": "Inicia sesión",
+    "registerLicense": "Regístrate con tu licencia",
+    "newHere": "¿Nuevo en RentFlow?",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "license": "Licencia de conducir",
+    "licenseUpload": "Subir foto frontal (JPG o PNG)",
+    "licenseOptional": "Subir licencia (opcional)",
+    "emailInvalid": "Ingresa un correo válido",
+    "passwordShort": "Mínimo 8 caracteres",
+    "nameRequired": "Ingresa tu nombre",
+    "phoneRequired": "Ingresa tu teléfono"
+  },
+  "tabs": {
+    "explore": "Explorar",
+    "contracts": "Contratos",
+    "profile": "Perfil",
+    "settings": "Ajustes"
+  },
+  "catalog": {
+    "city": "San Francisco",
+    "search": "Buscar marca, modelo o tipo",
+    "searchLabel": "Buscar vehículos",
+    "categories": "Categorías",
+    "all": "Todos",
+    "sedan": "Sedán",
+    "suv": "SUV",
+    "compact": "Compacto",
+    "perDay": "/día",
+    "rent": "Rentar",
+    "empty": "Ningún vehículo coincide con la búsqueda."
+  },
+  "reservation": {
+    "title": "Reserva",
+    "back": "Volver al catálogo",
+    "dates": "Fechas de renta",
+    "start": "Fecha de inicio",
+    "end": "Fecha de fin",
+    "breakdown": "Desglose",
+    "dailyRate": "Tarifa diaria",
+    "duration": "Duración",
+    "days": "{{count}} días",
+    "formula": "{{count}} días × {{rate}}/día",
+    "total": "Total",
+    "confirm": "Confirmar reserva",
+    "invalidDate": "Usa fechas AAAA-MM-DD",
+    "startPast": "El inicio es hoy o después",
+    "endAfter": "El fin es al menos un día después"
+  },
+  "contracts": {
+    "title": "Mis contratos",
+    "activeCount": "{{count}} activos",
+    "filter": "Filtro de contratos",
+    "active": "Activos",
+    "history": "Historial",
+    "plate": "Placa: {{plate}}",
+    "activeBadge": "Contrato activo",
+    "approved": "Aprobado",
+    "completed": "Completado",
+    "viewPdf": "Ver PDF",
+    "sign": "Firmar contrato"
+  },
+  "contract": {
+    "title": "Contrato digital",
+    "back": "Volver a contratos",
+    "approved": "Aprobado",
+    "terms": "Términos de renta",
+    "termsBody": "Incluye kilometraje ilimitado, cobertura básica (deducible de $500) y asistencia en carretera para el 4–7 dic 2026.",
+    "termsNote": "Devuelve el vehículo con al menos 20% de batería para evitar un cargo de $25.",
+    "verify": "Verificación del conductor",
+    "upload": "Subir o capturar licencia",
+    "signature": "Firma",
+    "clear": "Limpiar",
+    "signHere": "Firma aquí con el dedo",
+    "accept": "Firmar y aceptar"
+  },
+  "profile": {
+    "verified": "Conductor verificado",
+    "details": "Datos personales",
+    "fullName": "Nombre",
+    "email": "Correo",
+    "phone": "Teléfono",
+    "license": "Licencia de conducir",
+    "expires": "Vence 08/2029",
+    "replace": "Cambiar foto",
+    "edit": "Editar perfil"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "security": "Cuenta y seguridad",
+    "changePassword": "Cambiar contraseña",
+    "preferences": "Preferencias",
+    "notifications": "Notificaciones push",
+    "notificationsLabel": "Activar notificaciones push",
+    "language": "Idioma: {{language}}",
+    "languageTitle": "Idioma",
+    "spanish": "Español",
+    "english": "English",
+    "legal": "Legal",
+    "terms": "Términos de renta",
+    "privacy": "Política de privacidad",
+    "logout": "Cerrar sesión",
+    "logoutTitle": "¿Cerrar sesión?",
+    "logoutBody": "Vas a salir de tu cuenta en este dispositivo.",
+    "cancel": "Cancelar"
+  },
+  "password": {
+    "title": "Cambiar contraseña",
+    "back": "Volver a ajustes",
+    "current": "Contraseña actual",
+    "next": "Nueva contraseña",
+    "confirm": "Confirmar contraseña",
+    "currentPlaceholder": "Ingresa la contraseña actual",
+    "nextPlaceholder": "Ingresa la nueva contraseña",
+    "confirmPlaceholder": "Repite la nueva contraseña",
+    "hint": "Mínimo 8 caracteres",
+    "mismatch": "Las contraseñas no coinciden",
+    "update": "Actualizar contraseña"
+  },
+  "notFound": {
+    "code": "ERROR 404",
+    "title": "Ruta no encontrada",
+    "body": "El vehículo o la página que buscas ya no está aquí.",
+    "back": "Volver a explorar"
+  }
+}

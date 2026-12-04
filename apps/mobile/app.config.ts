@@ -7,14 +7,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   scheme: 'rentflow',
   version: '0.0.0',
   orientation: 'portrait',
-  userInterfaceStyle: 'automatic',
+  userInterfaceStyle: 'dark',
   icon: './assets/images/icon.png',
+  web: {
+    bundler: 'metro',
+  },
   plugins: [
     'expo-router',
+    'expo-font',
+    'expo-secure-store',
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#F3AE3D',
+        backgroundColor: '#121212',
         image: './assets/images/splash-icon.png',
         dark: {
           image: './assets/images/splash-icon-dark.png',
@@ -37,7 +42,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     icon: './assets/images/icon.png',
     adaptiveIcon: {
       foregroundImage: './assets/images/android-foreground.png',
-      backgroundColor: '#F3AE3D',
+      backgroundColor: '#121212',
       monochromeImage: './assets/images/android-monochrome.png',
     },
   },

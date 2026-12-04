@@ -1,12 +1,12 @@
 # RentFlow
 
-Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, and contracts. The Expo app is still a shell. Do not invent domain behavior.
+Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, and contracts. The Expo app is the client foundation: session guards, Spanish and English, and visual placeholders. It does not call the API yet. Do not invent domain behavior.
 
 ## Layout
 
 - `apps/api` — Fastify REST API. Depends on `@rentflow/shared` and `@rentflow/database`.
 - `apps/web` — React + Vite admin back office. Depends on `@rentflow/shared` and `@rentflow/client`.
-- `apps/mobile` — Expo client app. Depends on `@rentflow/shared`. Not built out yet. It can depend on `@rentflow/client`.
+- `apps/mobile` — Expo client app for iOS and Android. Depends on `@rentflow/shared` and `@rentflow/client`. `CLIENT` only. Placeholder screens match `design/mobile/`. `EXPO_PUBLIC_API_URL` is the API base URL. A missing token sends `(app)` to `/login`. A token sends `(auth)` to `/explore`.
 - `packages/client` — HTTP client plus one folder per domain (`auth`, `users`, `categories`, `vehicles`, `reservations`, `contracts`). Each folder has `api.ts` and `query.ts`. `interface.ts` holds types the client owns. Shared models stay in `@rentflow/shared`. Apps pass `baseUrl`, `getToken`, and `onUnauthorized`. No app imports.
 - `packages/shared` — domain enums, models, reservation date rules, and cost calculation. No app imports. `@rentflow/client` depends on it.
 - `packages/database` — Drizzle schema, Postgres client, and migrations. No app imports.

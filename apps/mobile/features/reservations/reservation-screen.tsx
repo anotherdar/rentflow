@@ -1,0 +1,170 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Pressable, TextInput, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { PrimaryButton } from '@/components/primary-button';
+import { Screen } from '@/components/screen';
+import { Card } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Text } from '@/components/ui/text';
+import {
+  formatCents,
+  useReservationDraft,
+} from '@/features/reservations/use-reservation-draft';
+import { vehicleById } from '@/features/vehicles/placeholders';
+
+export function ReservationScreen() {
+  const { t } = useTranslation();
+  const params = useLocalSearchParams<{ id?: string; vehicleId?: string }>();
+  const vehicle = vehicleById(params.id ?? params.vehicleId);
+  const draft = useReservationDraft(vehicle.dailyRate);
+  const days = draft.dates.ok ? draft.dates.days : 0;
+  const rate = formatCents(vehicle.dailyRate);
+
+  return (
+    <Screen>
+      <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
+        <View className="gap-gutter-xl">
+          <View className="flex-row items-center gap-gutter-md">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('reservation.back')}
+              onPress={() => router.back()}
+              className="h-10 w-10 items-center justify-center rounded border border-outline-variant bg-surface-container"
+            >
+              <MaterialIcons name="arrow-back" size={22} color="#FFFFFF" />
+            </Pressable>
+            <Text className="font-display text-headline-md text-on-surface">
+              {t('reservation.title')}
+            </Text>
+          </View>
+          <Card className="flex-row items-center gap-gutter-md rounded-md border-outline-variant bg-surface-container p-gutter-md py-gutter-md shadow-none">
+            <View className="h-20 w-28 rounded bg-surface-container-high" />
+            <View className="flex-1 gap-gutter-xs">
+              <Text className="font-title text-title-md text-on-surface">
+                {vehicle.name}
+              </Text>
+              <Text className="font-body text-body-sm text-on-surface-variant">
+                {vehicle.year} · {t(`catalog.${vehicle.category}`)}
+              </Text>
+              <Text className="font-title text-title-md text-primary">
+                {rate}
+                <Text className="font-body text-body-sm text-on-surface-variant">
+                  {t('catalog.perDay')}
+                </Text>
+              </Text>
+            </View>
+          </Card>
+          <View className="gap-gutter-md">
+            <Text className="font-title text-title-md text-on-surface">
+              {t('reservation.dates')}
+            </Text>
+            <View className="flex-row gap-gutter-md">
+              <DateField
+                label={t('reservation.start')}
+                value={draft.startDate}
+                onChangeText={draft.setStartDate}
+              />
+              <DateField
+                label={t('reservation.end')}
+                value={draft.endDate}
+                onChangeText={draft.setEndDate}
+              />
+            </View>
+            <DateError reason={draft.dates.ok ? null : draft.dates.reason} />
+          </View>
+          <View className="gap-gutter-md">
+            <Text className="font-title text-title-md text-on-surface">
+              {t('reservation.breakdown')}
+            </Text>
+            <Card className="gap-gutter-md rounded-md border-outline-variant bg-surface-container p-gutter-lg py-gutter-lg shadow-none">
+              <CostRow label={t('reservation.dailyRate')} value={rate} />
+              <CostRow
+                label={t('reservation.duration')}
+                value={t('reservation.days', { count: days })}
+              />
+              <CostRow
+                label={t('reservation.formula', { count: days, rate })}
+                value={draft.total === null ? '—' : formatCents(draft.total)}
+              />
+              <View className="flex-row items-center justify-between border-t border-outline-variant pt-gutter-md">
+                <Text className="font-title text-title-md text-on-surface">
+                  {t('reservation.total')}
+                </Text>
+                <Text className="font-headline text-headline-md text-primary">
+                  {draft.total === null ? '—' : formatCents(draft.total)}
+                </Text>
+              </View>
+            </Card>
+          </View>
+        </View>
+        <View className="pb-gutter-md">
+          <PrimaryButton label={t('reservation.confirm')} />
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+function DateField({
+  label,
+  value,
+  onChangeText,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+}) {
+  return (
+    <View className="flex-1 gap-gutter-xs">
+      <Label className="font-label text-label-md text-on-surface-variant">
+        {label}
+      </Label>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        autoCapitalize="none"
+        className="rounded border border-outline-variant bg-surface-container px-gutter-md py-gutter-md font-mono text-mono-md text-on-surface"
+      />
+    </View>
+  );
+}
+
+function CostRow({ label, value }: { label: string; value: string }) {
+  return (
+    <View className="flex-row items-center justify-between gap-gutter-sm">
+      <Text className="font-body text-body-md text-on-surface-variant">
+        {label}
+      </Text>
+      <Text className="font-mono text-mono-md text-on-surface">{value}</Text>
+    </View>
+  );
+}
+
+function DateError({
+  reason,
+}: {
+  reason: 'INVALID_DATE' | 'END_NOT_AFTER_START' | 'START_IN_PAST' | null;
+}) {
+  const { t } = useTranslation();
+  if (!reason) return null;
+  if (reason === 'START_IN_PAST') {
+    return (
+      <Text className="font-body text-body-sm text-error">
+        {t('reservation.startPast')}
+      </Text>
+    );
+  }
+  if (reason === 'END_NOT_AFTER_START') {
+    return (
+      <Text className="font-body text-body-sm text-error">
+        {t('reservation.endAfter')}
+      </Text>
+    );
+  }
+  return (
+    <Text className="font-body text-body-sm text-error">
+      {t('reservation.invalidDate')}
+    </Text>
+  );
+}

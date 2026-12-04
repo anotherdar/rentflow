@@ -1,11 +1,5 @@
-import { packageName } from '@rentflow/shared';
-import { Text, View } from 'react-native';
+import { SplashScreen } from '@/features/auth/splash-screen';
 
-export default function Index() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>RentFlow</Text>
-      <Text>{packageName}</Text>
-    </View>
-  );
+export default function IndexRoute() {
+  return <SplashScreen />;
 }

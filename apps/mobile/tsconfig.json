@@ -1,5 +1,20 @@
 {
   "extends": "@rentflow/config/tsconfig/react-native.json",
-  "include": ["app", "src", "app.config.ts", "vitest.config.mts"],
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "app",
+    "components",
+    "features",
+    "lib",
+    "src",
+    "app.config.ts",
+    "nativewind-env.d.ts",
+    "images.d.ts",
+    "vitest.config.mts"
+  ],
   "exclude": ["node_modules", "dist"]
 }
