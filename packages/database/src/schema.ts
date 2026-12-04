@@ -175,3 +175,18 @@ export const contracts = pgTable(
     check('contracts_pdf_url_check', sql`length(${table.pdfUrl}) > 0`),
   ],
 );
+
+export const rentalTerms = pgTable(
+  'rental_terms',
+  {
+    id: text('id').primaryKey(),
+    body: text('body').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (table) => [
+    check(
+      'rental_terms_body_check',
+      sql`length(trim(${table.body})) > 0 AND length(${table.body}) <= 10000`,
+    ),
+  ],
+);

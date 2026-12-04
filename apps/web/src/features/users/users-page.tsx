@@ -9,7 +9,13 @@ import { FilterPills } from '@/components/filter-pills.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
 import { ListToolbar, SearchField } from '@/components/search-field.js';
-import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import {
+  PageFrame,
+  PageHeader,
+  PageScroll,
+  Panel,
+  StatusBadge,
+} from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -62,7 +68,7 @@ export function UsersPage() {
   } = useUsersPage();
 
   return (
-    <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
+    <PageFrame>
       <PageHeader
         title={t('users.title')}
         description={t('users.description')}
@@ -98,6 +104,7 @@ export function UsersPage() {
           onChange={setRole}
         />
       </ListToolbar>
+      <PageScroll className="max-lg:pb-20">
       <QueryBody
         isLoading={users.isLoading}
         isError={users.isError}
@@ -216,6 +223,7 @@ export function UsersPage() {
           />
         </Panel>
       </QueryBody>
+      </PageScroll>
       <UserFormDialog
         open={formOpen}
         user={editing}
@@ -254,7 +262,7 @@ export function UsersPage() {
           }
         }}
       />
-    </div>
+    </PageFrame>
   );
 }
 

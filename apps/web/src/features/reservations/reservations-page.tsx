@@ -8,7 +8,13 @@ import { FilterPills } from '@/components/filter-pills.js';
 import { Dialog } from '@/components/dialog.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
-import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import {
+  PageFrame,
+  PageHeader,
+  PageScroll,
+  Panel,
+  StatusBadge,
+} from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -47,7 +53,7 @@ export function ReservationsPage() {
   } = useReservationsPage();
 
   return (
-    <div className="flex flex-col gap-gutter-xl">
+    <PageFrame>
       <PageHeader
         title={t('reservations.title')}
         description={t('reservations.description')}
@@ -64,6 +70,7 @@ export function ReservationsPage() {
         ]}
         onChange={setStatus}
       />
+      <PageScroll>
       {approve.error || updateStatus.error ? (
         <p role="alert" className="font-body text-body-sm text-error">
           {errorMessage(approve.error ?? updateStatus.error)}
@@ -207,6 +214,7 @@ export function ReservationsPage() {
           />
         </Panel>
       </QueryBody>
+      </PageScroll>
       <ReservationDetail
         reservation={selected}
         client={selected ? names.get(selected.userId) : undefined}
@@ -242,7 +250,7 @@ export function ReservationsPage() {
         onOpenChange={onPendingOpenChange}
         onConfirm={confirmPending}
       />
-    </div>
+    </PageFrame>
   );
 }
 
@@ -308,22 +316,20 @@ function ReservationDetail({
               <Button
                 size="sm"
                 className="w-full sm:w-auto"
-                disabled={pending}
+                loading={pending}
                 onClick={() => onStatus('ACTIVE')}
               >
-                {pending ? t('common.updating') : t('reservations.markActive')}
+                {t('reservations.markActive')}
               </Button>
             ) : null}
             {reservation.status === 'ACTIVE' ? (
               <Button
                 size="sm"
                 className="w-full sm:w-auto"
-                disabled={pending}
+                loading={pending}
                 onClick={() => onStatus('COMPLETED')}
               >
-                {pending
-                  ? t('common.updating')
-                  : t('reservations.markCompleted')}
+                {t('reservations.markCompleted')}
               </Button>
             ) : null}
             {reservation.status === 'APPROVED' ||
@@ -374,10 +380,10 @@ function ReservationActions({
           variant="success"
           size="sm"
           className={stacked ? 'w-full' : undefined}
-          disabled={pending}
+          loading={pending}
           onClick={onApprove}
         >
-          {pending ? t('reservations.approving') : t('reservations.approve')}
+          {t('reservations.approve')}
         </Button>
         <Button
           variant="destructive"

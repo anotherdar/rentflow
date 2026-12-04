@@ -24,7 +24,7 @@ packages/config    Shared TypeScript configuration
 
 ## Architecture
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Account creation stores the access token. Explore reads the public vehicle catalog. Contracts, profile, and settings are still visual placeholders. Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Settings are local (language, password, logout). Postgres and private file buckets live on Supabase.
 
 ```mermaid
 flowchart LR
@@ -119,6 +119,12 @@ erDiagram
     text pdf_url
     text signed_at
   }
+
+  rental_terms {
+    text id PK
+    text body
+    text updated_at
+  }
 ```
 
 ## API
@@ -182,6 +188,7 @@ Users, vehicles, categories, reservations, and contracts lists return the full a
 | Fleet writes | `ADMIN`                                              | `POST /vehicles`, `PATCH/DELETE /vehicles/:id`                                                               |
 | Reservations | `CLIENT` creates; both list and get; `ADMIN` decides | `POST/GET /reservations`, `GET /reservations/:id`, `POST .../approve`, `POST .../reject`, `PATCH .../status` |
 | Contracts    | `CLIENT` signs; both read                            | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf`                                        |
+| Rental terms | signed in reads; `ADMIN` updates                     | `GET/PATCH /rental-terms`                                                                                    |
 
 Login and register return `{ accessToken, user }`. The web app keeps that token as the session and sends the user to `/login` on `401`.
 
@@ -204,7 +211,7 @@ stateDiagram-v2
 
 `POST /reservations/:id/approve` moves `PENDING` to `APPROVED`. `POST /reservations/:id/reject` cancels a `PENDING` reservation. `PATCH /reservations/:id/status` only accepts the edges above.
 
-A contract exists only for an `APPROVED` reservation, and only one per reservation. `POST /contracts` is multipart: `reservationId`, a license file, and a signature image. The API renders a PDF, writes the license, signature, and PDF into storage, and saves the contract. `GET /contracts/:id/pdf` streams that PDF back to the owner or an admin.
+A contract exists only for an `APPROVED` reservation, and only one per reservation. `POST /contracts` is multipart: `reservationId`, a license file, and a signature image. The API renders a PDF, writes the license, signature, and PDF into storage, and saves the contract. `GET /contracts/:id/pdf` streams that PDF back to the owner or an admin. `rental_terms` is a singleton text body; signed-in users read it, admins update it, and the mobile sign screen replaces `{{dates}}` with the rental period.
 
 ## Principles
 

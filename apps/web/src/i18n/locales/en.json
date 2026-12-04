@@ -122,7 +122,9 @@
     "ratePositive": "Enter a daily rate greater than 0",
     "categoryRequired": "Choose a category",
     "phoneTooLong": "Phone is too long",
-    "categoryNameRequired": "Category name is required"
+    "categoryNameRequired": "Category name is required",
+    "termsRequired": "Rental terms are required",
+    "termsTooLong": "Rental terms are too long"
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -130,6 +132,7 @@
     "currentPassword": "Current password does not match.",
     "authRequired": "Sign in again.",
     "forbidden": "You do not have access to this.",
+    "termsUnavailable": "Rental terms are unavailable.",
     "notFoundRoute": "That page could not be found.",
     "fileTooLarge": "The file is over 10 MB.",
     "multipart": "The file could not be sent. Try again.",
@@ -383,7 +386,7 @@
   },
   "profile": {
     "title": "Settings",
-    "description": "Manage your administrator profile, language, and password.",
+    "description": "Manage your administrator profile, rental terms, language, and password.",
     "language": "Language",
     "languageHint": "Choose the language for this back office.",
     "loading": "Loading profile…",
@@ -391,6 +394,11 @@
     "role": "Role: administrator",
     "save": "Save changes",
     "saved": "Profile saved.",
+    "terms": "Rental terms",
+    "termsHint": "Shown on the client contract screen. Use {{dates}} for the rental period.",
+    "termsBody": "Terms text",
+    "saveTerms": "Save terms",
+    "termsSaved": "Rental terms saved.",
     "security": "Security and password",
     "currentPassword": "Current password",
     "currentPlaceholder": "Current password",

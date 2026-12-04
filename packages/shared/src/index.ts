@@ -31,6 +31,7 @@ export type {
   ActiveVehicleCategory,
   Page,
   PublicUser,
+  RentalTerms,
   Reservation,
   ReservationVehicle,
   Vehicle,

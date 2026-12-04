@@ -6,7 +6,13 @@ import { ErrorState, QueryBody } from '@/components/feedback.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { DetailSkeleton, ListSkeleton } from '@/components/skeleton.js';
 import { SearchField } from '@/components/search-field.js';
-import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import {
+  PageFrame,
+  PageHeader,
+  PageScroll,
+  Panel,
+  StatusBadge,
+} from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -38,7 +44,7 @@ export function ClientsPage() {
   } = useClientsPage();
 
   return (
-    <div className="flex flex-col gap-gutter-xl">
+    <PageFrame>
       <PageHeader
         title={t('clients.title')}
         description={t('clients.description')}
@@ -49,6 +55,7 @@ export function ClientsPage() {
         label={t('clients.searchLabel')}
         placeholder={t('clients.searchPlaceholder')}
       />
+      <PageScroll>
       <QueryBody
         isLoading={isLoading}
         isError={Boolean(error)}
@@ -149,6 +156,7 @@ export function ClientsPage() {
           />
         </Panel>
       </QueryBody>
+      </PageScroll>
       <ClientDialog
         client={selected}
         history={history}
@@ -157,7 +165,7 @@ export function ClientsPage() {
           if (!open) closeSelection();
         }}
       />
-    </div>
+    </PageFrame>
   );
 }
 

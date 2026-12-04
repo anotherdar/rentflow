@@ -16,6 +16,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-font',
     'expo-secure-store',
+    'expo-sharing',
+    [
+      'expo-image-picker',
+      {
+        photosPermission:
+          'RentFlow needs photo access to attach your driver license.',
+        cameraPermission:
+          'RentFlow needs camera access to capture your driver license.',
+      },
+    ],
     [
       'expo-splash-screen',
       {

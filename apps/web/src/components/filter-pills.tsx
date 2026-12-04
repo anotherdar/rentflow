@@ -19,7 +19,7 @@ export function FilterPills<T extends string>({
         const picked = next.find((item) => item !== value);
         if (picked) onChange(picked as T);
       }}
-      className="-mx-gutter-lg w-full max-w-full flex-nowrap justify-start gap-gutter-sm overflow-x-auto px-gutter-lg pb-gutter-xs md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0"
+      className="shrink-0 -mx-gutter-lg w-full max-w-full flex-nowrap justify-start gap-gutter-sm overflow-x-auto px-gutter-lg pb-gutter-xs md:mx-0 md:w-auto md:flex-wrap md:overflow-visible md:px-0"
     >
       {options.map((option) => (
         <ToggleGroupItem

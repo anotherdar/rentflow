@@ -1,13 +1,13 @@
 # RentFlow
 
-Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, and contracts. The Expo app is the client foundation: session guards, Spanish and English, and the explore catalog. Account creation stores the access token. Explore reads the public vehicle catalog. Contracts, profile, and settings are still visual placeholders. Do not invent domain behavior.
+Vehicle rental monorepo. The API and admin back office cover auth, users, fleet, reservations, contracts, and rental terms. The Expo app is the client foundation: session guards, Spanish and English, and the explore catalog. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads `GET /users/me`, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved reservations. Signing loads `GET /rental-terms` for the terms text (`{{dates}}` becomes the rental period). Settings are local (language, password, logout). Do not invent domain behavior.
 
 ## Layout
 
 - `apps/api` — Fastify REST API. Depends on `@rentflow/shared` and `@rentflow/database`.
 - `apps/web` — React + Vite admin back office. Depends on `@rentflow/shared` and `@rentflow/client`.
-- `apps/mobile` — Expo client app for iOS and Android. Depends on `@rentflow/shared` and `@rentflow/client`. `CLIENT` only. Explore lists available vehicles from `GET /vehicles/catalog` (12 per page) and active categories from `GET /vehicle-categories/active`. Search matches brand, model, or category name. Rent loads `GET /vehicles/:id`. Other screens match `design/mobile/` and do not call the API yet. `EXPO_PUBLIC_API_URL` is the API base URL. A missing token sends `(app)` to `/login`. A token sends `(auth)` to `/explore`.
-- `packages/client` — HTTP client plus one folder per domain (`auth`, `users`, `categories`, `vehicles`, `reservations`, `contracts`). Each folder has `api.ts` and `query.ts`. `interface.ts` holds types the client owns. Shared models stay in `@rentflow/shared`. Apps pass `baseUrl`, `getToken`, and `onUnauthorized`. No app imports.
+- `apps/mobile` — Expo client app for iOS and Android. Depends on `@rentflow/shared` and `@rentflow/client`. `CLIENT` only. Explore lists available vehicles from `GET /vehicles/catalog` (12 per page) and active categories from `GET /vehicle-categories/active`. Search matches brand, model, or category name. Rent loads `GET /vehicles/:id` and creates reservations with `POST /reservations`. Profile loads `GET /users/me`, edits the name with `PATCH /users/me`, and uploads a license with `POST /users/me/document`. Password change uses `PATCH /users/me/password`. Contracts list `GET /contracts` joined with `GET /reservations` for vehicle/dates; pending reservations show as waiting, approved ones without a contract show Sign. Signing loads `GET /rental-terms` and uses `POST /contracts` multipart (`reservationId`, `driverLicense`, `signature`) with `react-native-signature-ink`. PDF uses `GET /contracts/:id/pdf`. Settings are local (language sheet, password route, logout); there is no settings API. `EXPO_PUBLIC_API_URL` is the API base URL. A missing token sends `(app)` to `/login`. A token sends `(auth)` to `/explore`.
+- `packages/client` — HTTP client plus one folder per domain (`auth`, `users`, `categories`, `vehicles`, `reservations`, `contracts`, `rental-terms`). Each folder has `api.ts` and `query.ts`. `interface.ts` holds types the client owns. Shared models stay in `@rentflow/shared`. Apps pass `baseUrl`, `getToken`, and `onUnauthorized`. No app imports.
 - `packages/shared` — domain enums, models, reservation date rules, and cost calculation. No app imports. `@rentflow/client` depends on it.
 - `packages/database` — Drizzle schema, Postgres client, and migrations. No app imports.
 - `packages/config` — shared TypeScript presets. Apps extend these; do not copy compiler options.
@@ -17,13 +17,14 @@ UI follows `Design.md`: dark surfaces (`#121212`, `#1E1E1E`), `#FFAA00` only for
 
 ## Domain
 
-Postgres tables on Supabase: `users`, `vehicle_categories`, `vehicles`, `reservations`, `contracts`. A vehicle belongs to one category. A contract references one reservation. Deletes are restricted on every foreign key. Private buckets `vehicles`, `documents`, `licenses`, `signatures`, and `contracts` are served by the API.
+Postgres tables on Supabase: `users`, `vehicle_categories`, `vehicles`, `reservations`, `contracts`, `rental_terms`. A vehicle belongs to one category. A contract references one reservation. `rental_terms` is a singleton row (`id` `default`) with the contract terms body. Deletes are restricted on every foreign key. Private buckets `vehicles`, `documents`, `licenses`, `signatures`, and `contracts` are served by the API.
 
 - Roles: `CLIENT`, `ADMIN`. The web app allows `ADMIN` only.
 - Vehicle status: `AVAILABLE`, `RENTED`, `MAINTENANCE`. Categories are rows (`ACTIVE` or `INACTIVE`) with a case-insensitive unique name. They are not a fixed enum.
 - Reservation status: `PENDING`, `APPROVED`, `ACTIVE`, `COMPLETED`, `CANCELLED`. `PENDING`, `APPROVED`, and `ACTIVE` block the vehicle. `POST /reservations` is `CLIENT` only. The vehicle must be `AVAILABLE`, and the dates must not overlap a blocking reservation. The row is stored as `PENDING` in the vehicle currency.
 - Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency when it is created. Rental length is the UTC calendar days from `startDate` until `endDate`. Start is today or later, and end is at least one day after start. Cost lives in `@rentflow/shared`.
 - A contract exists only for an `APPROVED` reservation, one per reservation. `POST /contracts` is multipart (`reservationId`, license file, signature image). The API stores the files and the PDF, and keeps the license and signature as base64 on the row.
+- Rental terms are one editable text body (`GET /rental-terms` for signed-in users, `PATCH /rental-terms` for `ADMIN`). The body may include `{{dates}}` for the reservation period on the mobile sign screen.
 - Auth is JWT. Login and register return `{ accessToken, user }`. Web session is the access token. `401` clears it and sends the user to `/login`. The wrong role is `403`. A client reading another user's reservation or contract gets `404`.
 
 API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local only, and off in tests and production. In production the API refuses to start when `CORS_ORIGIN` is `*` or blank. Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`.
@@ -34,6 +35,7 @@ API prefix is `/api/v1`. Health is `GET /health`. Swagger is `/docs` on local on
 - Vehicles: list, catalog, get, create, update, delete, image. Writes are admin. `GET /vehicles/catalog` returns available vehicles only, as `{ items, page, pageSize, total }`. Each item includes `categoryName`. `q` matches brand, model, or category name. `categoryId` filters one category. `page` starts at 1. `pageSize` defaults to 20 and caps at 100.
 - Reservations: create, list, get, approve, reject, status. `CLIENT` creates; both list and get; `ADMIN` decides.
 - Contracts: create, list, get, pdf. `CLIENT` signs; both read.
+- Rental terms: get (signed in), update (`ADMIN`).
 
 Users, vehicles, categories, reservations, and contracts lists return the array when `page` and `pageSize` are both omitted. Sending either one returns `{ items, page, pageSize, total }`. `page` defaults to 1 and `pageSize` to 20, with a maximum of 100. A page past the end is an empty `items` list with the real total. Invalid `page` or `pageSize` is `400`.
 
@@ -41,7 +43,7 @@ Users, vehicles, categories, reservations, and contracts lists return the array 
 
 TanStack Router and TanStack Query. Forms use react-hook-form and Zod. Feature UI lives in `apps/web/src/features/<name>`. Shared UI lives in `apps/web/src/components`.
 
-Routes: `/login`, `/dashboard`, `/vehicles`, `/categories`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile`. `/` redirects to the dashboard when a token exists, otherwise to login.
+Routes: `/login`, `/dashboard`, `/vehicles`, `/categories`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile`. `/profile` edits the admin profile and rental terms. `/` redirects to the dashboard when a token exists, otherwise to login.
 
 User-facing copy is Spanish by default, with English. The locale is stored as `rentflow.locale`. Strings live in `apps/web/src/i18n/locales`.
 

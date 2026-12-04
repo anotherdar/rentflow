@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { FadeSurface } from '@/components/motion/fade-surface';
@@ -12,6 +12,8 @@ type ScreenProps = {
   edges?: Edge[];
   scroll?: boolean;
   tab?: string;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 };
 
 export function Screen({
@@ -21,6 +23,8 @@ export function Screen({
   edges = ['top', 'right', 'bottom', 'left'],
   scroll = true,
   tab,
+  refreshing = false,
+  onRefresh,
 }: ScreenProps) {
   const scrollRef = useTabScroll(tab);
   const body = scroll ? (
@@ -29,6 +33,16 @@ export function Screen({
       bottomOffset={24}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ flexGrow: 1 }}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#ADABAA"
+            colors={['#ADABAA']}
+          />
+        ) : undefined
+      }
     >
       {children}
     </KeyboardAwareScrollView>

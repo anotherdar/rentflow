@@ -10,10 +10,8 @@ import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import {
-  formatCents,
-  useReservationDraft,
-} from '@/features/reservations/use-reservation-draft';
+import { formatCents } from '@/features/reservations/use-reservation-draft';
+import { useReservationCreate } from '@/features/reservations/use-reservation-create';
 
 function vehicleParam(value: string | string[] | undefined) {
   if (typeof value === 'string' && value) return value;
@@ -83,7 +81,7 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation();
   const mediaUrl = useMediaUrl();
   const imageUrl = mediaUrl(vehicle.imageUrl);
-  const draft = useReservationDraft(vehicle.dailyRate);
+  const draft = useReservationCreate(vehicle.id, vehicle.dailyRate);
   const days = draft.dates.ok ? draft.dates.days : 0;
   const rate = formatCents(vehicle.dailyRate);
 
@@ -159,8 +157,20 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
           </Card>
         </View>
       </View>
-      <View className="pb-gutter-md">
-        <PrimaryButton label={t('reservation.confirm')} />
+      <View className="gap-gutter-md pb-gutter-md">
+        {draft.formError ? (
+          <Text className="font-body text-body-sm text-error">
+            {draft.formError}
+          </Text>
+        ) : null}
+        <PrimaryButton
+          label={
+            draft.isPending
+              ? t('reservation.submitting')
+              : t('reservation.confirm')
+          }
+          onPress={draft.submit}
+        />
       </View>
     </View>
   );

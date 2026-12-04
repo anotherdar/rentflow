@@ -80,8 +80,8 @@ export function LoginPage() {
               </button>
             </div>
           </Field>
-          <Button type="submit" className="w-full" disabled={login.isPending}>
-            {login.isPending ? t('auth.submitting') : t('auth.submit')}
+          <Button type="submit" className="w-full" loading={login.isPending}>
+            {t('auth.submit')}
           </Button>
         </form>
         <footer className="flex items-center justify-center gap-gutter-xs border-t border-surface-container-high pt-gutter-md text-on-surface-variant">

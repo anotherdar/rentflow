@@ -122,7 +122,9 @@
     "ratePositive": "Escribe una tarifa mayor que 0",
     "categoryRequired": "Elige una categoría",
     "phoneTooLong": "El teléfono es demasiado largo",
-    "categoryNameRequired": "El nombre de la categoría es obligatorio"
+    "categoryNameRequired": "El nombre de la categoría es obligatorio",
+    "termsRequired": "Los términos de renta son obligatorios",
+    "termsTooLong": "Los términos de renta son demasiado largos"
   },
   "errors": {
     "generic": "Algo salió mal. Intenta de nuevo.",
@@ -130,6 +132,7 @@
     "currentPassword": "La contraseña actual no coincide.",
     "authRequired": "Vuelve a iniciar sesión.",
     "forbidden": "No tienes acceso a esto.",
+    "termsUnavailable": "No se pudieron cargar los términos de renta.",
     "notFoundRoute": "No encontramos esa página.",
     "fileTooLarge": "El archivo supera 10 MB.",
     "multipart": "No se pudo enviar el archivo. Intenta de nuevo.",
@@ -383,7 +386,7 @@
   },
   "profile": {
     "title": "Ajustes",
-    "description": "Administra tu perfil, el idioma y la contraseña.",
+    "description": "Administra tu perfil, los términos de renta, el idioma y la contraseña.",
     "language": "Idioma",
     "languageHint": "Elige el idioma de esta administración.",
     "loading": "Cargando perfil…",
@@ -391,6 +394,11 @@
     "role": "Rol: administrador",
     "save": "Guardar cambios",
     "saved": "Perfil guardado.",
+    "terms": "Términos de renta",
+    "termsHint": "Se muestran en el contrato del cliente. Usa {{dates}} para el período de renta.",
+    "termsBody": "Texto de los términos",
+    "saveTerms": "Guardar términos",
+    "termsSaved": "Términos de renta guardados.",
     "security": "Seguridad y contraseña",
     "currentPassword": "Contraseña actual",
     "currentPlaceholder": "Contraseña actual",

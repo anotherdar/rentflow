@@ -51,10 +51,10 @@ export function AppShell({
     useAppShell();
 
   return (
-    <div className="flex min-h-screen bg-surface text-on-surface">
+    <div className="flex h-dvh overflow-hidden bg-surface text-on-surface">
       <aside
         className={cn(
-          'hidden shrink-0 flex-col justify-between overflow-hidden border-r border-surface-container-high bg-surface-container lg:flex',
+          'hidden h-full shrink-0 flex-col justify-between overflow-hidden border-r border-surface-container-high bg-surface-container lg:flex',
           collapsed ? 'w-20 px-gutter-sm py-gutter-lg' : 'w-64 p-gutter-lg',
         )}
       >
@@ -88,8 +88,8 @@ export function AppShell({
         </div>
         <UserFooter user={user} onLogout={logout} collapsed={collapsed} />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-gutter-md border-b border-surface-container-high bg-surface-container px-gutter-lg py-gutter-md lg:hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="z-20 flex shrink-0 items-center justify-between gap-gutter-md border-b border-surface-container-high bg-surface-container px-gutter-lg py-gutter-md lg:hidden">
           <Brand />
           <div className="flex items-center gap-gutter-sm">
             <button
@@ -107,8 +107,10 @@ export function AppShell({
             </button>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-gutter-xl p-gutter-lg pb-24 lg:p-section">
-          {children}
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-gutter-lg pt-gutter-lg lg:px-section lg:pt-section">
+            {children}
+          </div>
         </main>
         <nav
           aria-label={t('nav.primary')}

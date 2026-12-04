@@ -9,14 +9,17 @@ import { useRef } from 'react';
 import { useRentflowClient, type MutationHandlers } from '../client.js';
 import {
   approveReservation,
+  createReservation,
   listReservations,
   rejectReservation,
   setReservationStatus,
 } from './api.js';
 import type {
+  ReservationCreate,
   ReservationFilter,
   ReservationStatusChange,
 } from './interface.js';
+import { vehicleKeys } from '../vehicles/query.js';
 
 export const reservationKeys = {
   all: ['reservations'] as const,
@@ -78,6 +81,26 @@ export function useReservations(
         userId: filter.userId,
         pageSize: filter.pageSize,
       });
+    },
+  });
+}
+
+export function useCreateReservation(
+  handlers?: MutationHandlers<Reservation, ReservationCreate>,
+) {
+  const client = useRentflowClient();
+  const queryClient = useQueryClient();
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+  return useMutation({
+    mutationFn: (body: ReservationCreate) => createReservation(client, body),
+    onSuccess: async (reservation, variables) => {
+      await queryClient.invalidateQueries({ queryKey: reservationKeys.all });
+      await queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
+      await handlersRef.current?.onSuccess?.(reservation, variables);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
     },
   });
 }

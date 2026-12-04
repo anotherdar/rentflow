@@ -20,6 +20,7 @@ import {
   listUsers,
   updateProfile,
   updateUser,
+  uploadMyDocument,
 } from './api.js';
 import type {
   PasswordChange,
@@ -104,6 +105,31 @@ export function useUpdateProfile(
       queryClient.setQueryData(userKeys.me, user);
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(user, variables);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
+  });
+}
+
+export function useUploadMyDocument(
+  handlers?: MutationHandlers<PublicUser, UploadFile>,
+) {
+  const client = useRentflowClient();
+  const queryClient = useQueryClient();
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+  return useMutation({
+    mutationFn: (document: UploadFile) => uploadMyDocument(client, document),
+    onSuccess: async (user, variables) => {
+      queryClient.setQueryData(userKeys.me, user);
+      await queryClient.invalidateQueries({
+        queryKey: userKeys.document(user.id),
+      });
+      await handlersRef.current?.onSuccess?.(user, variables);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
     },
   });
 }

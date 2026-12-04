@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { QueryBody } from '@/components/feedback.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { DashboardSkeleton } from '@/components/skeleton.js';
-import { StatusBadge } from '@/components/status.js';
+import { PageFrame, PageScroll, StatusBadge } from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -29,8 +29,8 @@ export function DashboardPage() {
   const { isLoading, error, refetch, metrics } = useDashboard();
 
   return (
-    <div className="flex flex-col gap-gutter-xl">
-      <header className="flex flex-col gap-gutter-sm sm:flex-row sm:items-start sm:justify-between">
+    <PageFrame>
+      <header className="flex shrink-0 flex-col gap-gutter-sm sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="font-display text-headline-md sm:text-headline-lg">
             {t('dashboard.title')}
@@ -43,6 +43,7 @@ export function DashboardPage() {
           {formatDate(utcToday())}
         </span>
       </header>
+      <PageScroll>
       <QueryBody
         isLoading={isLoading}
         isError={Boolean(error)}
@@ -56,7 +57,8 @@ export function DashboardPage() {
       >
         {metrics ? <DashboardContent {...metrics} /> : null}
       </QueryBody>
-    </div>
+      </PageScroll>
+    </PageFrame>
   );
 }
 

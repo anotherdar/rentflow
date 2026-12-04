@@ -1,5 +1,21 @@
 import type { Contract, ContractSummary, Page } from '@rentflow/shared';
-import { queryString, type RentflowClient } from '../client.js';
+import { formBody, queryString, type RentflowClient } from '../client.js';
+import type { ContractCreate } from './interface.js';
+
+export function createContract(
+  client: RentflowClient,
+  input: ContractCreate,
+): Promise<Contract> {
+  return client.sendForm<Contract>(
+    '/api/v1/contracts',
+    'POST',
+    formBody(
+      { reservationId: input.reservationId },
+      { key: 'driverLicense', file: input.driverLicense },
+      [{ key: 'signature', file: input.signature }],
+    ),
+  );
+}
 
 export function listContracts(client: RentflowClient): Promise<ContractSummary[]>;
 export function listContracts(

@@ -1,9 +1,44 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRentflowClient } from '../client.js';
-import { listReservations, setReservationStatus } from './api.js';
+import {
+  createReservation,
+  listReservations,
+  setReservationStatus,
+} from './api.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it('creates a reservation', async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init });
+      return new Response(JSON.stringify({ id: 'r1', status: 'PENDING' }), {
+        status: 201,
+        headers: { 'content-type': 'application/json' },
+      });
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  await createReservation(client, {
+    vehicleId: 'v1',
+    startDate: '2026-12-04',
+    endDate: '2026-12-07',
+  });
+  expect(calls[0]?.url).toBe('http://localhost:3001/api/v1/reservations');
+  expect(calls[0]?.init?.method).toBe('POST');
+  expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({
+    vehicleId: 'v1',
+    startDate: '2026-12-04',
+    endDate: '2026-12-07',
+  });
 });
 
 it('lists by status and patches the reservation status', async () => {

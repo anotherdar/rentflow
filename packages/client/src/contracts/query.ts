@@ -1,12 +1,48 @@
-import type { ContractSummary, Page } from '@rentflow/shared';
-import { useMutation, useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { useRentflowClient } from '../client.js';
-import { fetchContractPdf, getContract, listContracts } from './api.js';
+import type { Contract, ContractSummary, Page } from '@rentflow/shared';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import { useRef } from 'react';
+import {
+  useRentflowClient,
+  type MutationHandlers,
+} from '../client.js';
+import { reservationKeys } from '../reservations/query.js';
+import {
+  createContract,
+  fetchContractPdf,
+  getContract,
+  listContracts,
+} from './api.js';
+import type { ContractCreate } from './interface.js';
 
 export const contractKeys = {
   list: ['contracts'] as const,
   detail: (id: string) => ['contracts', id] as const,
 };
+
+export function useCreateContract(
+  handlers?: MutationHandlers<Contract, ContractCreate>,
+) {
+  const client = useRentflowClient();
+  const queryClient = useQueryClient();
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+  return useMutation({
+    mutationFn: (input: ContractCreate) => createContract(client, input),
+    onSuccess: async (data, variables) => {
+      await queryClient.invalidateQueries({ queryKey: contractKeys.list });
+      await queryClient.invalidateQueries({ queryKey: reservationKeys.all });
+      await handlersRef.current?.onSuccess?.(data, variables);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
+  });
+}
 
 export function useContracts(): UseQueryResult<ContractSummary[]>;
 export function useContracts(

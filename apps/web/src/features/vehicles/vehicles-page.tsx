@@ -9,7 +9,13 @@ import { FilterPills } from '@/components/filter-pills.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
 import { ListToolbar, SearchField } from '@/components/search-field.js';
-import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import {
+  PageFrame,
+  PageHeader,
+  PageScroll,
+  Panel,
+  StatusBadge,
+} from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -41,7 +47,7 @@ export function VehiclesPage() {
   } = useVehiclesPage();
 
   return (
-    <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
+    <PageFrame>
       <PageHeader
         title={t('vehicles.title')}
         description={t('vehicles.description')}
@@ -73,6 +79,7 @@ export function VehiclesPage() {
           onChange={setStatus}
         />
       </ListToolbar>
+      <PageScroll className="max-lg:pb-20">
       <QueryBody
         isLoading={vehicles.isLoading}
         isError={vehicles.isError}
@@ -175,6 +182,7 @@ export function VehiclesPage() {
           />
         </Panel>
       </QueryBody>
+      </PageScroll>
       <VehicleFormDialog
         open={editor !== null}
         vehicle={editor === 'create' || editor === null ? null : editor}
@@ -203,7 +211,7 @@ export function VehiclesPage() {
           if (pendingDelete) remove.mutate(pendingDelete.id);
         }}
       />
-    </div>
+    </PageFrame>
   );
 }
 

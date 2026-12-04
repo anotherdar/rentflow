@@ -19,21 +19,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { Switch } from '@/components/ui/switch';
 import { clearToken } from '@/lib/storage/token';
-import {
-  useLocale,
-  useNotificationsEnabled,
-  useSessionStore,
-} from '@/lib/store/session';
+import { useLocale, useSessionStore } from '@/lib/store/session';
 
 export function SettingsScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
-  const notifications = useNotificationsEnabled();
-  const setNotifications = useSessionStore(
-    (state) => state.setNotificationsEnabled,
-  );
   const clearSession = useSessionStore((state) => state.clearSession);
   const sheetRef = useRef<BottomSheetModal>(null);
   const language =
@@ -68,21 +59,6 @@ export function SettingsScreen() {
             </Pressable>
           </Section>
           <Section title={t('settings.preferences')}>
-            <View className="flex-row items-center justify-between px-gutter-lg py-gutter-lg">
-              <View className="flex-row items-center gap-gutter-md">
-                <MaterialIcons name="notifications" size={22} color="#ADABAA" />
-                <Text className="font-body text-body-lg text-on-surface">
-                  {t('settings.notifications')}
-                </Text>
-              </View>
-              <Switch
-                checked={notifications}
-                onCheckedChange={setNotifications}
-                accessibilityLabel={t('settings.notificationsLabel')}
-                className="shadow-none"
-              />
-            </View>
-            <View className="h-px bg-surface-container-high" />
             <Pressable
               onPress={() => sheetRef.current?.present()}
               className="flex-row items-center justify-between px-gutter-lg py-gutter-lg"

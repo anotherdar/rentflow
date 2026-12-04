@@ -1,6 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRentflowClient } from '../client.js';
-import { changePassword, deleteUser, listUsers } from './api.js';
+import {
+  changePassword,
+  deleteUser,
+  listUsers,
+  uploadMyDocument,
+} from './api.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -38,6 +43,44 @@ it('keeps the session when the current password is wrong', async () => {
     }),
   ).rejects.toMatchObject({ status: 401 });
   expect(harness.unauthorized()).toBe(0);
+});
+
+it('uploads the current user document', async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init });
+      return new Response(
+        JSON.stringify({
+          id: 'u1',
+          fullName: 'Alex',
+          email: 'alex@rentflow.local',
+          role: 'CLIENT',
+          phone: null,
+          documentUrl: '/api/v1/users/u1/document',
+          createdAt: '2026-01-01T00:00:00.000Z',
+        }),
+        {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        },
+      );
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  await uploadMyDocument(client, {
+    uri: 'file://license.png',
+    name: 'license.png',
+    type: 'image/png',
+  });
+  expect(calls[0]?.url).toBe('http://localhost:3001/api/v1/users/me/document');
+  expect(calls[0]?.init?.method).toBe('POST');
+  expect(calls[0]?.init?.body).toBeInstanceOf(FormData);
 });
 
 it('lists users as an array or a page', async () => {

@@ -9,7 +9,13 @@ import { Button } from '@/components/ui/button.js';
 import { EmptyState, ErrorState } from '@/components/feedback.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { DetailSkeleton, ListSkeleton } from '@/components/skeleton.js';
-import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import {
+  PageFrame,
+  PageHeader,
+  PageScroll,
+  Panel,
+  StatusBadge,
+} from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -44,11 +50,12 @@ export function ContractsPage() {
   } = useContractsPage();
 
   return (
-    <div className="flex flex-col gap-gutter-xl">
+    <PageFrame>
       <PageHeader
         title={t('contracts.title')}
         description={t('contracts.description')}
       />
+      <PageScroll>
       {isLoading ? (
         <ListSkeleton label={t('contracts.loading')} columns={5} />
       ) : null}
@@ -168,7 +175,8 @@ export function ContractsPage() {
           ) : null}
         </div>
       ) : null}
-    </div>
+      </PageScroll>
+    </PageFrame>
   );
 }
 

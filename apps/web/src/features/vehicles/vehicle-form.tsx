@@ -177,9 +177,9 @@ export function VehicleFormDialog({
           <Button
             type="submit"
             className="w-full lg:w-auto"
-            disabled={save.isPending}
+            loading={save.isPending}
           >
-            {save.isPending ? t('common.saving') : t('vehicles.save')}
+            {t('vehicles.save')}
           </Button>
         </footer>
       </form>

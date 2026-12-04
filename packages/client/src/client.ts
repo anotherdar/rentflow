@@ -146,6 +146,7 @@ export function queryString(
 export function formBody(
   body: object,
   file: { key: string; file: UploadFile } | null,
+  extraFiles: Array<{ key: string; file: UploadFile }> = [],
 ): FormData {
   const form = new FormData();
   for (const [key, value] of Object.entries(body)) {
@@ -155,8 +156,10 @@ export function formBody(
     }
     form.set(key, String(value));
   }
-  if (!file) return form;
-  appendUpload(form, file.key, file.file);
+  if (file) appendUpload(form, file.key, file.file);
+  for (const extra of extraFiles) {
+    appendUpload(form, extra.key, extra.file);
+  }
   return form;
 }
 

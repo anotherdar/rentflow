@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  rentalTerms,
   users,
   vehicleCategories,
   vehicles,
@@ -64,6 +65,7 @@ export async function seedDatabase(db: RentFlowDatabase): Promise<void> {
   }
 
   const createdAt = new Date().toISOString();
+  await ensureRentalTerms(db, createdAt);
   const categoryId = await ensureSedanCategory(db, createdAt);
   for (const vehicle of fleet) {
     await db
@@ -77,6 +79,24 @@ export async function seedDatabase(db: RentFlowDatabase): Promise<void> {
       })
       .onConflictDoNothing();
   }
+}
+
+async function ensureRentalTerms(
+  db: RentFlowDatabase,
+  updatedAt: string,
+): Promise<void> {
+  const [existing] = await db
+    .select({ id: rentalTerms.id })
+    .from(rentalTerms)
+    .where(eq(rentalTerms.id, 'default'))
+    .limit(1);
+  if (existing) return;
+
+  await db.insert(rentalTerms).values({
+    id: 'default',
+    body: 'Incluye kilometraje ilimitado, cobertura básica (deducible de $500) y asistencia en carretera para {{dates}}.\n\nDevuelve el vehículo con al menos 20% de batería para evitar un cargo de $25.',
+    updatedAt,
+  });
 }
 
 async function ensureSedanCategory(

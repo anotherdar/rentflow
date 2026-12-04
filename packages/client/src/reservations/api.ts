@@ -1,9 +1,20 @@
 import type { Page, Reservation } from '@rentflow/shared';
 import { queryString, type RentflowClient } from '../client.js';
 import type {
+  ReservationCreate,
   ReservationFilter,
   ReservationStatusChange,
 } from './interface.js';
+
+export function createReservation(
+  client: RentflowClient,
+  body: ReservationCreate,
+): Promise<Reservation> {
+  return client.request<Reservation>('/api/v1/reservations', {
+    method: 'POST',
+    body,
+  });
+}
 
 export function listReservations(
   client: RentflowClient,

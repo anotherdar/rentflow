@@ -79,6 +79,16 @@ export function PasswordScreen() {
               }
             />
           </View>
+          {password.formError ? (
+            <Text className="font-body text-body-sm text-error">
+              {password.formError}
+            </Text>
+          ) : null}
+          {password.succeeded ? (
+            <Text className="font-body text-body-sm text-on-success-container">
+              {t('password.updated')}
+            </Text>
+          ) : null}
         </View>
         <View className="pb-gutter-md">
           <PrimaryButton

@@ -18,7 +18,7 @@ export function SearchField({
   placeholder: string;
 }) {
   return (
-    <InputGroup className="h-auto w-full bg-surface-container sm:w-80">
+    <InputGroup className="h-auto w-full shrink-0 bg-surface-container sm:w-80">
       <InputGroupAddon>
         <Search />
       </InputGroupAddon>
@@ -42,7 +42,7 @@ export function ListToolbar({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-gutter-lg lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex shrink-0 flex-col gap-gutter-lg lg:flex-row lg:items-center lg:justify-between">
       {search}
       {children}
     </div>

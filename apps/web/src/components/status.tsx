@@ -64,7 +64,7 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-gutter-md sm:flex-row sm:items-start sm:justify-between">
+    <header className="flex shrink-0 flex-col gap-gutter-md sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
         <h1 className="font-display text-headline-md text-on-surface sm:text-headline-lg">
           {title}
@@ -79,5 +79,40 @@ export function PageHeader({
         </div>
       ) : null}
     </header>
+  );
+}
+
+export function PageFrame({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex min-h-0 flex-1 flex-col gap-gutter-xl',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function PageScroll({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('min-h-0 flex-1 overflow-y-auto', className)}>
+      <div className="flex flex-col gap-gutter-xl pb-24 lg:pb-section">
+        {children}
+      </div>
+    </div>
   );
 }

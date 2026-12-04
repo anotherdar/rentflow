@@ -24,6 +24,7 @@ export {
   listUsers,
   updateProfile,
   updateUser,
+  uploadMyDocument,
 } from './users/api.js';
 export {
   useChangePassword,
@@ -32,6 +33,7 @@ export {
   useMe,
   useUpdateProfile,
   useUpdateUser,
+  useUploadMyDocument,
   useUserDocument,
   useUsers,
   userKeys,
@@ -75,6 +77,7 @@ export {
 export type { VehicleCreate, VehicleWrite } from './vehicles/interface.js';
 export {
   approveReservation,
+  createReservation,
   listReservations,
   rejectReservation,
   setReservationStatus,
@@ -82,15 +85,18 @@ export {
 export {
   reservationKeys,
   useApproveReservation,
+  useCreateReservation,
   useRejectReservation,
   useReservations,
   useSetReservationStatus,
 } from './reservations/query.js';
 export type {
+  ReservationCreate,
   ReservationFilter,
   ReservationStatusChange,
 } from './reservations/interface.js';
 export {
+  createContract,
   fetchContractPdf,
   getContract,
   listContracts,
@@ -100,4 +106,12 @@ export {
   useContract,
   useContractPdf,
   useContracts,
+  useCreateContract,
 } from './contracts/query.js';
+export type { ContractCreate } from './contracts/interface.js';
+export { getRentalTerms, updateRentalTerms } from './rental-terms/api.js';
+export {
+  rentalTermsKeys,
+  useRentalTerms,
+  useUpdateRentalTerms,
+} from './rental-terms/query.js';

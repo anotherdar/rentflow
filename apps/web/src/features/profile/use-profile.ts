@@ -1,4 +1,10 @@
-import { useChangePassword, useMe, useUpdateProfile } from '@rentflow/client';
+import {
+  useChangePassword,
+  useMe,
+  useRentalTerms,
+  useUpdateProfile,
+  useUpdateRentalTerms,
+} from '@rentflow/client';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -27,11 +33,21 @@ const passwordSchema = z
     error: () => i18n.t('validation.passwordMismatch'),
   });
 
+const termsSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .min(1, zMsg('validation.termsRequired'))
+    .max(10000, zMsg('validation.termsTooLong')),
+});
+
 type ProfileValues = z.infer<typeof profileSchema>;
 type PasswordValues = z.infer<typeof passwordSchema>;
+type TermsValues = z.infer<typeof termsSchema>;
 
 export function useProfile() {
   const me = useMe();
+  const terms = useRentalTerms();
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: { fullName: '' },
@@ -44,7 +60,12 @@ export function useProfile() {
       confirmPassword: '',
     },
   });
+  const termsForm = useForm<TermsValues>({
+    resolver: zodResolver(termsSchema),
+    defaultValues: { body: '' },
+  });
   const saveProfile = useUpdateProfile();
+  const saveTerms = useUpdateRentalTerms();
   const changePasswordMutation = useChangePassword({
     onSuccess: () => passwordForm.reset(),
   });
@@ -52,6 +73,10 @@ export function useProfile() {
   useEffect(() => {
     if (me.data) profileForm.reset({ fullName: me.data.fullName });
   }, [me.data, profileForm]);
+
+  useEffect(() => {
+    if (terms.data) termsForm.reset({ body: terms.data.body });
+  }, [terms.data, termsForm]);
 
   const changePassword = {
     ...changePasswordMutation,
@@ -62,5 +87,14 @@ export function useProfile() {
       }),
   };
 
-  return { me, profileForm, passwordForm, saveProfile, changePassword };
+  return {
+    me,
+    terms,
+    profileForm,
+    passwordForm,
+    termsForm,
+    saveProfile,
+    saveTerms,
+    changePassword,
+  };
 }

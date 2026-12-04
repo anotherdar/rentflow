@@ -101,6 +101,17 @@ export function deleteUser(client: RentflowClient, id: string): Promise<void> {
   );
 }
 
+export function uploadMyDocument(
+  client: RentflowClient,
+  document: UploadFile,
+): Promise<PublicUser> {
+  return client.sendForm<PublicUser>(
+    '/api/v1/users/me/document',
+    'POST',
+    formBody({}, { key: 'document', file: document }),
+  );
+}
+
 export function fetchUserDocument(
   client: RentflowClient,
   id: string,

@@ -8,7 +8,13 @@ import { Field, Input, Textarea } from '@/components/field.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
 import { ListSkeleton } from '@/components/skeleton.js';
 import { SearchField } from '@/components/search-field.js';
-import { PageHeader, Panel, StatusBadge } from '@/components/status.js';
+import {
+  PageFrame,
+  PageHeader,
+  PageScroll,
+  Panel,
+  StatusBadge,
+} from '@/components/status.js';
 import {
   Table,
   TableBody,
@@ -43,7 +49,7 @@ export function CategoriesPage() {
   } = useCategoriesPage();
 
   return (
-    <div className="flex flex-col gap-gutter-xl max-lg:pb-20">
+    <PageFrame>
       <PageHeader
         title={t('categories.title')}
         description={t('categories.description')}
@@ -60,6 +66,7 @@ export function CategoriesPage() {
         label={t('categories.searchLabel')}
         placeholder={t('categories.searchPlaceholder')}
       />
+      <PageScroll className="max-lg:pb-20">
       {remove.error ? (
         <p role="alert" className="font-body text-body-sm text-error">
           {errorMessage(remove.error)}
@@ -144,6 +151,7 @@ export function CategoriesPage() {
           />
         </Panel>
       </QueryBody>
+      </PageScroll>
       <Dialog
         open={formOpen}
         onOpenChange={(open) => {
@@ -226,14 +234,14 @@ export function CategoriesPage() {
             <Button
               type="submit"
               className="w-full lg:w-auto"
-              disabled={save.isPending}
+              loading={save.isPending}
             >
-              {save.isPending ? t('common.saving') : t('categories.save')}
+              {t('categories.save')}
             </Button>
           </footer>
         </form>
       </Dialog>
-    </div>
+    </PageFrame>
   );
 }
 

@@ -58,9 +58,9 @@ export function ConfirmDialog({
             variant="destructive"
             className="w-full sm:w-auto"
             onClick={onConfirm}
-            disabled={pending}
+            loading={pending}
           >
-            {pending ? t('common.working') : confirmLabel}
+            {confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

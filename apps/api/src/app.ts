@@ -16,6 +16,7 @@ import {
   supabaseObjectStore,
   type ObjectStore,
 } from './modules/media/object-store.js';
+import { registerRentalTermsRoutes } from './modules/rental-terms/routes.js';
 import { registerReservationRoutes } from './modules/reservations/routes.js';
 import { registerUserRoutes } from './modules/users/routes.js';
 import { registerVehicleCategoryRoutes } from './modules/vehicle-categories/routes.js';
@@ -166,6 +167,7 @@ export async function buildApp(
       registerVehicleRoutes(instance);
       registerReservationRoutes(instance);
       registerContractRoutes(instance);
+      registerRentalTermsRoutes(instance);
     },
     { prefix: '/api/v1' },
   );

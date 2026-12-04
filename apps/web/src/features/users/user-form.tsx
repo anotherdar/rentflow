@@ -180,8 +180,8 @@ export function UserFormDialog({
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? t('common.saving') : t('users.save')}
+            <Button type="submit" loading={save.isPending}>
+              {t('users.save')}
             </Button>
           </div>
         </footer>

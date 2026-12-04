@@ -96,6 +96,11 @@ export type Contract = ContractSummary & {
   signatureBase64: string;
 };
 
+export type RentalTerms = {
+  body: string;
+  updatedAt: string;
+};
+
 export type ApiErrorBody = {
   error: {
     code: string;

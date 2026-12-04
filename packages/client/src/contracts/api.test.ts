@@ -1,9 +1,51 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRentflowClient } from '../client.js';
-import { fetchContractPdf, getContract, listContracts } from './api.js';
+import {
+  createContract,
+  fetchContractPdf,
+  getContract,
+  listContracts,
+} from './api.js';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it('creates a contract with multipart license and signature', async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init });
+      return new Response(
+        JSON.stringify({
+          id: 'c1',
+          reservationId: 'r1',
+          pdfUrl: '/api/v1/contracts/c1/pdf',
+          signedAt: '2026-01-01T00:00:00.000Z',
+          driverLicenseBase64: 'lic',
+          signatureBase64: 'sig',
+        }),
+        {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        },
+      );
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  await createContract(client, {
+    reservationId: 'r1',
+    driverLicense: { uri: 'file://license.png', name: 'license.png', type: 'image/png' },
+    signature: { uri: 'file://signature.png', name: 'signature.png', type: 'image/png' },
+  });
+  expect(calls[0]?.url).toBe('http://localhost:3001/api/v1/contracts');
+  expect(calls[0]?.init?.method).toBe('POST');
+  expect(calls[0]?.init?.body).toBeInstanceOf(FormData);
 });
 
 it('lists contracts as an array or a page', async () => {
