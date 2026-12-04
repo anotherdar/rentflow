@@ -9,7 +9,7 @@ const tones: Record<string, string> = {
   RENTED: 'bg-primary-container text-on-primary-container',
   MAINTENANCE: 'bg-error/20 text-error',
   PENDING: 'bg-surface-container-high text-on-surface-variant',
-  APPROVED: 'bg-primary-container text-on-primary-container',
+  APPROVED: 'bg-success-container text-on-success-container',
   ACTIVE: 'bg-success-container text-on-success-container',
   INACTIVE: 'bg-surface-container-high text-on-surface-variant',
   COMPLETED: 'bg-surface-container-high text-on-surface',

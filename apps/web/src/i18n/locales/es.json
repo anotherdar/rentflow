@@ -219,6 +219,7 @@
     "emptySearch": "Ningún vehículo coincide con la búsqueda.",
     "emptyDefault": "Agrega un vehículo para empezar la flota.",
     "thumbnail": "Foto",
+    "viewPhoto": "Ver foto de {{name}}",
     "plate": "Placa",
     "brandModel": "Marca y modelo",
     "year": "Año",

@@ -219,6 +219,7 @@
     "emptySearch": "No vehicles match that search.",
     "emptyDefault": "Add a vehicle to start the fleet.",
     "thumbnail": "Thumbnail",
+    "viewPhoto": "View photo of {{name}}",
     "plate": "Plate",
     "brandModel": "Brand and model",
     "year": "Year",

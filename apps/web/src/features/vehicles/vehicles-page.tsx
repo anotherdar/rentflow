@@ -1,9 +1,11 @@
 import { useMediaUrl } from '@rentflow/client';
 import type { Vehicle } from '@rentflow/shared';
 import { Car, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
+import { Dialog } from '@/components/dialog.js';
 import { QueryBody } from '@/components/feedback.js';
 import { FilterPills } from '@/components/filter-pills.js';
 import { ResponsiveRecords } from '@/components/responsive-records.js';
@@ -211,20 +213,47 @@ export function VehiclesPage() {
 }
 
 function VehicleThumb({ vehicle }: { vehicle: Vehicle }) {
+  const { t } = useTranslation();
   const mediaUrl = useMediaUrl();
-  if (vehicle.imageUrl) {
+  const [open, setOpen] = useState(false);
+  const name = `${vehicle.brand} ${vehicle.model}`;
+  const src = vehicle.imageUrl ? mediaUrl(vehicle.imageUrl) : null;
+
+  if (!src) {
     return (
-      <img
-        src={mediaUrl(vehicle.imageUrl) ?? undefined}
-        alt={`${vehicle.brand} ${vehicle.model}`}
-        className="h-10 w-16 shrink-0 rounded-sm bg-surface-container-high object-cover"
-      />
+      <div className="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
+        <Car className="size-4 text-on-surface-variant" />
+      </div>
     );
   }
+
   return (
-    <div className="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
-      <Car className="size-4 text-on-surface-variant" />
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={t('vehicles.viewPhoto', { name })}
+        className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <img
+          src={src}
+          alt={name}
+          className="h-10 w-16 rounded-sm bg-surface-container-high object-cover"
+        />
+      </button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title={name}
+        className="lg:max-w-3xl"
+      >
+        <img
+          src={src}
+          alt={name}
+          className="max-h-[70vh] w-full rounded border border-surface-container-high bg-surface object-contain"
+        />
+      </Dialog>
+    </>
   );
 }
 
