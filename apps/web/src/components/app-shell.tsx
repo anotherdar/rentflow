@@ -152,7 +152,7 @@ export function AppShell({
           <SheetContent
             side="right"
             showCloseButton={false}
-            className="data-[side=right]:inset-y-gutter-sm data-[side=right]:right-0 data-[side=right]:h-auto w-[min(100%,280px)] justify-between gap-0 rounded-l-md border-surface-container-high p-gutter-lg sm:max-w-[280px]"
+            className="data-[side=right]:inset-y-gutter-sm data-[side=right]:right-0 data-[side=right]:h-auto data-[side=right]:w-[min(100%,260px)] justify-between gap-0 rounded-l-md border-surface-container-high p-gutter-lg sm:max-w-[260px]"
           >
             <SheetTitle className="sr-only">{t('nav.menu')}</SheetTitle>
             <SheetDescription className="sr-only">

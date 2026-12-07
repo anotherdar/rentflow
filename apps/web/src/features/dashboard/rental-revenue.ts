@@ -1,10 +1,6 @@
 import type { Currency, Reservation, ReservationStatus } from '@rentflow/shared';
 
-const earningStatuses = new Set<ReservationStatus>([
-  'APPROVED',
-  'ACTIVE',
-  'COMPLETED',
-]);
+const earningStatuses = new Set<ReservationStatus>(['ACTIVE', 'COMPLETED']);
 
 export type RevenueTotals = Record<Currency, number>;
 

@@ -35,7 +35,7 @@ it('filters users and creates one', async () => {
 
   expect(await screen.findByText('Alex Mercer')).toBeInTheDocument();
   expect(screen.getByText('Verificada')).toBeInTheDocument();
-  expect(screen.getByText('Falta')).toBeInTheDocument();
+  expect(screen.getByText('Licencia no entregada')).toBeInTheDocument();
   expect(screen.getAllByText('N/D').length).toBeGreaterThan(0);
 
   await user.click(screen.getByRole('button', { name: 'Administradores' }));

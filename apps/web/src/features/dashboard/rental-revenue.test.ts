@@ -25,11 +25,11 @@ function row(
 }
 
 describe('rentalRevenue', () => {
-  it('sums approved active and completed money by currency', () => {
+  it('sums active and completed money by currency', () => {
     expect(
       rentalRevenue([
         row({
-          status: 'APPROVED',
+          status: 'ACTIVE',
           currency: 'USD',
           totalCost: 9000,
           createdAt: '2026-01-01T00:00:00.000Z',
@@ -43,17 +43,24 @@ describe('rentalRevenue', () => {
         }),
         row({
           id: 'r3',
-          status: 'PENDING',
+          status: 'APPROVED',
           currency: 'USD',
-          totalCost: 5000,
+          totalCost: 7000,
           createdAt: '2026-01-03T00:00:00.000Z',
         }),
         row({
           id: 'r4',
+          status: 'PENDING',
+          currency: 'USD',
+          totalCost: 5000,
+          createdAt: '2026-01-04T00:00:00.000Z',
+        }),
+        row({
+          id: 'r5',
           status: 'CANCELLED',
           currency: 'DOP',
           totalCost: 8000,
-          createdAt: '2026-01-04T00:00:00.000Z',
+          createdAt: '2026-01-05T00:00:00.000Z',
         }),
       ]),
     ).toEqual({ DOP: 15000, USD: 9000 });
@@ -72,9 +79,16 @@ describe('monthlyRevenue', () => {
         }),
         row({
           id: 'r2',
-          status: 'APPROVED',
+          status: 'COMPLETED',
           currency: 'DOP',
           totalCost: 20000,
+          createdAt: '2026-12-02T00:00:00.000Z',
+        }),
+        row({
+          id: 'r4',
+          status: 'APPROVED',
+          currency: 'DOP',
+          totalCost: 99999,
           createdAt: '2026-12-02T00:00:00.000Z',
         }),
         row({
