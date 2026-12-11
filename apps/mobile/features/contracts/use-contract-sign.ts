@@ -5,6 +5,7 @@ import {
   useReservations,
 } from '@rentflow/client';
 import type { UploadFile } from '@rentflow/client';
+import { File as ExpoFile } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
@@ -106,12 +107,7 @@ export function useContractSign(reservationId: string | undefined) {
           });
     if (result.canceled || !result.assets[0]) return;
     const asset = result.assets[0];
-    const type = asset.mimeType ?? 'image/jpeg';
-    setLicense({
-      uri: asset.uri,
-      name: licenseName(asset),
-      type,
-    });
+    setLicense(new ExpoFile(asset.uri));
     setLicenseLabel(licenseName(asset));
   }
 
@@ -158,11 +154,7 @@ export function useContractSign(reservationId: string | undefined) {
       create.mutate({
         reservationId,
         driverLicense: license,
-        signature: {
-          uri,
-          name: 'signature.png',
-          type: 'image/png',
-        },
+        signature: new ExpoFile(uri),
       });
     },
     refetch: () => {

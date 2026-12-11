@@ -19,7 +19,10 @@ export class ApiError extends Error {
   }
 }
 
-export type UploadFile = File | { uri: string; name: string; type: string };
+export type UploadFile =
+  | File
+  | Blob
+  | { uri: string; name: string; type: string };
 
 export type MutationHandlers<TData, TVariables> = {
   onSuccess?: (data: TData, variables: TVariables) => void | Promise<void>;
@@ -154,7 +157,7 @@ export function formBody(
     if (typeof value !== 'string' && typeof value !== 'number') {
       throw new Error(`Unexpected form field ${key}`);
     }
-    form.set(key, String(value));
+    form.append(key, String(value));
   }
   if (file) appendUpload(form, file.key, file.file);
   for (const extra of extraFiles) {
@@ -165,14 +168,14 @@ export function formBody(
 
 function appendUpload(form: FormData, key: string, file: UploadFile): void {
   if (typeof File !== 'undefined' && file instanceof File) {
-    form.set(key, file);
+    form.append(key, file);
     return;
   }
   if (file instanceof Blob) {
-    form.set(key, file);
+    form.append(key, file);
     return;
   }
-  form.set(key, file as unknown as Blob);
+  form.append(key, file as unknown as Blob);
 }
 
 function rejectUnauthorized(

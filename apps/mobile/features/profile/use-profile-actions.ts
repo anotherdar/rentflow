@@ -2,9 +2,9 @@ import {
   ApiError,
   useUpdateProfile,
   useUploadMyDocument,
-  type UploadFile,
 } from '@rentflow/client';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { File as ExpoFile } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -92,13 +92,8 @@ export function useProfileActions(fullName: string) {
           });
     if (result.canceled || !result.assets[0]) return;
     const asset = result.assets[0];
-    const file: UploadFile = {
-      uri: asset.uri,
-      name: licenseName(asset),
-      type: asset.mimeType ?? 'image/jpeg',
-    };
     setLicenseBusy(true);
-    upload.mutate(file);
+    upload.mutate(new ExpoFile(asset.uri));
   }
 
   return {
