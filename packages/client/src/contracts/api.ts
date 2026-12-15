@@ -11,7 +11,9 @@ export function createContract(
     'POST',
     formBody(
       { reservationId: input.reservationId },
-      { key: 'driverLicense', file: input.driverLicense },
+      input.driverLicense
+        ? { key: 'driverLicense', file: input.driverLicense }
+        : null,
       [{ key: 'signature', file: input.signature }],
     ),
   );

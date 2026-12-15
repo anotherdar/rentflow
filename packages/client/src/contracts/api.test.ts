@@ -48,6 +48,42 @@ it('creates a contract with multipart license and signature', async () => {
   expect(calls[0]?.init?.body).toBeInstanceOf(FormData);
 });
 
+it('creates a contract without driverLicense when using profile license', async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init });
+      return new Response(
+        JSON.stringify({
+          id: 'c2',
+          reservationId: 'r2',
+          pdfUrl: '/api/v1/contracts/c2/pdf',
+          signedAt: '2026-01-01T00:00:00.000Z',
+          driverLicenseBase64: 'lic',
+          signatureBase64: 'sig',
+        }),
+        {
+          status: 201,
+          headers: { 'content-type': 'application/json' },
+        },
+      );
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  await createContract(client, {
+    reservationId: 'r2',
+    signature: { uri: 'file://signature.png', name: 'signature.png', type: 'image/png' },
+  });
+  const body = calls[0]?.init?.body as FormData;
+  expect(body.has('driverLicense')).toBe(false);
+  expect(body.has('signature')).toBe(true);
+});
+
 it('lists contracts as an array or a page', async () => {
   const calls: string[] = [];
   vi.stubGlobal(

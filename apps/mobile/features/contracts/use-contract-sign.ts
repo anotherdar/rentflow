@@ -1,6 +1,7 @@
 import {
   ApiError,
   useCreateContract,
+  useMe,
   useRentalTerms,
   useReservations,
 } from '@rentflow/client';
@@ -53,8 +54,10 @@ export function useContractSign(reservationId: string | undefined) {
   const [license, setLicense] = useState<UploadFile | null>(null);
   const [licenseLabel, setLicenseLabel] = useState<string | null>(null);
   const [hasInk, setHasInk] = useState(false);
+  const me = useMe();
   const reservations = useReservations();
   const terms = useRentalTerms();
+  const hasProfileLicense = Boolean(me.data?.documentUrl);
   const create = useCreateContract({
     onSuccess: () => {
       notify.success(t('contract.signed'), {
@@ -115,10 +118,12 @@ export function useContractSign(reservationId: string | undefined) {
     signatureRef,
     reservation,
     termsBody,
+    hasProfileLicense,
     licenseLabel,
     hasInk,
-    isLoading: reservations.isLoading || terms.isLoading,
+    isLoading: me.isLoading || reservations.isLoading || terms.isLoading,
     isError:
+      me.isError ||
       reservations.isError ||
       terms.isError ||
       (!reservations.isLoading && !reservation) ||
@@ -134,7 +139,7 @@ export function useContractSign(reservationId: string | undefined) {
     },
     submit: async () => {
       if (!reservationId || create.isPending) return;
-      if (!license) {
+      if (!hasProfileLicense && !license) {
         notify.warning(t('contract.licenseRequired'));
         return;
       }
@@ -153,11 +158,12 @@ export function useContractSign(reservationId: string | undefined) {
       }
       create.mutate({
         reservationId,
-        driverLicense: license,
+        driverLicense: hasProfileLicense ? undefined : (license ?? undefined),
         signature: new ExpoFile(uri),
       });
     },
     refetch: () => {
+      void me.refetch();
       void reservations.refetch();
       void terms.refetch();
     },

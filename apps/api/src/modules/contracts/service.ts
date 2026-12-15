@@ -11,8 +11,9 @@ import { and, desc, eq, sql } from 'drizzle-orm';
 import { AppError, isUniqueViolation } from '../../errors.js';
 import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 import type { ObjectStore } from '../media/object-store.js';
+import { findStoredImage } from '../media/storage.js';
 import { renderContractPdf } from './pdf.js';
-import { removeFiles, writeContractFiles } from './storage.js';
+import { removeFiles, writeContractFiles, type StoredRef } from './storage.js';
 
 const licenseMimes = new Set([
   'image/png',
@@ -24,7 +25,7 @@ const signatureMimes = new Set(['image/png', 'image/jpeg']);
 
 export type ContractUpload = {
   reservationId: string;
-  license: { buffer: Buffer; mime: string };
+  license?: { buffer: Buffer; mime: string };
   signature: { buffer: Buffer; mime: string };
 };
 
@@ -140,7 +141,9 @@ export async function createContract(
   userId: string,
   upload: ContractUpload,
 ): Promise<Contract> {
-  requireUpload(upload.license, 'Driver license', licenseMimes);
+  if (upload.license) {
+    requireUpload(upload.license, 'Driver license', licenseMimes);
+  }
   requireUpload(upload.signature, 'Signature', signatureMimes);
 
   const [reservation] = await db
@@ -154,6 +157,7 @@ export async function createContract(
       currency: reservations.currency,
       customerName: users.fullName,
       customerEmail: users.email,
+      documentUrl: users.documentUrl,
       brand: vehicles.brand,
       model: vehicles.model,
       licensePlate: vehicles.licensePlate,
@@ -175,6 +179,19 @@ export async function createContract(
     );
   }
 
+  let license = upload.license;
+  if (!license) {
+    if (!reservation.documentUrl) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Driver license is required');
+    }
+    const stored = await findStoredImage(store, 'documents', userId);
+    if (!stored) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Driver license is required');
+    }
+    license = { buffer: stored.body, mime: stored.mime };
+  }
+
+  const saveProfileLicense = !reservation.documentUrl;
   const id = randomUUID();
   const signedAt = new Date().toISOString();
   const signatureMime = upload.signature.mime as 'image/png' | 'image/jpeg';
@@ -193,13 +210,18 @@ export async function createContract(
     signatureMime,
   });
 
-  const paths = await writeContractFiles(store, id, {
+  const paths: StoredRef[] = await writeContractFiles(store, id, {
     pdf,
-    license: upload.license.buffer,
-    licenseMime: upload.license.mime,
+    license: license.buffer,
+    licenseMime: license.mime,
     signature: upload.signature.buffer,
     signatureMime,
   });
+
+  if (saveProfileLicense) {
+    await store.put('documents', userId, license.buffer, license.mime);
+    paths.push({ bucket: 'documents', key: userId });
+  }
 
   try {
     const created = await db.transaction(async (tx) => {
@@ -224,12 +246,22 @@ export async function createContract(
         .values({
           id,
           reservationId: current.id,
-          driverLicenseBase64: upload.license.buffer.toString('base64'),
+          driverLicenseBase64: license.buffer.toString('base64'),
           signatureBase64: upload.signature.buffer.toString('base64'),
           pdfUrl: `/api/v1/contracts/${id}/pdf`,
           signedAt,
         })
         .returning();
+      await tx
+        .update(vehicles)
+        .set({ status: 'RENTED' })
+        .where(eq(vehicles.id, current.vehicleId));
+      if (saveProfileLicense) {
+        await tx
+          .update(users)
+          .set({ documentUrl: `/api/v1/users/${userId}/document` })
+          .where(eq(users.id, userId));
+      }
       return row;
     });
 

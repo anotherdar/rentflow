@@ -11,6 +11,8 @@ import {
   type MutationHandlers,
 } from '../client.js';
 import { reservationKeys } from '../reservations/query.js';
+import { userKeys } from '../users/query.js';
+import { vehicleKeys } from '../vehicles/query.js';
 import {
   createContract,
   fetchContractPdf,
@@ -36,6 +38,8 @@ export function useCreateContract(
     onSuccess: async (data, variables) => {
       await queryClient.invalidateQueries({ queryKey: contractKeys.list });
       await queryClient.invalidateQueries({ queryKey: reservationKeys.all });
+      await queryClient.invalidateQueries({ queryKey: vehicleKeys.all });
+      await queryClient.invalidateQueries({ queryKey: userKeys.me });
       await handlersRef.current?.onSuccess?.(data, variables);
     },
     onError: (error) => {

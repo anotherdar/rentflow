@@ -329,3 +329,134 @@ it('pages contracts and keeps the owner and reservation filters', async () => {
   expect(rejected.statusCode).toBe(400);
   expect(rejected.json().error.code).toBe('VALIDATION_ERROR');
 });
+
+it('marks the vehicle RENTED and blocks new reservations after signing', async () => {
+  const reservationId = await approvedReservation();
+  const reservation = await app.inject({
+    method: 'GET',
+    url: `/api/v1/reservations/${reservationId}`,
+    headers: bearer(clientToken),
+  });
+  const vehicleId = reservation.json().vehicleId as string;
+
+  const form = multipart([
+    { name: 'reservationId', value: reservationId },
+    {
+      name: 'driverLicense',
+      value: tinyPng,
+      filename: 'license.png',
+      mime: 'image/png',
+    },
+    {
+      name: 'signature',
+      value: tinyPng,
+      filename: 'signature.png',
+      mime: 'image/png',
+    },
+  ]);
+  const signed = await app.inject({
+    method: 'POST',
+    url: '/api/v1/contracts',
+    headers: { ...bearer(clientToken), ...form.headers },
+    payload: form.payload,
+  });
+  expect(signed.statusCode).toBe(201);
+
+  const vehicle = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/${vehicleId}`,
+  });
+  expect(vehicle.json().status).toBe('RENTED');
+
+  const blocked = await app.inject({
+    method: 'POST',
+    url: '/api/v1/reservations',
+    headers: bearer(otherToken),
+    payload: {
+      vehicleId,
+      startDate: '2030-11-01',
+      endDate: '2030-11-03',
+    },
+  });
+  expect(blocked.statusCode).toBe(409);
+  expect(blocked.json().error.code).toBe('VEHICLE_UNAVAILABLE');
+});
+
+it('saves the license to the profile on first contract and reuses it on future contracts', async () => {
+  const firstReservationId = await approvedReservation();
+  const missingLicenseForm = multipart([
+    { name: 'reservationId', value: firstReservationId },
+    {
+      name: 'signature',
+      value: tinyPng,
+      filename: 'signature.png',
+      mime: 'image/png',
+    },
+  ]);
+  const missingLicense = await app.inject({
+    method: 'POST',
+    url: '/api/v1/contracts',
+    headers: { ...bearer(clientToken), ...missingLicenseForm.headers },
+    payload: missingLicenseForm.payload,
+  });
+  expect(missingLicense.statusCode).toBe(400);
+  expect(missingLicense.json().error.code).toBe('VALIDATION_ERROR');
+
+  const firstForm = multipart([
+    { name: 'reservationId', value: firstReservationId },
+    {
+      name: 'driverLicense',
+      value: tinyPng,
+      filename: 'license.png',
+      mime: 'image/png',
+    },
+    {
+      name: 'signature',
+      value: tinyPng,
+      filename: 'signature.png',
+      mime: 'image/png',
+    },
+  ]);
+  const first = await app.inject({
+    method: 'POST',
+    url: '/api/v1/contracts',
+    headers: { ...bearer(clientToken), ...firstForm.headers },
+    payload: firstForm.payload,
+  });
+  expect(first.statusCode).toBe(201);
+
+  const me = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer(clientToken),
+  });
+  expect(me.statusCode).toBe(200);
+  expect(me.json().documentUrl).toBe(`/api/v1/users/${me.json().id}/document`);
+
+  const doc = await app.inject({
+    method: 'GET',
+    url: me.json().documentUrl as string,
+    headers: bearer(clientToken),
+  });
+  expect(doc.statusCode).toBe(200);
+  expect(doc.rawPayload.equals(tinyPng)).toBe(true);
+
+  const secondReservationId = await approvedReservation();
+  const secondForm = multipart([
+    { name: 'reservationId', value: secondReservationId },
+    {
+      name: 'signature',
+      value: tinyPng,
+      filename: 'signature.png',
+      mime: 'image/png',
+    },
+  ]);
+  const second = await app.inject({
+    method: 'POST',
+    url: '/api/v1/contracts',
+    headers: { ...bearer(clientToken), ...secondForm.headers },
+    payload: secondForm.payload,
+  });
+  expect(second.statusCode).toBe(201);
+  expect(second.json().driverLicenseBase64).toBe(tinyPng.toString('base64'));
+});

@@ -82,22 +82,24 @@ export function ContractSignScreen() {
                 </Text>
               </Card>
             </View>
-            <View className="gap-gutter-sm">
-              <Text className="font-title text-title-md text-on-surface">
-                {t('contract.verify')}
-              </Text>
-              <Button
-                className="h-auto w-full border border-outline-variant bg-surface-container shadow-none"
-                onPress={() => licenseSheetRef.current?.present()}
-              >
-                <MaterialIcons name="photo-camera" size={18} color="#FFAA00" />
-                <Text className="font-headline text-label-lg text-on-surface">
-                  {sign.licenseLabel
-                    ? t('contract.licenseAttached', { name: sign.licenseLabel })
-                    : t('contract.upload')}
+            {!sign.hasProfileLicense ? (
+              <View className="gap-gutter-sm">
+                <Text className="font-title text-title-md text-on-surface">
+                  {t('contract.verify')}
                 </Text>
-              </Button>
-            </View>
+                <Button
+                  className="h-auto w-full border border-outline-variant bg-surface-container shadow-none"
+                  onPress={() => licenseSheetRef.current?.present()}
+                >
+                  <MaterialIcons name="photo-camera" size={18} color="#FFAA00" />
+                  <Text className="font-headline text-label-lg text-on-surface">
+                    {sign.licenseLabel
+                      ? t('contract.licenseAttached', { name: sign.licenseLabel })
+                      : t('contract.upload')}
+                  </Text>
+                </Button>
+              </View>
+            ) : null}
             <View className="gap-gutter-sm">
               <View className="flex-row items-center justify-between">
                 <Text className="font-title text-title-md text-on-surface">

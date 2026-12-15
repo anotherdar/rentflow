@@ -42,15 +42,15 @@ async function readContractForm(request: FastifyRequest) {
       reservationId = String(part.value).trim();
   }
 
-  if (!reservationId || !license || !signature) {
+  if (!reservationId || !signature) {
     throw new AppError(
       400,
       'VALIDATION_ERROR',
-      'reservationId, driverLicense, and signature are required',
+      'reservationId and signature are required',
     );
   }
 
-  return { reservationId, license, signature };
+  return { reservationId, license: license ?? undefined, signature };
 }
 
 export function registerContractRoutes(app: AppInstance): void {
@@ -63,7 +63,7 @@ export function registerContractRoutes(app: AppInstance): void {
         security: [{ bearerAuth: [] }],
         consumes: ['multipart/form-data'],
         description:
-          'Multipart fields: reservationId, driverLicense (PNG, JPEG, WEBP, or PDF), signature (PNG or JPEG).',
+          'Multipart fields: reservationId, signature (PNG or JPEG), and optional driverLicense (PNG, JPEG, WEBP, or PDF; required if the user has no profile license).',
         response: { 201: ContractSchema },
       },
     },
