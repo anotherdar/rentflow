@@ -20,7 +20,7 @@ UI follows `Design.md`: dark surfaces (`#121212`, `#1E1E1E`), `#FFAA00` only for
 Postgres tables on Supabase: `users`, `vehicle_categories`, `vehicles`, `reservations`, `contracts`, `rental_terms`. A vehicle belongs to one category. A contract references one reservation. `rental_terms` is a singleton row (`id` `default`) with the contract terms body. Deletes are restricted on every foreign key. Private buckets `vehicles`, `documents`, `licenses`, `signatures`, and `contracts` are served by the API.
 
 - Roles: `CLIENT`, `ADMIN`. The web app allows `ADMIN` only.
-- Vehicle status: `AVAILABLE`, `RENTED`, `MAINTENANCE`. Categories are rows (`ACTIVE` or `INACTIVE`) with a case-insensitive unique name. They are not a fixed enum.
+- Vehicle status: `AVAILABLE`, `RENTED`, `INSPECTION`, `CLEANING`, `MAINTENANCE`. Categories are rows (`ACTIVE` or `INACTIVE`) with a case-insensitive unique name. They are not a fixed enum. Signing a contract sets the vehicle to `RENTED`. Completing an active rental, or cancelling after it was active, sets `INSPECTION`. Admin moves `INSPECTION` → `CLEANING` → `AVAILABLE`, or `INSPECTION` → `MAINTENANCE` if a problem is found. Cancelling a signed rental before it becomes `ACTIVE` sets the vehicle back to `AVAILABLE`.
 - Reservation status: `PENDING`, `APPROVED`, `ACTIVE`, `COMPLETED`, `CANCELLED`. `PENDING`, `APPROVED`, and `ACTIVE` block the vehicle. `POST /reservations` is `CLIENT` only. The vehicle must be `AVAILABLE`, and the dates must not overlap a blocking reservation. The row is stored as `PENDING` in the vehicle currency. `APPROVED` becomes `ACTIVE` only after a signed contract exists; the admin UI hides Mark active until then.
 - Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency when it is created. Rental length is the UTC calendar days from `startDate` until `endDate`. Start is today or later, and end is at least one day after start. Cost lives in `@rentflow/shared`.
 - A contract exists only for an `APPROVED` reservation, one per reservation. `POST /contracts` is multipart (`reservationId`, signature image, and optional `driverLicense`). If the user has no profile license, `driverLicense` is required and saved to their profile (`documents` bucket + `documentUrl`); future contracts reuse the profile license without re-uploading. The API stores the files and the PDF, keeps the license and signature as base64 on the row, and sets the vehicle status to `RENTED`.
@@ -75,6 +75,7 @@ API: http://localhost:3001/health. Docs: http://localhost:3001/docs. Web: http:/
 
 - ESM. API imports use the `.js` extension (`./routes/health.js`).
 - Shared contracts live in `@rentflow/shared` before apps duplicate them.
+- Apps import `@rentflow/shared` and `@rentflow/client` from `dist`. After changing package source (enums, types, APIs), rebuild that package (`pnpm --filter @rentflow/shared build` or `@rentflow/client`) or restart `pnpm dev` so Turbo rebuilds it. A stale `dist` leaves the UI on old values.
 - API calls, query keys, and React Query hooks live in `@rentflow/client`. Apps do not add a second client. Spanish error text stays in the web app.
 - Tests are Vitest, colocated with the code they cover.
 - Env templates are `.env.example`. Never commit real `.env` files.

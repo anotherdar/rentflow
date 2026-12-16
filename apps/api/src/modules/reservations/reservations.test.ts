@@ -290,6 +290,107 @@ it('requires a signed contract before marking a reservation active', async () =>
   expect(activated.json().status).toBe('ACTIVE');
 });
 
+async function signContract(reservationId: string) {
+  const form = multipart([
+    { name: 'reservationId', value: reservationId },
+    {
+      name: 'driverLicense',
+      value: tinyPng,
+      filename: 'license.png',
+      mime: 'image/png',
+    },
+    {
+      name: 'signature',
+      value: tinyPng,
+      filename: 'signature.png',
+      mime: 'image/png',
+    },
+  ]);
+  const signed = await app.inject({
+    method: 'POST',
+    url: '/api/v1/contracts',
+    headers: { ...bearer(clientToken), ...form.headers },
+    payload: form.payload,
+  });
+  expect(signed.statusCode).toBe(201);
+}
+
+it('sets the vehicle to INSPECTION when an active rental is completed', async () => {
+  const vehicleId = await createVehicle();
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/reservations',
+    headers: bearer(clientToken),
+    payload: {
+      vehicleId,
+      startDate: '2030-10-10',
+      endDate: '2030-10-12',
+    },
+  });
+  const reservationId = created.json().id as string;
+  await app.inject({
+    method: 'POST',
+    url: `/api/v1/reservations/${reservationId}/approve`,
+    headers: bearer(adminToken),
+  });
+  await signContract(reservationId);
+  await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/reservations/${reservationId}/status`,
+    headers: bearer(adminToken),
+    payload: { status: 'ACTIVE' },
+  });
+
+  const completed = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/reservations/${reservationId}/status`,
+    headers: bearer(adminToken),
+    payload: { status: 'COMPLETED' },
+  });
+  expect(completed.statusCode).toBe(200);
+
+  const vehicle = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/${vehicleId}`,
+  });
+  expect(vehicle.json().status).toBe('INSPECTION');
+});
+
+it('returns the vehicle to AVAILABLE when a signed rental is cancelled before active', async () => {
+  const vehicleId = await createVehicle();
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/reservations',
+    headers: bearer(clientToken),
+    payload: {
+      vehicleId,
+      startDate: '2030-10-20',
+      endDate: '2030-10-22',
+    },
+  });
+  const reservationId = created.json().id as string;
+  await app.inject({
+    method: 'POST',
+    url: `/api/v1/reservations/${reservationId}/approve`,
+    headers: bearer(adminToken),
+  });
+  await signContract(reservationId);
+
+  const cancelled = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/reservations/${reservationId}/status`,
+    headers: bearer(adminToken),
+    payload: { status: 'CANCELLED' },
+  });
+  expect(cancelled.statusCode).toBe(200);
+
+  const vehicle = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/${vehicleId}`,
+  });
+  expect(vehicle.json().status).toBe('AVAILABLE');
+});
+
 it('pages reservations and keeps the status and owner filters', async () => {
   const [client] = await app.db
     .select()

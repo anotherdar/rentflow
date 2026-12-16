@@ -71,5 +71,7 @@ export const vehicleStatusFilters = [
   'ALL',
   'AVAILABLE',
   'RENTED',
+  'INSPECTION',
+  'CLEANING',
   'MAINTENANCE',
 ] as const satisfies readonly (VehicleStatus | 'ALL')[];

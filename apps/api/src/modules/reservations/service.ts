@@ -264,10 +264,30 @@ export async function setReservationStatus(
     }
   }
 
-  await db
-    .update(reservations)
-    .set({ status })
-    .where(eq(reservations.id, id));
+  await db.transaction(async (tx) => {
+    await tx
+      .update(reservations)
+      .set({ status })
+      .where(eq(reservations.id, id));
+
+    if (status !== 'COMPLETED' && status !== 'CANCELLED') return;
+
+    const [vehicle] = await tx
+      .select({ id: vehicles.id, status: vehicles.status })
+      .from(vehicles)
+      .where(eq(vehicles.id, current.vehicleId))
+      .limit(1);
+    if (!vehicle || vehicle.status !== 'RENTED') return;
+
+    const nextVehicleStatus =
+      status === 'COMPLETED' || current.status === 'ACTIVE'
+        ? 'INSPECTION'
+        : 'AVAILABLE';
+    await tx
+      .update(vehicles)
+      .set({ status: nextVehicleStatus })
+      .where(eq(vehicles.id, vehicle.id));
+  });
   return requireReservation(db, id);
 }
 

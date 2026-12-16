@@ -32,6 +32,8 @@ import {
 const vehicleStatuses = new Set<VehicleStatus>([
   'AVAILABLE',
   'RENTED',
+  'INSPECTION',
+  'CLEANING',
   'MAINTENANCE',
 ]);
 

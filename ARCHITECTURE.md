@@ -107,7 +107,7 @@ erDiagram
     int year
     int daily_rate
     text currency "DOP or USD"
-    text status "AVAILABLE, RENTED, or MAINTENANCE"
+    text status "AVAILABLE, RENTED, INSPECTION, CLEANING, or MAINTENANCE"
     text image_url
     text created_at
   }

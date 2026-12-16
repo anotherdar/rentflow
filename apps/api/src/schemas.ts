@@ -13,6 +13,8 @@ export const CurrencySchema = Type.Union([
 export const VehicleStatusSchema = Type.Union([
   Type.Literal('AVAILABLE'),
   Type.Literal('RENTED'),
+  Type.Literal('INSPECTION'),
+  Type.Literal('CLEANING'),
   Type.Literal('MAINTENANCE'),
 ]);
 

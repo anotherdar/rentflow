@@ -83,6 +83,8 @@
     "ALL": "All",
     "AVAILABLE": "Available",
     "RENTED": "Rented",
+    "INSPECTION": "Inspection",
+    "CLEANING": "Cleaning",
     "MAINTENANCE": "Maintenance",
     "PENDING": "Pending",
     "APPROVED": "Approved",

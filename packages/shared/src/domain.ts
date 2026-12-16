@@ -4,7 +4,13 @@ export type UserRole = (typeof userRoles)[number];
 export const currencies = ['DOP', 'USD'] as const;
 export type Currency = (typeof currencies)[number];
 
-export const vehicleStatuses = ['AVAILABLE', 'RENTED', 'MAINTENANCE'] as const;
+export const vehicleStatuses = [
+  'AVAILABLE',
+  'RENTED',
+  'INSPECTION',
+  'CLEANING',
+  'MAINTENANCE',
+] as const;
 export type VehicleStatus = (typeof vehicleStatuses)[number];
 
 export const vehicleCategoryStatuses = ['ACTIVE', 'INACTIVE'] as const;

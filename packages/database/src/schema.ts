@@ -69,7 +69,7 @@ export const vehicles = pgTable(
       .notNull()
       .default('USD'),
     status: text('status', {
-      enum: ['AVAILABLE', 'RENTED', 'MAINTENANCE'],
+      enum: ['AVAILABLE', 'RENTED', 'INSPECTION', 'CLEANING', 'MAINTENANCE'],
     }).notNull(),
     categoryId: text('category_id')
       .notNull()
@@ -85,7 +85,7 @@ export const vehicles = pgTable(
     index('vehicles_category_idx').on(table.categoryId),
     check(
       'vehicles_status_check',
-      sql`${table.status} IN ('AVAILABLE', 'RENTED', 'MAINTENANCE')`,
+      sql`${table.status} IN ('AVAILABLE', 'RENTED', 'INSPECTION', 'CLEANING', 'MAINTENANCE')`,
     ),
     check('vehicles_daily_rate_check', sql`${table.dailyRate} > 0`),
     check('vehicles_currency_check', sql`${table.currency} IN ('DOP', 'USD')`),

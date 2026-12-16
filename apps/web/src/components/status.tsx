@@ -7,6 +7,8 @@ import { cn } from '@/lib/cn.js';
 const tones: Record<string, string> = {
   AVAILABLE: 'bg-success-container text-on-success-container',
   RENTED: 'bg-primary-container text-on-primary-container',
+  INSPECTION: 'bg-surface-container-high text-on-surface-variant',
+  CLEANING: 'bg-surface-container-high text-on-surface-variant',
   MAINTENANCE: 'bg-error/20 text-error',
   PENDING: 'bg-surface-container-high text-on-surface-variant',
   APPROVED: 'bg-success-container text-on-success-container',
