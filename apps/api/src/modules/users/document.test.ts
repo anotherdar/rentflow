@@ -50,6 +50,7 @@ it('stores one driver license and serves it from a url', async () => {
   });
   expect(image.statusCode).toBe(200);
   expect(image.headers['content-type']).toContain('image/png');
+  expect(image.headers['cache-control']).toBe('private, no-store');
   expect(image.rawPayload.equals(tinyPng)).toBe(true);
 
   const replacement = Buffer.from(tinyPng);

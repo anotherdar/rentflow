@@ -155,8 +155,9 @@ export function registerContractRoutes(app: AppInstance): void {
       if (!pdf) throw new AppError(404, 'NOT_FOUND', 'Contract not found');
 
       return reply
-        .type('application/pdf')
+        .header('cache-control', 'private, no-store')
         .header('content-disposition', `inline; filename="${contract.id}.pdf"`)
+        .type('application/pdf')
         .send(pdf);
     },
   );

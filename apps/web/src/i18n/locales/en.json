@@ -75,7 +75,8 @@
     "passwordPlaceholder": "Your password",
     "submit": "Sign in",
     "submitting": "Signing in…",
-    "adminsOnly": "This back office is for administrators only.",
+    "clientTitle": "Use the mobile app",
+    "clientBody": "Client bookings use the mobile app. This back office is for administrators.",
     "sessionExpired": "Your session expired. Sign in again.",
     "footer": "Administrator access only"
   },

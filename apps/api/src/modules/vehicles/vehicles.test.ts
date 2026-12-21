@@ -170,12 +170,49 @@ it('registers a vehicle from an image file and serves that url', async () => {
 
   expect(created.statusCode).toBe(201);
   const imageUrl = created.json().imageUrl as string;
-  expect(imageUrl).toBe(`/api/v1/vehicles/${created.json().id}/image`);
+  expect(imageUrl).toMatch(
+    new RegExp(`^/api/v1/vehicles/${created.json().id}/image\\?v=\\d+$`),
+  );
 
   const image = await app.inject({ method: 'GET', url: imageUrl });
   expect(image.statusCode).toBe(200);
   expect(image.headers['content-type']).toContain('image/png');
+  expect(image.headers['cache-control']).toBe('public, max-age=86400');
   expect(image.rawPayload.equals(tinyPng)).toBe(true);
+
+  const replacement = Buffer.from(tinyPng);
+  replacement[0] = 1;
+  const again = multipart([
+    { name: 'licensePlate', value: 'file01' },
+    { name: 'brand', value: 'Toyota' },
+    { name: 'model', value: 'Corolla' },
+    { name: 'year', value: '2024' },
+    { name: 'dailyRate', value: '4500' },
+    { name: 'currency', value: 'USD' },
+    { name: 'categoryId', value: categoryId },
+    {
+      name: 'image',
+      value: replacement,
+      filename: 'car.png',
+      mime: 'image/png',
+    },
+  ]);
+  const replaced = await app.inject({
+    method: 'PATCH',
+    url: `/api/v1/vehicles/${created.json().id}`,
+    headers: { ...bearer(adminToken), ...again.headers },
+    payload: again.payload,
+  });
+  expect(replaced.statusCode).toBe(200);
+  const nextUrl = replaced.json().imageUrl as string;
+  expect(nextUrl).toMatch(
+    new RegExp(`^/api/v1/vehicles/${created.json().id}/image\\?v=\\d+$`),
+  );
+  expect(nextUrl).not.toBe(imageUrl);
+
+  const next = await app.inject({ method: 'GET', url: nextUrl });
+  expect(next.statusCode).toBe(200);
+  expect(next.rawPayload.equals(replacement)).toBe(true);
 });
 
 it('rejects a new inactive category and keeps one already assigned', async () => {

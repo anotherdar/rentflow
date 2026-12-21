@@ -22,6 +22,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PortalHost } from '@rn-primitives/portal';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AppToaster } from '@/components/toaster';
+import { SessionGate } from '@/features/auth/session-gate';
 import { apiBaseUrl } from '@/lib/api-url';
 import { routeAccess } from '@/lib/route-access';
 import { clearToken, readToken } from '@/lib/storage/token';
@@ -72,6 +73,7 @@ export default function RootLayout() {
       getToken: () => useSessionStore.getState().token,
       onUnauthorized: () => {
         void clearToken().then(() => {
+          queryClient.clear();
           useSessionStore.getState().clearSession();
           router.replace('/login');
         });
@@ -81,27 +83,26 @@ export default function RootLayout() {
   );
 
   if (fontError) throw fontError;
-  if (!fontsLoaded || !ready) {
-    return (
-      <View
-        onLayout={() => {
-          void SplashScreen.hideAsync();
-        }}
-        style={{
-          flex: 1,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#121212',
-        }}
-      >
-        <Image
-          accessibilityIgnoresInvertColors
-          source={mark}
-          style={{ width: 224, height: 224 }}
-        />
-      </View>
-    );
-  }
+  const boot = (
+    <View
+      onLayout={() => {
+        void SplashScreen.hideAsync();
+      }}
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#121212',
+      }}
+    >
+      <Image
+        accessibilityIgnoresInvertColors
+        source={mark}
+        style={{ width: 224, height: 224 }}
+      />
+    </View>
+  );
+  if (!fontsLoaded || !ready) return boot;
 
   const access = routeAccess(hasToken);
 
@@ -113,23 +114,25 @@ export default function RootLayout() {
             <BottomSheetModalProvider>
               <ThemeProvider value={NAV_THEME.dark}>
                 <StatusBar style="light" />
-                <Stack
-                  screenOptions={{ headerShown: false, animation: 'none' }}
-                >
-                  <Stack.Screen name="index" />
-                  <Stack.Protected
-                    guard={access.auth}
-                    redirectTo={access.authRedirect}
+                <SessionGate boot={boot}>
+                  <Stack
+                    screenOptions={{ headerShown: false, animation: 'none' }}
                   >
-                    <Stack.Screen name="(auth)" />
-                  </Stack.Protected>
-                  <Stack.Protected
-                    guard={access.app}
-                    redirectTo={access.appRedirect}
-                  >
-                    <Stack.Screen name="(app)" />
-                  </Stack.Protected>
-                </Stack>
+                    <Stack.Screen name="index" />
+                    <Stack.Protected
+                      guard={access.auth}
+                      redirectTo={access.authRedirect}
+                    >
+                      <Stack.Screen name="(auth)" />
+                    </Stack.Protected>
+                    <Stack.Protected
+                      guard={access.app}
+                      redirectTo={access.appRedirect}
+                    >
+                      <Stack.Screen name="(app)" />
+                    </Stack.Protected>
+                  </Stack>
+                </SessionGate>
                 <PortalHost />
                 <AppToaster />
               </ThemeProvider>

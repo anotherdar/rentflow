@@ -4,6 +4,19 @@ Vehicle rental management system. This repository is the TypeScript monorepo fou
 
 The API in `apps/api` is the source of truth for vehicles, reservations, customers, and signed contracts.
 
+## Screenshots
+
+Mobile catalog, admin fleet, admin reservations, and a signed contract PDF.
+
+<p>
+  <img src="evidence/app/e1-01-catalog-category.png" alt="Mobile catalog filtered to Sedan" width="240" />
+  <img src="evidence/web/e2-01-fleet.png" alt="Admin fleet list" width="480" />
+</p>
+<p>
+  <img src="evidence/web/e2-06-reservations.png" alt="Admin reservations list" width="480" />
+  <img src="evidence/app/e3-06-contract-pdf.png" alt="Signed rental contract PDF on mobile" width="240" />
+</p>
+
 ## Structure
 
 ```
@@ -26,7 +39,7 @@ packages/config    Shared TypeScript configuration
 
 Diagrams (system, schema, API edge, web, mobile) live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Settings are local (language, password, logout). Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). A `CLIENT` who signs in sees a blocked screen and can log out. The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Settings are local (language, password, logout). Postgres and private file buckets live on Supabase.
 
 Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores the object and returns its own URL (`/api/v1/.../image`, `/document`, or `/pdf`).
 
@@ -52,7 +65,7 @@ Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_M
 
 A protected route checks the bearer JWT (`sub`, `role`), then the role. A missing or bad token is `401`. The wrong role is `403`. A client reading another user's reservation or contract gets `404`.
 
-Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name.
+Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name. Stored vehicle photos cache for one day; a new upload changes the `imageUrl` query so clients fetch the replacement. License documents and contract PDFs are not cached.
 
 Users, vehicles, categories, reservations, and contracts lists return the full array unless `page` or `pageSize` is sent. Either field returns `{ items, page, pageSize, total }`. `page` defaults to 1 and `pageSize` to 20, with a maximum of 100.
 
@@ -67,7 +80,7 @@ Users, vehicles, categories, reservations, and contracts lists return the full a
 | Contracts    | `CLIENT` signs; both read                            | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf`                                        |
 | Rental terms | signed in reads; `ADMIN` updates                     | `GET/PATCH /rental-terms`                                                                                    |
 
-Login and register return `{ accessToken, user }`. The web app keeps that token as the session and sends the user to `/login` on `401`.
+Login and register return `{ accessToken, user }`. The web app keeps that token as the session and sends the user to `/login` on `401`. After login, `GET /users/me` must return `ADMIN`; a `CLIENT` sees a blocked screen until they log out.
 
 ### Reservation
 

@@ -25,13 +25,14 @@ it('sends unauthenticated visitors to login', async () => {
   ).not.toBeInTheDocument();
 });
 
-it('rejects client accounts before storing a session', async () => {
+it('blocks a client session after login', async () => {
   installFetch([
     {
       method: 'POST',
       match: (url) => url.endsWith('/auth/login'),
       body: { accessToken: 'client-token', user: client },
     },
+    { match: (url: string) => url.endsWith('/users/me'), body: client },
   ]);
   renderApp('/login');
   const user = userEvent.setup();
@@ -44,11 +45,29 @@ it('rejects client accounts before storing a session', async () => {
   await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 
   expect(
-    await screen.findByText(
-      'Esta administración es solo para administradores.',
+    await screen.findByRole('heading', { name: 'Usa la app' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      'Las reservas de cliente se hacen en la app. Esta administración es para administradores.',
     ),
   ).toBeInTheDocument();
-  expect(getAccessToken()).toBeNull();
+  expect(getAccessToken()).toBe('client-token');
+  expect(
+    screen.queryByRole('heading', { name: 'Operaciones' }),
+  ).not.toBeInTheDocument();
+});
+
+it('keeps a stored client token on the blocked screen', async () => {
+  installFetch([
+    { match: (url: string) => url.endsWith('/users/me'), body: client },
+  ]);
+  renderApp('/dashboard', 'client-token');
+
+  expect(
+    await screen.findByRole('heading', { name: 'Usa la app' }),
+  ).toBeInTheDocument();
+  expect(getAccessToken()).toBe('client-token');
   expect(
     screen.queryByRole('heading', { name: 'Operaciones' }),
   ).not.toBeInTheDocument();

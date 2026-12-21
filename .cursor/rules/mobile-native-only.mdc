@@ -1,0 +1,16 @@
+---
+description: The Expo mobile app targets Android and iOS only. Do not add or keep web support.
+alwaysApply: true
+---
+
+# Mobile is Android and iOS only
+
+`apps/mobile` is a native client for Android and iOS. It has no web support.
+
+- Do not add Expo web, `react-native-web`, a web bundler, or a web export.
+- Do not write web-only branches, `Platform.OS === "web"` paths, or browser APIs.
+- Do not treat `expo start --web` or `expo export --platform web` as a supported run or build.
+- Native modules (`expo-secure-store`, signature ink, image picker, sharing) stay native. Do not polyfill them for the browser.
+- Admin UI lives in `apps/web`. Client UI lives in `apps/mobile` on device or simulator.
+
+If a task asks for mobile on the web, stop and say the app is Android and iOS only.

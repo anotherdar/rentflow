@@ -1,4 +1,4 @@
-import { routeAccess } from '../lib/route-access';
+import { routeAccess, sessionGate } from '../lib/route-access';
 import { expect, it } from 'vitest';
 
 it('sends a signed-out app route to login', () => {
@@ -13,4 +13,14 @@ it('sends a signed-in auth route to explore', () => {
   expect(access.auth).toBe(false);
   expect(access.authRedirect).toBe('/explore');
   expect(access.app).toBe(true);
+});
+
+it('lets a client into the app after the profile loads', () => {
+  expect(sessionGate(false, undefined, false)).toBe('signed-out');
+  expect(sessionGate(true, undefined, true)).toBe('loading');
+  expect(sessionGate(true, 'CLIENT', false)).toBe('client');
+});
+
+it('blocks an admin session', () => {
+  expect(sessionGate(true, 'ADMIN', false)).toBe('blocked');
 });

@@ -63,7 +63,10 @@
     "emailInUse": "That email is already registered.",
     "createFailed": "Could not create the account.",
     "invalidCredentials": "Email or password does not match.",
-    "signInFailed": "Could not sign in."
+    "signInFailed": "Could not sign in.",
+    "adminTitle": "Use the back office",
+    "adminBody": "Admin work uses the web back office. This app is for clients.",
+    "sessionError": "Could not load the session."
   },
   "tabs": {
     "explore": "Explore",

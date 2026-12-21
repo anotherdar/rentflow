@@ -63,7 +63,10 @@
     "emailInUse": "Ese correo ya está registrado.",
     "createFailed": "No se pudo crear la cuenta.",
     "invalidCredentials": "El correo o la contraseña no coinciden.",
-    "signInFailed": "No se pudo iniciar sesión."
+    "signInFailed": "No se pudo iniciar sesión.",
+    "adminTitle": "Usa la plataforma web",
+    "adminBody": "El trabajo de administrador se hace en la plataforma web. Esta app es para clientes.",
+    "sessionError": "No se pudo cargar la sesión."
   },
   "tabs": {
     "explore": "Explorar",

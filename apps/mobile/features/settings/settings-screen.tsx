@@ -1,4 +1,5 @@
 import { MaterialIcons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useRef, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -25,6 +26,7 @@ import { useLocale, useSessionStore } from '@/lib/store/session';
 export function SettingsScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
+  const queryClient = useQueryClient();
   const clearSession = useSessionStore((state) => state.clearSession);
   const sheetRef = useRef<BottomSheetModal>(null);
   const language =
@@ -104,6 +106,7 @@ export function SettingsScreen() {
                 className="bg-primary shadow-none"
                 onPress={() => {
                   void clearToken().then(() => {
+                    queryClient.clear();
                     clearSession();
                   });
                 }}

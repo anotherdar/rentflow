@@ -75,7 +75,8 @@
     "passwordPlaceholder": "Tu contraseña",
     "submit": "Iniciar sesión",
     "submitting": "Entrando…",
-    "adminsOnly": "Esta administración es solo para administradores.",
+    "clientTitle": "Usa la app",
+    "clientBody": "Las reservas de cliente se hacen en la app. Esta plataforma es para administradores.",
     "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
     "footer": "Solo personal administrador"
   },

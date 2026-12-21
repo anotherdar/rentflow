@@ -80,8 +80,8 @@ export function createAppRouter(history?: RouterHistory) {
     path: '/login',
     validateSearch: (
       search: Record<string, unknown>,
-    ): { reason?: 'expired' | 'forbidden' } => {
-      if (search.reason === 'expired' || search.reason === 'forbidden') {
+    ): { reason?: 'expired' } => {
+      if (search.reason === 'expired') {
         return { reason: search.reason };
       }
       return {};

@@ -174,6 +174,7 @@ it('creates one contract for an approved reservation and serves the PDF', async 
   });
   expect(pdf.statusCode).toBe(200);
   expect(pdf.headers['content-type']).toContain('application/pdf');
+  expect(pdf.headers['cache-control']).toBe('private, no-store');
   expect(pdf.body.startsWith('%PDF')).toBe(true);
 
   const adminPdf = await app.inject({

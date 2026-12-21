@@ -318,9 +318,11 @@ Session gate → allowed pages. Detail flows stay under [Web app flows](#web-app
 flowchart TB
   open["open /"] --> token{access token?}
   token -->|no| login["/login"]
-  token -->|yes| dash["/dashboard"]
-  login -->|ADMIN login| dash
-  login -->|non-ADMIN| login
+  token -->|yes| me["GET /users/me"]
+  login -->|login| me
+  me -->|ADMIN| dash["/dashboard"]
+  me -->|CLIENT| blocked["client blocked screen"]
+  blocked -->|logout| login
   dash --> pages["/vehicles /categories /reservations<br/>/contracts /clients /users /profile"]
   pages -->|401 or logout| login
 ```
@@ -340,8 +342,11 @@ flowchart TB
   splash["/"] --> hydrated{session hydrated?}
   hydrated --> token{hasToken?}
   token -->|no| auth["(auth)<br/>/onboarding /login /register"]
-  token -->|yes| app["(app)"]
-  auth -->|login or register| app
+  token -->|yes| me["GET /users/me"]
+  me -->|CLIENT| app["(app)"]
+  me -->|ADMIN| blocked["admin blocked screen"]
+  auth -->|login or register| me
+  blocked -->|logout| auth
   app --> tabs["tabs: /explore /contracts /profile /settings"]
   app --> stacks["stacks: /vehicles/:id /reservations/create<br/>/contracts/:id /profile/password"]
   app -->|logout or 401| auth
@@ -355,7 +360,7 @@ TanStack Router + TanStack Query. Feature UI in `apps/web/src/features/<name>`. 
 
 ### Session gate
 
-Login accepts `ADMIN` only. Non-admin clears the session. `401` from `@rentflow/client` clears the token, clears the query cache, and navigates to `/login?reason=expired`.
+Login stores the access token for any role. `GET /users/me` then gates the office: `ADMIN` reaches the shell, `CLIENT` stays on the blocked screen. `401` from `@rentflow/client` clears the token, clears the query cache, and navigates to `/login?reason=expired`.
 
 ```mermaid
 sequenceDiagram
@@ -372,11 +377,12 @@ sequenceDiagram
   U->>W: POST login via useLogin
   W->>API: POST /auth/login
   API-->>W: { accessToken, user }
+  W->>W: setAccessToken
+  W->>API: GET /users/me
   alt user.role ADMIN
-    W->>W: setAccessToken
     W-->>U: /dashboard
-  else not ADMIN
-    W-->>U: adminsOnly error no token stored
+  else CLIENT
+    W-->>U: client blocked screen
   end
   Note over W,API: later 401 → clearSession + /login?reason=expired
 ```
@@ -387,7 +393,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  login[Login ADMIN] --> dash[Dashboard]
+  login[Login] --> me{GET /users/me}
+  me -->|ADMIN| dash[Dashboard]
+  me -->|CLIENT| blocked[Client blocked screen]
   dash --> fleet[Vehicles + Categories]
   dash --> people[Clients + Users]
   dash --> res[Reservations]
@@ -444,12 +452,15 @@ flowchart TB
   splash[index splash] --> ready{session hydrated}
   ready --> token{hasToken?}
   token -->|no| auth["(auth) onboarding / login / register"]
-  token -->|yes| app["(app) tabs + stacks"]
-  auth -->|login or register success| app
+  token -->|yes| me["GET /users/me"]
+  me -->|CLIENT| app["(app) tabs + stacks"]
+  me -->|ADMIN| blocked["admin blocked screen"]
+  auth -->|login or register success| me
+  blocked -->|logout| auth
   app -->|logout or 401| auth
 ```
 
-`routeAccess(hasToken)`: no token → `(app)` redirects to `/login`; token → `(auth)` redirects to `/explore`.
+`routeAccess(hasToken)`: no token → `(app)` redirects to `/login`; token → `(auth)` redirects to `/explore`. A token then loads `GET /users/me`. `ADMIN` stays on the blocked screen. Only `CLIENT` reaches the app routes.
 
 ### Explore → rent
 

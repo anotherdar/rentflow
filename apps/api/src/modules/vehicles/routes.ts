@@ -92,6 +92,10 @@ function readVehicleJson(
   return body;
 }
 
+function storedVehicleImageUrl(id: string): string {
+  return `/api/v1/vehicles/${id}/image?v=${Date.now()}`;
+}
+
 export function registerVehicleRoutes(app: AppInstance): void {
   app.get(
     '/vehicles',
@@ -165,7 +169,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
         }
 
         const vehicle = await updateVehicle(app.db, created.id, {
-          imageUrl: `/api/v1/vehicles/${created.id}/image`,
+          imageUrl: storedVehicleImageUrl(created.id),
         });
         return reply.code(201).send(vehicle);
       }
@@ -194,7 +198,10 @@ export function registerVehicleRoutes(app: AppInstance): void {
         request.params.id,
       );
       if (!image) throw new AppError(404, 'NOT_FOUND', 'Image not found');
-      return reply.type(image.mime).send(image.body);
+      return reply
+        .header('cache-control', 'public, max-age=86400')
+        .type(image.mime)
+        .send(image.body);
     },
   );
 
@@ -245,7 +252,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
         status: form.status,
         categoryId: form.categoryId,
         imageUrl: form.image
-          ? `/api/v1/vehicles/${request.params.id}/image`
+          ? storedVehicleImageUrl(request.params.id)
           : form.imageUrl,
       });
     },

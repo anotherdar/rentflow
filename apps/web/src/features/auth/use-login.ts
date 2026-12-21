@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zMsg } from '@/i18n/message.js';
 import { errorMessage } from '@/lib/error-message.js';
-import { clearSession, getAccessToken, setAccessToken } from '@/lib/session.js';
+import { getAccessToken, setAccessToken } from '@/lib/session.js';
 
 const loginSchema = z.object({
   email: z.string().trim().email(zMsg('validation.email')),
@@ -18,12 +18,11 @@ type LoginValues = z.infer<typeof loginSchema>;
 
 function loginBanner(
   formError: string | null,
-  reason: 'expired' | 'forbidden' | undefined,
+  reason: 'expired' | undefined,
   t: (key: string) => string,
 ): string | null {
   if (formError) return formError;
   if (reason === 'expired') return t('auth.sessionExpired');
-  if (reason === 'forbidden') return t('auth.adminsOnly');
   return null;
 }
 
@@ -41,31 +40,20 @@ export function useLogin() {
   });
 
   useEffect(() => {
-    if (me.data && me.data.role !== 'ADMIN') clearSession();
-  }, [me.data]);
-
-  useEffect(() => {
-    if (me.data?.role === 'ADMIN') {
+    if (me.data) {
       void navigate({ to: '/dashboard' });
     }
   }, [me.data, navigate]);
 
   const login = useLoginMutation({
     onSuccess: async (result) => {
-      if (result.user.role !== 'ADMIN') {
-        setFormError(t('auth.adminsOnly'));
-        return;
-      }
       setAccessToken(result.accessToken);
       await navigate({ to: '/dashboard' });
     },
     onError: (error) => setFormError(errorMessage(error)),
   });
 
-  const reason =
-    search.reason === 'expired' || search.reason === 'forbidden'
-      ? search.reason
-      : undefined;
+  const reason = search.reason === 'expired' ? search.reason : undefined;
   const banner = loginBanner(formError, reason, t);
 
   function submit(values: LoginValues) {

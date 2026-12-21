@@ -244,7 +244,10 @@ export function registerUserRoutes(app: AppInstance): void {
       );
       if (!image) throw new AppError(404, 'NOT_FOUND', 'Document not found');
 
-      return reply.type(image.mime).send(image.body);
+      return reply
+        .header('cache-control', 'private, no-store')
+        .type(image.mime)
+        .send(image.body);
     },
   );
 
