@@ -427,7 +427,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-gutter-xs sm:flex-row sm:items-start sm:justify-between sm:gap-gutter-md">
       <span className="shrink-0 text-on-surface-variant">{label}</span>
-      <span className="min-w-0 break-words sm:text-right">{value}</span>
+      <span className="min-w-0 wrap-break-word sm:text-right">{value}</span>
     </div>
   );
 }

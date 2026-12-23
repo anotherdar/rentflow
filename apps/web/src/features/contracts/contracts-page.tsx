@@ -207,7 +207,7 @@ function Inspection({
           <p className="font-mono text-mono-md text-primary tabular-nums">
             {shortId(contractId)}
           </p>
-          <h2 className="font-display text-headline-md break-words">
+          <h2 className="font-display text-headline-md wrap-break-word">
             {client?.fullName ?? t('common.unknownClient')}
             {reservation
               ? ` · ${reservation.vehicle.brand} ${reservation.vehicle.model}`
