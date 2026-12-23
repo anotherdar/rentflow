@@ -82,6 +82,7 @@ export function PasswordScreen() {
         </View>
         <View className="pb-gutter-md">
           <PrimaryButton
+            icon="lock"
             label={t('password.update')}
             onPress={password.submit}
           />

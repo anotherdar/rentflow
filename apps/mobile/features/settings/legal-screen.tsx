@@ -45,6 +45,7 @@ export function LegalScreen({ page }: { page: 'terms' | 'privacy' }) {
             {t('legal.loadFailed')}
           </Text>
           <PrimaryButton
+            icon="refresh"
             label={t('legal.retry')}
             onPress={() => {
               setFailed(false);

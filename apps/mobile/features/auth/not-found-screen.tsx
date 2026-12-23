@@ -36,6 +36,7 @@ export function NotFoundScreen() {
           </View>
         </View>
         <PrimaryButton
+          icon="directions-car"
           label={t('notFound.back')}
           onPress={() => router.replace('/explore')}
         />

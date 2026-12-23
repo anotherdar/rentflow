@@ -56,7 +56,11 @@ export function LoginScreen() {
             }
             error={errors.password ? t('auth.passwordShort') : undefined}
           />
-          <PrimaryButton label={t('auth.signIn')} onPress={login.submit} />
+          <PrimaryButton
+            icon="login"
+            label={t('auth.signIn')}
+            onPress={login.submit}
+          />
         </View>
         <View className="items-center gap-gutter-md border-t border-surface-container-high pb-gutter-md pt-gutter-lg">
           <View className="flex-row items-center gap-gutter-lg">

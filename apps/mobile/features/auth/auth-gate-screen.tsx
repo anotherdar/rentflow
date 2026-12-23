@@ -124,6 +124,7 @@ export function AuthGateScreen() {
             />
           ) : null}
           <PrimaryButton
+            icon={mode.registering ? 'person-add' : 'login'}
             label={
               mode.registering ? t('auth.createAccount') : t('auth.signIn')
             }

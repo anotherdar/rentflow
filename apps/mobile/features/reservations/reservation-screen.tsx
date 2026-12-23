@@ -159,6 +159,7 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
       </View>
       <View className="gap-gutter-md pb-gutter-md">
         <PrimaryButton
+          icon="check"
           label={
             draft.isPending
               ? t('reservation.submitting')

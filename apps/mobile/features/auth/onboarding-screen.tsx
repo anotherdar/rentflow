@@ -71,6 +71,7 @@ export function OnboardingScreen() {
             ))}
           </View>
           <PrimaryButton
+            icon={onboarding.last ? 'login' : 'arrow-forward'}
             label={
               onboarding.last ? t('onboarding.start') : t('onboarding.next')
             }

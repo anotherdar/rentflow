@@ -6,11 +6,10 @@ import { View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { LicenseSourceSheet } from '@/components/license-source-sheet';
-import { PrimaryButton } from '@/components/primary-button';
+import { PrimaryButton, SecondaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -40,7 +39,11 @@ export function ProfileScreen() {
           <Text className="font-body text-body-md text-on-surface-variant">
             {t('profile.loadError')}
           </Text>
-          <PrimaryButton label={t('profile.retry')} onPress={refresh} />
+          <PrimaryButton
+            icon="refresh"
+            label={t('profile.retry')}
+            onPress={refresh}
+          />
         </View>
       </Screen>
     );
@@ -165,19 +168,19 @@ function ProfileBody({
                   />
                 ) : null}
               </View>
-              <Button
-                className="h-auto w-full bg-surface-container-high shadow-none"
+              <SecondaryButton
+                icon="photo-camera"
+                label={licenseButtonLabel(actions.licenseBusy, hasDocument, t)}
                 onPress={() => licenseSheetRef.current?.present()}
                 disabled={actions.licenseBusy}
-              >
-                <MaterialIcons name="photo-camera" size={18} color="#FFFFFF" />
-                <Text className="font-headline text-label-lg text-on-surface">
-                  {licenseButtonLabel(actions.licenseBusy, hasDocument, t)}
-                </Text>
-              </Button>
+              />
             </Card>
           </View>
-          <PrimaryButton label={t('profile.edit')} onPress={actions.openEdit} />
+          <PrimaryButton
+            icon="edit"
+            label={t('profile.edit')}
+            onPress={actions.openEdit}
+          />
         </View>
       </Screen>
       <ProfileEditSheet actions={actions} />

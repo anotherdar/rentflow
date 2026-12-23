@@ -7,8 +7,8 @@ import { useTranslation } from 'react-i18next';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { LanguageSheet } from '@/components/language-sheet';
+import { SecondaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
-import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { ApiError, useCloseAccount } from '@rentflow/client';
 import { notify } from '@/components/toaster';
@@ -110,15 +110,12 @@ export function SettingsScreen() {
             </Pressable>
           </Section>
         </View>
-        <Button
-          className="mt-gutter-md h-auto w-full border border-surface-container-high bg-surface-container shadow-none"
+        <SecondaryButton
+          destructive
+          icon="logout"
+          label={t('settings.logout')}
           onPress={() => logoutSheetRef.current?.present()}
-        >
-          <MaterialIcons name="logout" size={18} color="#FF5451" />
-          <Text className="font-headline text-label-lg text-error">
-            {t('settings.logout')}
-          </Text>
-        </Button>
+        />
       </View>
       <LanguageSheet ref={sheetRef} />
       <ConfirmSheet

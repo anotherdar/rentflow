@@ -115,6 +115,7 @@ export function RegisterScreen() {
             )}
           />
           <PrimaryButton
+            icon="person-add"
             label={t('auth.createAccount')}
             onPress={register.submit}
           />

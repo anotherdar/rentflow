@@ -41,6 +41,7 @@ export function AdminBlockedScreen() {
           </View>
         </View>
         <PrimaryButton
+          icon="logout"
           label={t('settings.logout')}
           onPress={() => {
             void clearToken().then(() => {

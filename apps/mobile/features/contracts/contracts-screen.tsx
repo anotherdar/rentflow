@@ -3,10 +3,9 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { PrimaryButton } from '@/components/primary-button';
+import { PrimaryButton, SecondaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -42,6 +41,7 @@ export function ContractsScreen() {
               {t('contracts.loadError')}
             </Text>
             <PrimaryButton
+              icon="refresh"
               label={t('contracts.retry')}
               onPress={contracts.refetch}
             />
@@ -232,11 +232,7 @@ function ContractActions({
   const { t } = useTranslation();
   if (action === 'sign') {
     return (
-      <Button className="h-auto w-full bg-primary shadow-none" onPress={onSign}>
-        <Text className="font-headline text-label-lg text-on-primary">
-          {t('contracts.sign')}
-        </Text>
-      </Button>
+      <PrimaryButton icon="draw" label={t('contracts.sign')} onPress={onSign} />
     );
   }
   if (action === 'none') {
@@ -247,14 +243,11 @@ function ContractActions({
     );
   }
   return (
-    <Button
-      className="h-auto w-full bg-surface-container-high shadow-none"
+    <SecondaryButton
+      icon="picture-as-pdf"
+      label={opening ? t('contracts.preparing') : t('contracts.viewPdf')}
       onPress={onPdf}
       disabled={opening}
-    >
-      <Text className="font-headline text-label-lg text-on-surface">
-        {opening ? t('contracts.preparing') : t('contracts.viewPdf')}
-      </Text>
-    </Button>
+    />
   );
 }

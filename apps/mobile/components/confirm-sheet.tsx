@@ -6,8 +6,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { forwardRef, useCallback, useRef } from 'react';
 import { View } from 'react-native';
-import { PrimaryButton } from '@/components/primary-button';
-import { Button } from '@/components/ui/button';
+import { PrimaryButton, SecondaryButton } from '@/components/primary-button';
 import { Text } from '@/components/ui/text';
 
 type ConfirmSheetProps = {
@@ -64,20 +63,18 @@ export const ConfirmSheet = forwardRef<BottomSheetModal, ConfirmSheetProps>(
           </View>
           <View className="gap-gutter-sm">
             <PrimaryButton
+              icon="check"
               label={confirmLabel}
               onPress={() => {
                 sheetRef.current?.dismiss();
                 onConfirm();
               }}
             />
-            <Button
-              className="h-auto w-full border border-surface-container-high bg-surface-container shadow-none"
+            <SecondaryButton
+              icon="close"
+              label={cancelLabel}
               onPress={() => sheetRef.current?.dismiss()}
-            >
-              <Text className="font-headline text-label-lg text-on-surface">
-                {cancelLabel}
-              </Text>
-            </Button>
+            />
           </View>
         </BottomSheetView>
       </BottomSheetModal>

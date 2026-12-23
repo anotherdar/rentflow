@@ -4,6 +4,7 @@ import {
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
+import { MaterialIcons } from '@expo/vector-icons';
 import { forwardRef, useCallback, useRef } from 'react';
 import { Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -70,6 +71,7 @@ export const LicenseSourceSheet = forwardRef<
           {title}
         </Text>
         <Option
+          icon="photo-camera"
           label={cameraLabel}
           onPress={() => {
             pending.current = 'camera';
@@ -77,6 +79,7 @@ export const LicenseSourceSheet = forwardRef<
           }}
         />
         <Option
+          icon="photo-library"
           label={libraryLabel}
           onPress={() => {
             pending.current = 'library';
@@ -88,14 +91,25 @@ export const LicenseSourceSheet = forwardRef<
   );
 });
 
-function Option({ label, onPress }: { label: string; onPress: () => void }) {
+function Option({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof MaterialIcons.glyphMap;
+  label: string;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="rounded-md bg-surface-container-high px-gutter-lg py-gutter-lg"
+      className="flex-row items-center justify-center gap-gutter-sm rounded-md bg-surface-container-high px-gutter-xl py-gutter-lg"
     >
-      <Text className="font-body text-body-lg text-on-surface">{label}</Text>
+      <MaterialIcons name={icon} size={18} color="#FFFFFF" />
+      <Text className="font-headline text-label-lg text-on-surface">
+        {label}
+      </Text>
     </Pressable>
   );
 }

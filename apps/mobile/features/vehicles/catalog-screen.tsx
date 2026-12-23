@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
-  Pressable,
   RefreshControl,
   ScrollView,
   TextInput,
@@ -193,15 +192,11 @@ function CatalogStatus({
         <Text className="font-body text-body-md text-on-surface-variant">
           {t('catalog.loadError')}
         </Text>
-        <Pressable
-          accessibilityRole="button"
+        <PrimaryButton
+          icon="refresh"
+          label={t('catalog.retry')}
           onPress={catalog.refresh}
-          className="self-start"
-        >
-          <Text className="font-headline text-label-lg text-primary">
-            {t('catalog.retry')}
-          </Text>
-        </Pressable>
+        />
       </View>
     );
   }
@@ -252,6 +247,7 @@ function VehicleCard({
             </Text>
           </View>
           <PrimaryButton
+            icon="directions-car"
             label={t('catalog.rent')}
             onPress={() =>
               router.push(`/reservations/create?vehicleId=${vehicle.id}`)

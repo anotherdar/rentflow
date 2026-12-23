@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SignatureInk } from 'react-native-signature-ink';
 import { LicenseSourceSheet } from '@/components/license-source-sheet';
-import { PrimaryButton } from '@/components/primary-button';
+import { PrimaryButton, SecondaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +35,11 @@ export function ContractSignScreen() {
           <Text className="font-body text-body-md text-on-surface-variant">
             {t('contract.missing')}
           </Text>
-          <PrimaryButton label={t('contract.retry')} onPress={sign.refetch} />
+          <PrimaryButton
+            icon="refresh"
+            label={t('contract.retry')}
+            onPress={sign.refetch}
+          />
         </View>
       </Screen>
     );
@@ -87,23 +91,17 @@ export function ContractSignScreen() {
                 <Text className="font-title text-title-md text-on-surface">
                   {t('contract.verify')}
                 </Text>
-                <Button
-                  className="h-auto w-full border border-outline-variant bg-surface-container shadow-none"
-                  onPress={() => licenseSheetRef.current?.present()}
-                >
-                  <MaterialIcons
-                    name="photo-camera"
-                    size={18}
-                    color="#FFAA00"
-                  />
-                  <Text className="font-headline text-label-lg text-on-surface">
-                    {sign.licenseLabel
+                <SecondaryButton
+                  icon="photo-camera"
+                  label={
+                    sign.licenseLabel
                       ? t('contract.licenseAttached', {
                           name: sign.licenseLabel,
                         })
-                      : t('contract.upload')}
-                  </Text>
-                </Button>
+                      : t('contract.upload')
+                  }
+                  onPress={() => licenseSheetRef.current?.present()}
+                />
               </View>
             ) : null}
             <View className="gap-gutter-sm">
@@ -112,9 +110,10 @@ export function ContractSignScreen() {
                   {t('contract.signature')}
                 </Text>
                 <Button
-                  className="h-auto bg-surface-container-high px-gutter-md py-gutter-xs shadow-none"
+                  className="h-auto bg-surface-container-high px-gutter-md py-gutter-sm shadow-none"
                   onPress={sign.clearSignature}
                 >
+                  <MaterialIcons name="clear" size={16} color="#FFFFFF" />
                   <Text className="font-headline text-label-md text-on-surface">
                     {t('contract.clear')}
                   </Text>
@@ -148,6 +147,7 @@ export function ContractSignScreen() {
           </View>
           <View className="pb-gutter-md">
             <PrimaryButton
+              icon="draw"
               label={
                 sign.isPending ? t('contract.submitting') : t('contract.accept')
               }

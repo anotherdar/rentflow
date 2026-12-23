@@ -29,6 +29,7 @@ export function SessionGate({
             {t('auth.sessionError')}
           </Text>
           <PrimaryButton
+            icon="refresh"
             label={t('catalog.retry')}
             onPress={() => {
               void me.refetch();
