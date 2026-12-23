@@ -4,9 +4,7 @@ RentFlow is a TypeScript monorepo. The Fastify API owns writes. The web app is t
 
 This file is the single source for architecture diagrams. Setup and commands stay in [README.md](README.md). Agent facts stay in [AGENTS.md](AGENTS.md).
 
-## System
-
-### Runtime
+## Runtime
 
 Apps talk to the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. Persistence is Postgres and private Storage via `@rentflow/database` and the API.
 
@@ -33,7 +31,7 @@ flowchart LR
   API --> Storage
 ```
 
-### Package graph
+## Package graph
 
 Dependency direction only. Packages never import apps. `shared` does not import `client` or `database`.
 
@@ -69,8 +67,6 @@ Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`.
 ## Database
 
 Money is integer cents. A vehicle is `DOP` or `USD`, and a reservation copies that currency. Deletes are restricted on every foreign key.
-
-### Schema
 
 ```mermaid
 erDiagram
@@ -141,9 +137,7 @@ erDiagram
 
 ---
 
-## API
-
-### Boot
+## Boot
 
 Loading `apps/api/src/app.ts` disables the Sharp cache. `buildApp` then loads config, migrates the DB, ensures storage buckets, and registers plugins and modules under `/api/v1`. Health is `GET /health` (no prefix). Swagger is `/docs` on local only.
 
@@ -163,11 +157,11 @@ flowchart TB
   health --> v1["register modules @ /api/v1"]
 ```
 
-### Edge
+## Edge
 
 CORS, rate limits, and response headers run before the route handler. `/health` is not counted. Allowed methods are `GET`, `HEAD`, `POST`, `PATCH`, and `DELETE`. `TRUST_PROXY=true` counts the forwarded client IP. Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_MAX=10`. Production refuses blank or `*` `CORS_ORIGIN`.
 
-#### CORS
+## CORS
 
 ```mermaid
 flowchart TD
@@ -177,7 +171,7 @@ flowchart TD
   Mode -->|"* or blank in production"| Boot["Process refuses to start"]
 ```
 
-#### Rate limit
+## Rate limit
 
 ```mermaid
 flowchart TD
@@ -189,7 +183,7 @@ flowchart TD
   Global -->|over cap| Limited
 ```
 
-#### Request path
+## Request path
 
 ```mermaid
 flowchart TD
@@ -210,7 +204,7 @@ flowchart TD
   Compress --> Files
 ```
 
-### Module pattern
+## Module pattern
 
 Each domain under `apps/api/src/modules/<name>/` uses `routes.ts` + `service.ts` + `schemas.ts`. Routes call `requireRoles`, validate with TypeBox, and delegate to the service. Lists use `readPage` / `listBody` from `apps/api/src/pagination.ts`.
 
@@ -228,7 +222,7 @@ flowchart LR
   route --> res["JSON / file"]
 ```
 
-### Modules and access
+## Modules and access
 
 | Area         | Paths (under `/api/v1`)                                                                           | Access                                     |
 | ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -242,7 +236,7 @@ flowchart LR
 
 Public catalog reads do not need a token. Wrong role is `403`. A client reading another user's reservation or contract gets `404`. Production refuses blank or `*` `CORS_ORIGIN`.
 
-### Auth
+## Auth
 
 ```mermaid
 sequenceDiagram
@@ -264,7 +258,7 @@ sequenceDiagram
   end
 ```
 
-### Reservation lifecycle
+## Reservation lifecycle
 
 `PENDING`, `APPROVED`, and `ACTIVE` block the vehicle. Create is `CLIENT` only: vehicle must be `AVAILABLE`, dates must not overlap a blocking reservation. Cost and date rules live in `@rentflow/shared`. Currency is copied from the vehicle.
 
@@ -281,7 +275,7 @@ stateDiagram-v2
 
 `APPROVED` → `ACTIVE` requires a signed contract for that reservation (`409 CONTRACT_REQUIRED` otherwise). The web reservations detail hides Mark active until a contract exists.
 
-### Contract creation
+## Contract creation
 
 A contract exists only for an `APPROVED` reservation (one per reservation). `POST /contracts` is multipart: `reservationId`, license file, signature image. The API compresses the signature, then the license (PDF licenses skip Sharp), writes the PDF with the signature, holds the license in `licenses`, and does not keep the signature file or base64 copies.
 
@@ -309,7 +303,7 @@ sequenceDiagram
 
 Held license: `GET /contracts/:id/license` streams `licenses/{contractId}` to the owner or an admin. Vehicle status change deletes the hold: `INSPECTION` → `CLEANING` drops the last signed contract license; next `AVAILABLE` drops any leftover hold. After that, the profile `documents` file is removed only if the user has no open rental and no other held license.
 
-### Stored files
+## Stored files
 
 Uploads stay capped at 10MB. The API detects type from the bytes. Vehicle photos become WebP, long side 1280. License images become JPEG, long side 1600. Signatures stay PNG or JPEG and shrink to the PDF box. `DELETE /vehicles/:id` also removes the `vehicles` object.
 
@@ -328,11 +322,9 @@ flowchart TD
 
 ---
 
-## Pages
+## Web pages
 
-Session gate → allowed pages. Detail flows stay under [Web app flows](#web-app-flows) and [Mobile app flows](#mobile-app-flows).
-
-### Web (`ADMIN`)
+Session gate → allowed pages. Detail flows stay under [Web session gate](#web-session-gate) and [Mobile session gate](#mobile-session-gate).
 
 - `/` — redirects by token
 - `/login` — public
@@ -340,7 +332,7 @@ Session gate → allowed pages. Detail flows stay under [Web app flows](#web-app
 - `/dashboard`, `/vehicles`, `/categories`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile` — authenticated
 - `not-found`, `error-recovery` — entry fallbacks
 
-#### Session gate
+## Web pages session gate
 
 ```mermaid
 flowchart TB
@@ -355,7 +347,7 @@ flowchart TB
   pages -->|401 or logout| login
 ```
 
-### Mobile (`CLIENT`)
+## Mobile pages
 
 - `/` — splash / session hydrate
 - `(auth)`: `/onboarding`, `/login`, `/register`
@@ -364,7 +356,7 @@ flowchart TB
 - stacks: `/vehicles/:id`, `/reservations/create`, `/contracts/:id`, `/profile/password`
 - `+not-found` — fallback
 
-#### Session gate
+## Mobile pages session gate
 
 ```mermaid
 flowchart TB
@@ -383,11 +375,9 @@ flowchart TB
 
 ---
 
-## Web app flows
+## Web session gate
 
 TanStack Router + TanStack Query. Feature UI in `apps/web/src/features/<name>`. Shared shell/UI in `apps/web/src/components`. Forms use react-hook-form and Zod. Locale key `rentflow.locale`. Session token via `apps/web/src/lib/session.ts`.
-
-### Session gate
 
 Login stores the access token for any role. `GET /users/me` then gates the office: `ADMIN` reaches the shell, `CLIENT` stays on the blocked screen. `401` from `@rentflow/client` clears the token, clears the query cache, and navigates to `/login?reason=expired`.
 
@@ -416,9 +406,7 @@ sequenceDiagram
   Note over W,API: later 401 → clearSession + /login?reason=expired
 ```
 
-### Admin work
-
-#### Navigation map
+## Web navigation
 
 ```mermaid
 flowchart LR
@@ -434,7 +422,7 @@ flowchart LR
   profile --> legal["/terms /privacy"]
 ```
 
-#### Reservation to contract
+## Web reservation to contract
 
 ```mermaid
 sequenceDiagram
@@ -456,7 +444,7 @@ sequenceDiagram
 
 `/profile` edits the admin profile and `PATCH /rental-terms`, and links to `/terms` and `/privacy`. Fleet writes go through vehicle and category mutations in `@rentflow/client`.
 
-### Responsive shell
+## Responsive shell
 
 Compact is `max-width: 1023px` (`useCompact`). At `lg+`: sidebar, table lists (`ResponsiveRecords`), form/detail drawers. Below `lg`: top bar + slide-over nav + bottom bar, stacked cards, bottom sheets only. Alerts use `ConfirmDialog` / sheets; multi-field panels are never centered modals on desktop.
 
@@ -469,13 +457,11 @@ flowchart TB
 
 ---
 
-## Mobile app flows
+## Mobile session gate
 
 Expo Router. `CLIENT` only. Token in session store + secure storage. `@rentflow/client` gets `EXPO_PUBLIC_API_URL`, `getToken`, and `onUnauthorized` → clear token and `router.replace('/login')`.
 
 Tabs: Explore, Contracts, Profile, Settings. Stack routes: vehicle detail, create reservation, contract sign/PDF, password.
-
-### Session gate
 
 ```mermaid
 flowchart TB
@@ -492,7 +478,7 @@ flowchart TB
 
 `routeAccess(hasToken)`: no token → `(app)` redirects to `/login`; token → `(auth)` redirects to `/explore`. A token then loads `GET /users/me`. `ADMIN` stays on the blocked screen. Only `CLIENT` reaches the app routes.
 
-### Explore → rent
+## Explore and rent
 
 ```mermaid
 sequenceDiagram
@@ -513,7 +499,7 @@ sequenceDiagram
   API-->>M: PENDING reservation
 ```
 
-### Contracts
+## Mobile contracts
 
 Contracts screen joins `GET /contracts` with `GET /reservations`:
 
@@ -546,7 +532,7 @@ sequenceDiagram
   end
 ```
 
-### Profile and settings
+## Profile
 
 ```mermaid
 flowchart LR
@@ -554,6 +540,12 @@ flowchart LR
   me --> name[PATCH /users/me]
   me --> pick[HEIC to JPEG, long side 1600]
   pick --> license[POST /users/me/document]
+```
+
+## Settings
+
+```mermaid
+flowchart LR
   settings[Settings tab] --> lang[local locale sheet]
   settings --> password[PATCH /users/me/password]
   settings --> privacy["/privacy WebView"]
@@ -563,3 +555,22 @@ flowchart LR
 ```
 
 Language and logout are local. Terms and privacy load the public web pages in a WebView. Account close is blocked while a rental is open or a license is held.
+
+## i18n
+
+Spanish is the default. English is the other locale. Web stores the choice in `localStorage` as `rentflow.locale`. Mobile keeps it in the session store for the current run. Legal WebViews pass `lang` so the public pages match the app language.
+
+```mermaid
+flowchart TB
+  webSwitch["Web language switch"] --> webStore["localStorage rentflow.locale"]
+  webStore --> webI18n["web i18next"]
+  webI18n --> webCopy["apps/web locales es / en"]
+  webI18n --> htmlLang["document lang + title"]
+
+  mobileSheet["Mobile language sheet"] --> session["session store locale"]
+  session --> mobileI18n["mobile i18next"]
+  mobileI18n --> mobileCopy["apps/mobile locales es / en"]
+  session --> legal["/terms /privacy WebView embed=1 lang"]
+  legal --> webLegal["public web legal page"]
+  webLegal --> webI18n
+```
