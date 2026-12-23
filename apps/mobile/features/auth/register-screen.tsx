@@ -71,12 +71,6 @@ export function RegisterScreen() {
             }
             error={errors.password ? t('auth.passwordShort') : undefined}
           />
-          <Pressable className="mt-gutter-xs items-center gap-gutter-xs rounded-md border-2 border-dashed border-surface-container-high bg-surface-container px-gutter-lg py-gutter-lg">
-            <MaterialIcons name="photo-camera" size={24} color="#FFAA00" />
-            <Text className="text-center font-label text-label-md text-on-surface">
-              {t('auth.licenseOptional')}
-            </Text>
-          </Pressable>
           <Controller
             control={register.form.control}
             name="privacyAccepted"

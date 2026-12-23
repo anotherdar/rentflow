@@ -1,5 +1,5 @@
 import type { PublicUser } from '@rentflow/shared';
-import { Camera, Eye, EyeOff, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { Dialog } from '@/components/dialog.js';
@@ -21,15 +21,11 @@ export function UserFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const {
-    form,
-    role,
-    save,
-    document,
-    setDocument,
-    showPassword,
-    toggleShowPassword,
-  } = useUserForm(open, user, onOpenChange);
+  const { form, role, save, showPassword, toggleShowPassword } = useUserForm(
+    open,
+    user,
+    onOpenChange,
+  );
 
   return (
     <Dialog
@@ -167,23 +163,6 @@ export function UserFormDialog({
           <p className="font-body text-body-sm text-on-surface-variant">
             {t('users.keepPassword')}
           </p>
-        ) : null}
-        {role === 'CLIENT' ? (
-          <label className="flex cursor-pointer flex-col items-center gap-gutter-xs rounded-md border-2 border-dashed border-surface-container-high bg-surface px-gutter-lg py-gutter-md hover:bg-surface-container-high">
-            <Camera className="size-6 text-primary" />
-            <span className="font-body text-label-md text-on-surface">
-              {t('users.uploadLicense')}
-            </span>
-            <span className="font-body text-body-sm text-on-surface-variant">
-              {document ? document.name : t('users.uploadHint')}
-            </span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className="sr-only"
-              onChange={(event) => setDocument(event.target.files?.[0] ?? null)}
-            />
-          </label>
         ) : null}
       </form>
     </Dialog>

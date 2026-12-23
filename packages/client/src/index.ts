@@ -25,7 +25,6 @@ export {
   listUsers,
   updateProfile,
   updateUser,
-  uploadMyDocument,
 } from './users/api.js';
 export {
   useChangePassword,
@@ -35,7 +34,6 @@ export {
   useMe,
   useUpdateProfile,
   useUpdateUser,
-  useUploadMyDocument,
   useUserDocument,
   useUsers,
   userKeys,

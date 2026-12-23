@@ -18,7 +18,6 @@ export function useUserForm(
   user: PublicUser | null,
   onOpenChange: (open: boolean) => void,
 ) {
-  const [document, setDocument] = useState<File | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
@@ -49,15 +48,13 @@ export function useUserForm(
   useEffect(() => {
     if (!open) return;
     form.reset(toFormValues(user));
-    setDocument(null);
     setShowPassword(false);
   }, [open, user, form]);
 
   function saveUser(values: UserFormValues) {
     const body = toUserWrite(values);
-    const license = values.role === 'CLIENT' ? document : null;
     if (user) {
-      updateUser.mutate({ id: user.id, body, document: license });
+      updateUser.mutate({ id: user.id, body });
       return;
     }
     createUser.mutate({
@@ -68,7 +65,6 @@ export function useUserForm(
         role: body.role,
         password: body.password ?? '',
       },
-      document: license,
     });
   }
 
@@ -85,8 +81,6 @@ export function useUserForm(
     form,
     role,
     save,
-    document,
-    setDocument,
     showPassword,
     toggleShowPassword,
   };

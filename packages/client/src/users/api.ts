@@ -1,10 +1,5 @@
 import type { Page, PublicUser } from '@rentflow/shared';
-import {
-  formBody,
-  queryString,
-  type RentflowClient,
-  type UploadFile,
-} from '../client.js';
+import { queryString, type RentflowClient } from '../client.js';
 import type {
   PasswordChange,
   ProfileUpdate,
@@ -58,37 +53,23 @@ export function listUsers(
 export function createUser(
   client: RentflowClient,
   body: UserCreate,
-  document?: UploadFile | null,
 ): Promise<PublicUser> {
   if (!body.password) throw new Error('Password is required');
-  if (!document) {
-    return client.request<PublicUser>('/api/v1/users', {
-      method: 'POST',
-      body,
-    });
-  }
-  return client.sendForm<PublicUser>(
-    '/api/v1/users',
-    'POST',
-    formBody(body, { key: 'document', file: document }),
-  );
+  return client.request<PublicUser>('/api/v1/users', {
+    method: 'POST',
+    body,
+  });
 }
 
 export function updateUser(
   client: RentflowClient,
   id: string,
   body: UserUpdate,
-  document?: UploadFile | null,
 ): Promise<PublicUser> {
-  const path = `/api/v1/users/${encodeURIComponent(id)}`;
-  if (!document) {
-    return client.request<PublicUser>(path, { method: 'PATCH', body });
-  }
-  return client.sendForm<PublicUser>(
-    path,
-    'PATCH',
-    formBody(body, { key: 'document', file: document }),
-  );
+  return client.request<PublicUser>(`/api/v1/users/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body,
+  });
 }
 
 export function deleteUser(client: RentflowClient, id: string): Promise<void> {
@@ -101,17 +82,6 @@ export function deleteUser(client: RentflowClient, id: string): Promise<void> {
 
 export function closeAccount(client: RentflowClient): Promise<void> {
   return client.requestVoid('/api/v1/users/me', { method: 'DELETE' }, 'keep');
-}
-
-export function uploadMyDocument(
-  client: RentflowClient,
-  document: UploadFile,
-): Promise<PublicUser> {
-  return client.sendForm<PublicUser>(
-    '/api/v1/users/me/document',
-    'POST',
-    formBody({}, { key: 'document', file: document }),
-  );
 }
 
 export function fetchUserDocument(

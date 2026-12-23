@@ -1,7 +1,6 @@
 import { users, type RentFlowDatabase } from '@rentflow/database';
-import type { Page, PublicUser, UserRole } from '@rentflow/shared';
+import type { Page, PublicUser } from '@rentflow/shared';
 import { Type } from '@sinclair/typebox';
-import { Value } from '@sinclair/typebox/value';
 import { desc, eq, sql } from 'drizzle-orm';
 import {
   listBody,
@@ -11,14 +10,9 @@ import {
   rowTotal,
   type PageBounds,
 } from '../../pagination.js';
-import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
-import {
-  findStoredImage,
-  removeStoredImage,
-  writeStoredImage,
-} from '../media/storage.js';
+import { findStoredImage, removeStoredImage } from '../media/storage.js';
 import { authenticate, requireRoles } from '../../plugins/auth.js';
 import {
   ChangePasswordBodySchema,
@@ -71,67 +65,6 @@ async function getUser(db: RentFlowDatabase, id: string): Promise<PublicUser> {
   return toPublicUser(user);
 }
 
-async function readDocument(request: FastifyRequest) {
-  if (!request.isMultipart()) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'Expected multipart form data');
-  }
-
-  let document: Buffer | null = null;
-  for await (const part of request.parts()) {
-    if (part.type !== 'file') continue;
-    const buffer = await part.toBuffer();
-    if (part.fieldname !== 'document') continue;
-    document = buffer;
-  }
-
-  if (!document) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'document file is required');
-  }
-
-  return document;
-}
-
-const roles = new Set<UserRole>(['CLIENT', 'ADMIN']);
-
-async function readUserForm(request: FastifyRequest) {
-  const fields = new Map<string, string>();
-  let document: Buffer | null = null;
-
-  for await (const part of request.parts()) {
-    if (part.type === 'file') {
-      const buffer = await part.toBuffer();
-      if (part.fieldname === 'document') document = buffer;
-      continue;
-    }
-    fields.set(part.fieldname, String(part.value).trim());
-  }
-
-  const role = fields.get('role');
-  if (!role || !roles.has(role as UserRole)) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'User data is invalid');
-  }
-
-  return {
-    fullName: fields.get('fullName') ?? '',
-    email: fields.get('email') ?? '',
-    password: fields.get('password') ?? '',
-    phone: fields.has('phone') ? fields.get('phone') || null : undefined,
-    role: role as UserRole,
-    document,
-  };
-}
-
-async function storeDocument(
-  app: AppInstance,
-  id: string,
-  document: Buffer,
-): Promise<PublicUser> {
-  await writeStoredImage(app.objectStore, 'documents', id, document);
-  return updateManagedUser(app.db, id, {
-    documentUrl: `/api/v1/users/${id}/document`,
-  });
-}
-
 export function registerUserRoutes(app: AppInstance): void {
   app.get(
     '/users/me',
@@ -180,32 +113,6 @@ export function registerUserRoutes(app: AppInstance): void {
           tv: user.tokenVersion,
         }),
       };
-    },
-  );
-
-  app.post(
-    '/users/me/document',
-    {
-      preHandler: authenticate,
-      schema: {
-        tags: ['users'],
-        security: [{ bearerAuth: [] }],
-        consumes: ['multipart/form-data'],
-        description: 'Multipart field: document (PNG, JPEG, or WEBP).',
-        response: { 200: PublicUserSchema },
-      },
-    },
-    async (request) => {
-      const document = await readDocument(request);
-      const id = request.user.sub;
-      await writeStoredImage(app.objectStore, 'documents', id, document);
-      const [updated] = await app.db
-        .update(users)
-        .set({ documentUrl: `/api/v1/users/${id}/document` })
-        .where(eq(users.id, id))
-        .returning();
-      if (!updated) throw new AppError(404, 'NOT_FOUND', 'User not found');
-      return toPublicUser(updated);
     },
   );
 
@@ -299,28 +206,11 @@ export function registerUserRoutes(app: AppInstance): void {
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
-        description:
-          'JSON body, or multipart fields plus an optional document file (PNG, JPEG, or WEBP).',
+        body: CreateUserBodySchema,
         response: { 201: PublicUserSchema },
       },
     },
     async (request, reply) => {
-      if (request.isMultipart()) {
-        const form = await readUserForm(request);
-        const created = await createManagedUser(app.db, form);
-        if (!form.document) return reply.code(201).send(created);
-        try {
-          const user = await storeDocument(app, created.id, form.document);
-          return reply.code(201).send(user);
-        } catch (error) {
-          await deleteManagedUser(app.db, created.id, request.user.sub);
-          throw error;
-        }
-      }
-
-      if (!Value.Check(CreateUserBodySchema, request.body)) {
-        throw new AppError(400, 'VALIDATION_ERROR', 'User data is invalid');
-      }
       const user = await createManagedUser(
         app.db,
         request.body as ManagedUserInput,
@@ -337,40 +227,12 @@ export function registerUserRoutes(app: AppInstance): void {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
         params: IdParamsSchema,
-        description:
-          'JSON body, or multipart fields plus an optional document file (PNG, JPEG, or WEBP). Leave password blank to keep the current one.',
+        body: UpdateUserBodySchema,
         response: { 200: PublicUserSchema },
       },
     },
-    async (request) => {
-      if (!request.isMultipart()) {
-        if (!Value.Check(UpdateUserBodySchema, request.body)) {
-          throw new AppError(400, 'VALIDATION_ERROR', 'User data is invalid');
-        }
-        return updateManagedUser(app.db, request.params.id, request.body);
-      }
-
-      const form = await readUserForm(request);
-      await getUser(app.db, request.params.id);
-      if (form.document) {
-        await writeStoredImage(
-          app.objectStore,
-          'documents',
-          request.params.id,
-          form.document,
-        );
-      }
-      return updateManagedUser(app.db, request.params.id, {
-        fullName: form.fullName,
-        email: form.email,
-        password: form.password || undefined,
-        phone: form.phone,
-        role: form.role,
-        documentUrl: form.document
-          ? `/api/v1/users/${request.params.id}/document`
-          : undefined,
-      });
-    },
+    async (request) =>
+      updateManagedUser(app.db, request.params.id, request.body),
   );
 
   app.delete(

@@ -6,8 +6,6 @@ import {
   insertCategory,
   insertUser,
   login,
-  multipart,
-  tinyPng,
   useTestApp,
 } from '../../test/helpers.js';
 import { hashPassword } from '../../security/password.js';
@@ -95,40 +93,6 @@ it('lets an admin create, update, and delete a user', async () => {
     headers: bearer(adminToken),
   });
   expect(missing.statusCode).toBe(404);
-});
-
-it('stores a license uploaded with a new user', async () => {
-  const upload = multipart([
-    { name: 'fullName', value: 'Maya Lin' },
-    { name: 'email', value: 'maya@rentflow.local' },
-    { name: 'password', value: 'temporary1' },
-    { name: 'role', value: 'CLIENT' },
-    {
-      name: 'document',
-      value: tinyPng,
-      filename: 'license.png',
-      mime: 'image/png',
-    },
-  ]);
-
-  const created = await app.inject({
-    method: 'POST',
-    url: '/api/v1/users',
-    headers: { ...bearer(adminToken), ...upload.headers },
-    payload: upload.payload,
-  });
-
-  expect(created.statusCode).toBe(201);
-  const documentUrl = created.json().documentUrl as string;
-  expect(documentUrl).toBe(`/api/v1/users/${created.json().id}/document`);
-
-  const image = await app.inject({
-    method: 'GET',
-    url: documentUrl,
-    headers: bearer(adminToken),
-  });
-  expect(image.statusCode).toBe(200);
-  expect(image.headers['content-type']).toContain('image/jpeg');
 });
 
 it('rejects a duplicate email and a client creating users', async () => {

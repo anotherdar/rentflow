@@ -79,17 +79,6 @@ export function AuthGateScreen() {
             />
           )}
           {mode.registering ? (
-            <Pressable className="flex-row items-center justify-between rounded-md border border-outline-variant bg-surface-container px-gutter-lg py-gutter-lg">
-              <View className="flex-row items-center gap-gutter-md">
-                <MaterialIcons name="badge" size={22} color="#FFAA00" />
-                <Text className="font-body text-body-md text-on-surface-variant">
-                  {t('auth.licenseUpload')}
-                </Text>
-              </View>
-              <MaterialIcons name="file-upload" size={22} color="#ADABAA" />
-            </Pressable>
-          ) : null}
-          {mode.registering ? (
             <Controller
               control={register.form.control}
               name="privacyAccepted"
@@ -154,7 +143,7 @@ export function AuthGateScreen() {
             <Text className="font-headline text-label-lg text-primary">
               {mode.registering
                 ? t('auth.signInInstead')
-                : t('auth.registerLicense')}
+                : t('auth.createAccount')}
             </Text>
             <MaterialIcons name="arrow-forward" size={18} color="#FFAA00" />
           </Pressable>

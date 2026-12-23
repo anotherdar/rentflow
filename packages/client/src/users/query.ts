@@ -6,11 +6,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { useRef } from 'react';
-import {
-  useRentflowClient,
-  type MutationHandlers,
-  type UploadFile,
-} from '../client.js';
+import { useRentflowClient, type MutationHandlers } from '../client.js';
 import {
   changePassword,
   closeAccount,
@@ -21,7 +17,6 @@ import {
   listUsers,
   updateProfile,
   updateUser,
-  uploadMyDocument,
 } from './api.js';
 import type {
   PasswordChange,
@@ -123,28 +118,6 @@ export function useUpdateProfile(
   });
 }
 
-export function useUploadMyDocument(
-  handlers?: MutationHandlers<PublicUser, UploadFile>,
-) {
-  const client = useRentflowClient();
-  const queryClient = useQueryClient();
-  const handlersRef = useRef(handlers);
-  handlersRef.current = handlers;
-  return useMutation({
-    mutationFn: (document: UploadFile) => uploadMyDocument(client, document),
-    onSuccess: async (user, variables) => {
-      queryClient.setQueryData(userKeys.me, user);
-      await queryClient.invalidateQueries({
-        queryKey: userKeys.document(user.id),
-      });
-      await handlersRef.current?.onSuccess?.(user, variables);
-    },
-    onError: (error) => {
-      handlersRef.current?.onError?.(error);
-    },
-  });
-}
-
 export function useChangePassword(
   handlers?: MutationHandlers<{ accessToken: string }, PasswordChange>,
 ) {
@@ -163,18 +136,14 @@ export function useChangePassword(
 }
 
 export function useCreateUser(
-  handlers?: MutationHandlers<
-    PublicUser,
-    { body: UserCreate; document?: UploadFile | null }
-  >,
+  handlers?: MutationHandlers<PublicUser, { body: UserCreate }>,
 ) {
   const client = useRentflowClient();
   const queryClient = useQueryClient();
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
   return useMutation({
-    mutationFn: (input: { body: UserCreate; document?: UploadFile | null }) =>
-      createUser(client, input.body, input.document),
+    mutationFn: (input: { body: UserCreate }) => createUser(client, input.body),
     onSuccess: async (user, variables) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(user, variables);
@@ -186,21 +155,15 @@ export function useCreateUser(
 }
 
 export function useUpdateUser(
-  handlers?: MutationHandlers<
-    PublicUser,
-    { id: string; body: UserUpdate; document?: UploadFile | null }
-  >,
+  handlers?: MutationHandlers<PublicUser, { id: string; body: UserUpdate }>,
 ) {
   const client = useRentflowClient();
   const queryClient = useQueryClient();
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
   return useMutation({
-    mutationFn: (input: {
-      id: string;
-      body: UserUpdate;
-      document?: UploadFile | null;
-    }) => updateUser(client, input.id, input.body, input.document),
+    mutationFn: (input: { id: string; body: UserUpdate }) =>
+      updateUser(client, input.id, input.body),
     onSuccess: async (user, variables) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(user, variables);
