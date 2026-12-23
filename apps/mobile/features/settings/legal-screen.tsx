@@ -60,9 +60,14 @@ export function LegalScreen({ page }: { page: 'terms' | 'privacy' }) {
           style={{ flex: 1, backgroundColor: '#121212' }}
           onError={() => setFailed(true)}
           onHttpError={() => setFailed(true)}
-          onShouldStartLoadWithRequest={(request) =>
-            request.url === 'about:blank' || request.url.startsWith(origin)
-          }
+          onShouldStartLoadWithRequest={(request) => {
+            if (request.url === 'about:blank') return true;
+            try {
+              return new URL(request.url).origin === new URL(origin).origin;
+            } catch {
+              return false;
+            }
+          }}
         />
       )}
     </Screen>

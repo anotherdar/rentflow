@@ -1,5 +1,11 @@
 import type { AppInstance } from '../../types.js';
-import { loginUser, registerUser } from './service.js';
+import { authenticate } from '../../plugins/auth.js';
+import {
+  bumpTokenVersion,
+  loginUser,
+  registerUser,
+  tokenClaims,
+} from './service.js';
 import {
   AuthResponseSchema,
   LoginBodySchema,
@@ -24,7 +30,7 @@ export function registerAuthRoutes(
     },
     async (request, reply) => {
       const user = await registerUser(app.db, request.body);
-      const accessToken = app.jwt.sign({ sub: user.id, role: user.role });
+      const accessToken = app.jwt.sign(await tokenClaims(app.db, user.id));
       return reply.code(201).send({ accessToken, user });
     },
   );
@@ -41,8 +47,23 @@ export function registerAuthRoutes(
     },
     async (request, reply) => {
       const user = await loginUser(app.db, request.body);
-      const accessToken = app.jwt.sign({ sub: user.id, role: user.role });
+      const accessToken = app.jwt.sign(await tokenClaims(app.db, user.id));
       return reply.code(200).send({ accessToken, user });
+    },
+  );
+
+  app.post(
+    '/auth/logout',
+    {
+      preHandler: authenticate,
+      schema: {
+        tags: ['auth'],
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (request, reply) => {
+      await bumpTokenVersion(app.db, request.user.sub);
+      return reply.code(204).send();
     },
   );
 }

@@ -19,6 +19,7 @@ export const users = pgTable(
     phone: text('phone'),
     documentUrl: text('document_url'),
     privacyAcceptedAt: text('privacy_accepted_at'),
+    tokenVersion: integer('token_version').notNull().default(0),
     createdAt: text('created_at').notNull(),
   },
   (table) => [

@@ -122,14 +122,12 @@ it('rejects an error body that misses the contract', async () => {
   ).rejects.toBeInstanceOf(ApiError);
 });
 
-it('prefixes app-relative media and leaves absolute urls alone', () => {
+it('prefixes app-relative media and drops absolute urls', () => {
   const harness = clientWith(null);
   expect(harness.client.mediaUrl('/api/v1/vehicles/1/image')).toBe(
     'http://localhost:3001/api/v1/vehicles/1/image',
   );
-  expect(harness.client.mediaUrl('https://cdn.example/car.jpg')).toBe(
-    'https://cdn.example/car.jpg',
-  );
+  expect(harness.client.mediaUrl('https://cdn.example/car.jpg')).toBeNull();
   expect(harness.client.mediaUrl(null)).toBeNull();
 });
 

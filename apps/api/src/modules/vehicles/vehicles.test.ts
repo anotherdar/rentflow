@@ -80,9 +80,16 @@ it('lets an admin manage vehicles and keeps the catalog public', async () => {
   const listed = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?status=AVAILABLE',
+    headers: bearer(adminToken),
   });
   expect(listed.statusCode).toBe(200);
   expect(listed.json()).toHaveLength(1);
+
+  const publicList = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles',
+  });
+  expect(publicList.statusCode).toBe(401);
 
   const updated = await app.inject({
     method: 'PATCH',
@@ -120,6 +127,7 @@ it('stores DOP or USD on the vehicle and returns it', async () => {
   const listed = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
   });
   expect(listed.json()[0].currency).toBe('DOP');
 
@@ -132,7 +140,7 @@ it('stores DOP or USD on the vehicle and returns it', async () => {
   expect(rejected.statusCode).toBe(400);
 });
 
-it('registers a vehicle from a pasted image url', async () => {
+it('rejects a vehicle image url that is not an API path', async () => {
   const created = await app.inject({
     method: 'POST',
     url: '/api/v1/vehicles',
@@ -140,8 +148,7 @@ it('registers a vehicle from a pasted image url', async () => {
     payload: vehicleBody({ imageUrl: 'https://cdn.example/car.jpg' }),
   });
 
-  expect(created.statusCode).toBe(201);
-  expect(created.json().imageUrl).toBe('https://cdn.example/car.jpg');
+  expect(created.statusCode).toBe(400);
 });
 
 it('registers a vehicle from an image file and serves that url', async () => {
@@ -401,7 +408,11 @@ it('pages vehicles only when page or pageSize is sent', async () => {
     },
   ]);
 
-  const all = await app.inject({ method: 'GET', url: '/api/v1/vehicles' });
+  const all = await app.inject({
+    method: 'GET',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+  });
   expect(all.statusCode).toBe(200);
   expect(all.json()).toHaveLength(3);
   expect(all.json()[0].licensePlate).toBe('NEW1');
@@ -409,12 +420,14 @@ it('pages vehicles only when page or pageSize is sent', async () => {
   const available = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?status=AVAILABLE',
+    headers: bearer(adminToken),
   });
   expect(available.json()).toHaveLength(2);
 
   const first = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?status=AVAILABLE&pageSize=1',
+    headers: bearer(adminToken),
   });
   expect(first.statusCode).toBe(200);
   expect(first.json()).toMatchObject({ page: 1, pageSize: 1, total: 2 });
@@ -423,18 +436,21 @@ it('pages vehicles only when page or pageSize is sent', async () => {
   const second = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?page=2&pageSize=1',
+    headers: bearer(adminToken),
   });
   expect(second.json().items[0].licensePlate).toBe('MID1');
 
   const past = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?page=9&pageSize=1',
+    headers: bearer(adminToken),
   });
   expect(past.json()).toEqual({ items: [], page: 9, pageSize: 1, total: 3 });
 
   const sized = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?page=1',
+    headers: bearer(adminToken),
   });
   expect(sized.json().pageSize).toBe(20);
   expect(sized.json().items).toHaveLength(3);
@@ -442,6 +458,7 @@ it('pages vehicles only when page or pageSize is sent', async () => {
   const rejected = await app.inject({
     method: 'GET',
     url: '/api/v1/vehicles?pageSize=101',
+    headers: bearer(adminToken),
   });
   expect(rejected.statusCode).toBe(400);
   expect(rejected.json().error.code).toBe('VALIDATION_ERROR');

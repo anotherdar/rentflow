@@ -22,9 +22,11 @@ import {
 import { authenticate, requireRoles } from '../../plugins/auth.js';
 import {
   ChangePasswordBodySchema,
+  ChangePasswordResponseSchema,
   UpdateProfileBodySchema,
 } from '../auth/schemas.js';
 import {
+  bumpTokenVersion,
   changePassword,
   toPublicUser,
   updateProfile,
@@ -76,8 +78,10 @@ async function readDocument(request: FastifyRequest) {
 
   let document: Buffer | null = null;
   for await (const part of request.parts()) {
-    if (part.type !== 'file' || part.fieldname !== 'document') continue;
-    document = await part.toBuffer();
+    if (part.type !== 'file') continue;
+    const buffer = await part.toBuffer();
+    if (part.fieldname !== 'document') continue;
+    document = buffer;
   }
 
   if (!document) {
@@ -95,9 +99,8 @@ async function readUserForm(request: FastifyRequest) {
 
   for await (const part of request.parts()) {
     if (part.type === 'file') {
-      if (part.fieldname === 'document') {
-        document = await part.toBuffer();
-      }
+      const buffer = await part.toBuffer();
+      if (part.fieldname === 'document') document = buffer;
       continue;
     }
     fields.set(part.fieldname, String(part.value).trim());
@@ -165,11 +168,18 @@ export function registerUserRoutes(app: AppInstance): void {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
         body: ChangePasswordBodySchema,
+        response: { 200: ChangePasswordResponseSchema },
       },
     },
-    async (request, reply) => {
-      await changePassword(app.db, request.user.sub, request.body);
-      return reply.code(204).send();
+    async (request) => {
+      const user = await changePassword(app.db, request.user.sub, request.body);
+      return {
+        accessToken: app.jwt.sign({
+          sub: user.id,
+          role: user.role,
+          tv: user.tokenVersion,
+        }),
+      };
     },
   );
 
@@ -210,6 +220,7 @@ export function registerUserRoutes(app: AppInstance): void {
     },
     async (request, reply) => {
       await closeClientAccount(app.db, app.objectStore, request.user.sub);
+      await bumpTokenVersion(app.db, request.user.sub);
       return reply.code(204).send();
     },
   );

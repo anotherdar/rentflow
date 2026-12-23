@@ -177,6 +177,7 @@ export async function createReservation(
       .select()
       .from(vehicles)
       .where(eq(vehicles.id, input.vehicleId))
+      .for('update')
       .limit(1);
     if (!vehicle) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
     if (vehicle.status !== 'AVAILABLE') {
@@ -237,36 +238,6 @@ export async function setReservationStatus(
   id: string,
   status: ReservationStatus,
 ): Promise<Reservation> {
-  const [current] = await db
-    .select()
-    .from(reservations)
-    .where(eq(reservations.id, id))
-    .limit(1);
-  if (!current) throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
-
-  if (!transitions[current.status].includes(status)) {
-    throw new AppError(
-      409,
-      'INVALID_STATUS_TRANSITION',
-      `Cannot change reservation from ${current.status} to ${status}`,
-    );
-  }
-
-  if (status === 'ACTIVE') {
-    const [contract] = await db
-      .select({ id: contracts.id })
-      .from(contracts)
-      .where(eq(contracts.reservationId, id))
-      .limit(1);
-    if (!contract) {
-      throw new AppError(
-        409,
-        'CONTRACT_REQUIRED',
-        'A signed contract is required before the reservation can become active',
-      );
-    }
-  }
-
   let released:
     | {
         vehicleId: string;
@@ -276,10 +247,51 @@ export async function setReservationStatus(
     | undefined;
 
   await db.transaction(async (tx) => {
-    await tx
+    const [current] = await tx
+      .select()
+      .from(reservations)
+      .where(eq(reservations.id, id))
+      .for('update')
+      .limit(1);
+    if (!current) throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+
+    if (!transitions[current.status].includes(status)) {
+      throw new AppError(
+        409,
+        'INVALID_STATUS_TRANSITION',
+        `Cannot change reservation from ${current.status} to ${status}`,
+      );
+    }
+
+    if (status === 'ACTIVE') {
+      const [contract] = await tx
+        .select({ id: contracts.id })
+        .from(contracts)
+        .where(eq(contracts.reservationId, id))
+        .limit(1);
+      if (!contract) {
+        throw new AppError(
+          409,
+          'CONTRACT_REQUIRED',
+          'A signed contract is required before the reservation can become active',
+        );
+      }
+    }
+
+    const updated = await tx
       .update(reservations)
       .set({ status })
-      .where(eq(reservations.id, id));
+      .where(
+        and(eq(reservations.id, id), eq(reservations.status, current.status)),
+      )
+      .returning({ id: reservations.id });
+    if (updated.length === 0) {
+      throw new AppError(
+        409,
+        'INVALID_STATUS_TRANSITION',
+        'Reservation status changed',
+      );
+    }
 
     if (status !== 'COMPLETED' && status !== 'CANCELLED') return;
 
@@ -287,6 +299,7 @@ export async function setReservationStatus(
       .select({ id: vehicles.id, status: vehicles.status })
       .from(vehicles)
       .where(eq(vehicles.id, current.vehicleId))
+      .for('update')
       .limit(1);
     if (!vehicle || vehicle.status !== 'RENTED') return;
 

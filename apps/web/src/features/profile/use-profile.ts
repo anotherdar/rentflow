@@ -13,6 +13,7 @@ import { notify } from '@/components/toaster.js';
 import i18n from '@/i18n/index.js';
 import { zMsg } from '@/i18n/message.js';
 import { errorMessage } from '@/lib/error-message.js';
+import { setAccessToken } from '@/lib/session.js';
 
 const profileSchema = z.object({
   fullName: z
@@ -81,7 +82,8 @@ export function useProfile() {
       }),
   });
   const changePasswordMutation = useChangePassword({
-    onSuccess: () => {
+    onSuccess: (result) => {
+      setAccessToken(result.accessToken);
       notify.success(i18n.t('profile.updated'));
       passwordForm.reset();
     },

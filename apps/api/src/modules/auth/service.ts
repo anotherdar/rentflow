@@ -1,9 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { users, type RentFlowDatabase } from '@rentflow/database';
 import type { PublicUser } from '@rentflow/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { AppError, isUniqueViolation } from '../../errors.js';
 import { hashPassword, verifyPassword } from '../../security/password.js';
+
+let dummyPasswordHash: Promise<string> | undefined;
+
+function missingUserHash(): Promise<string> {
+  dummyPasswordHash ??= hashPassword('rentflow-missing-user');
+  return dummyPasswordHash;
+}
 
 type RegisterInput = {
   fullName: string;
@@ -58,7 +65,7 @@ export async function registerUser(
   } catch (error) {
     if (error instanceof AppError) throw error;
     if (isUniqueViolation(error)) {
-      throw new AppError(409, 'EMAIL_IN_USE', 'Email is already registered');
+      throw new AppError(400, 'VALIDATION_ERROR', 'Could not create account');
     }
     throw error;
   }
@@ -76,7 +83,7 @@ export async function loginUser(
     .limit(1);
   const valid = user
     ? await verifyPassword(user.passwordHash, input.password)
-    : false;
+    : await verifyPassword(await missingUserHash(), input.password);
 
   if (!user || !valid) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
@@ -109,7 +116,7 @@ export async function changePassword(
   db: RentFlowDatabase,
   userId: string,
   input: { currentPassword: string; newPassword: string },
-): Promise<void> {
+): Promise<{ id: string; role: PublicUser['role']; tokenVersion: number }> {
   const [user] = await db
     .select()
     .from(users)
@@ -126,8 +133,45 @@ export async function changePassword(
     );
   }
 
+  const [updated] = await db
+    .update(users)
+    .set({
+      passwordHash: await hashPassword(input.newPassword),
+      tokenVersion: sql`${users.tokenVersion} + 1`,
+    })
+    .where(eq(users.id, userId))
+    .returning({
+      id: users.id,
+      role: users.role,
+      tokenVersion: users.tokenVersion,
+    });
+  if (!updated) throw new AppError(404, 'NOT_FOUND', 'User not found');
+  return updated;
+}
+
+export async function bumpTokenVersion(
+  db: RentFlowDatabase,
+  userId: string,
+): Promise<void> {
   await db
     .update(users)
-    .set({ passwordHash: await hashPassword(input.newPassword) })
+    .set({ tokenVersion: sql`${users.tokenVersion} + 1` })
     .where(eq(users.id, userId));
+}
+
+export async function tokenClaims(
+  db: RentFlowDatabase,
+  userId: string,
+): Promise<{ sub: string; role: PublicUser['role']; tv: number }> {
+  const [user] = await db
+    .select({
+      id: users.id,
+      role: users.role,
+      tokenVersion: users.tokenVersion,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
+  return { sub: user.id, role: user.role, tv: user.tokenVersion };
 }

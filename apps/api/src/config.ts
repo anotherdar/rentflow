@@ -30,10 +30,22 @@ function integerSetting(
   return parsed;
 }
 
+const weakJwtSecrets = new Set([
+  'dev-only-change-me',
+  'change-me-in-development',
+  'rentflow-compose-secret',
+]);
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const jwtSecret = env.JWT_SECRET ?? 'dev-only-change-me';
-  if (env.NODE_ENV === 'production' && jwtSecret === 'dev-only-change-me') {
+  if (
+    env.NODE_ENV === 'production' &&
+    (weakJwtSecrets.has(jwtSecret) || jwtSecret.length < 32)
+  ) {
     throw new Error('JWT_SECRET is required in production');
+  }
+  if (env.NODE_ENV === 'production' && env.SEED_ON_START === 'true') {
+    throw new Error('SEED_ON_START is not allowed in production');
   }
 
   const corsOrigin = env.CORS_ORIGIN || '*';

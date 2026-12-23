@@ -12,7 +12,7 @@ export type {
   RentflowClientConfig,
   UploadFile,
 } from './client.js';
-export { login, register } from './auth/api.js';
+export { login, logout, register } from './auth/api.js';
 export { useLogin, useRegister } from './auth/query.js';
 export type { LoginBody, RegisterBody } from './auth/interface.js';
 export {

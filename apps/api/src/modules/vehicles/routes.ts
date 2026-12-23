@@ -47,9 +47,8 @@ async function readVehicleForm(request: FastifyRequest) {
 
   for await (const part of request.parts()) {
     if (part.type === 'file') {
-      if (part.fieldname === 'image') {
-        image = await part.toBuffer();
-      }
+      const buffer = await part.toBuffer();
+      if (part.fieldname === 'image') image = buffer;
       continue;
     }
     fields.set(part.fieldname, String(part.value).trim());
@@ -104,8 +103,10 @@ export function registerVehicleRoutes(app: AppInstance): void {
   app.get(
     '/vehicles',
     {
+      preHandler: requireRoles('ADMIN'),
       schema: {
         tags: ['vehicles'],
+        security: [{ bearerAuth: [] }],
         querystring: VehicleListQuerySchema,
         response: { 200: listBody(VehicleSchema) },
       },

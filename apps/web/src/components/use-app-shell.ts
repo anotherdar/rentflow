@@ -1,3 +1,4 @@
+import { logout as logoutRequest, useRentflowClient } from '@rentflow/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
@@ -27,6 +28,7 @@ export function useAppShell() {
     select: (state) => state.location.pathname,
   });
   const queryClient = useQueryClient();
+  const client = useRentflowClient();
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
@@ -52,9 +54,11 @@ export function useAppShell() {
   }, [menuOpen]);
 
   function logout() {
-    clearSession();
-    queryClient.clear();
-    window.location.assign('/login');
+    void logoutRequest(client).finally(() => {
+      clearSession();
+      queryClient.clear();
+      window.location.assign('/login');
+    });
   }
 
   return {

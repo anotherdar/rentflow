@@ -6,13 +6,13 @@ import { BrandMark } from '@/components/brand-mark';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
-import { clearToken } from '@/lib/storage/token';
-import { useSessionStore } from '@/lib/store/session';
+import { useRentflowClient } from '@rentflow/client';
+import { endSession } from '@/lib/end-session';
 
 export function AdminBlockedScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const clearSession = useSessionStore((state) => state.clearSession);
+  const client = useRentflowClient();
 
   return (
     <Screen>
@@ -44,10 +44,7 @@ export function AdminBlockedScreen() {
           icon="logout"
           label={t('settings.logout')}
           onPress={() => {
-            void clearToken().then(() => {
-              queryClient.clear();
-              clearSession();
-            });
+            void endSession(client, () => queryClient.clear());
           }}
         />
       </View>

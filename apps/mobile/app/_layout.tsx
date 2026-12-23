@@ -25,6 +25,7 @@ import { AppToaster } from '@/components/toaster';
 import { SessionGate } from '@/features/auth/session-gate';
 import { apiBaseUrl } from '@/lib/api-url';
 import { routeAccess } from '@/lib/route-access';
+import { clearPrivateCache } from '@/lib/private-cache';
 import { clearToken, readToken } from '@/lib/storage/token';
 import {
   useHasToken,
@@ -72,7 +73,8 @@ export default function RootLayout() {
       baseUrl: apiBaseUrl(),
       getToken: () => useSessionStore.getState().token,
       onUnauthorized: () => {
-        void clearToken().then(() => {
+        void clearToken().then(async () => {
+          await clearPrivateCache();
           queryClient.clear();
           useSessionStore.getState().clearSession();
           router.replace('/login');

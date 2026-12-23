@@ -75,7 +75,11 @@ export async function buildApp(
 
   const loggerOption = options.logger ?? false;
   const app = Fastify({
-    trustProxy: options.trustProxy ?? config.trustProxy,
+    trustProxy:
+      options.trustProxy ??
+      (config.trustProxy
+        ? (_address: string, hop: number) => hop === 0
+        : false),
     logger:
       loggerOption === false
         ? false

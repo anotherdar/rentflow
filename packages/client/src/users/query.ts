@@ -146,7 +146,7 @@ export function useUploadMyDocument(
 }
 
 export function useChangePassword(
-  handlers?: MutationHandlers<void, PasswordChange>,
+  handlers?: MutationHandlers<{ accessToken: string }, PasswordChange>,
 ) {
   const client = useRentflowClient();
   const handlersRef = useRef(handlers);

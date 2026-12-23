@@ -16,9 +16,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { ProfileEditSheet } from '@/features/profile/profile-edit-sheet';
 import { useProfileActions } from '@/features/profile/use-profile-actions';
+import { useScreenGuard } from '@/lib/screen-guard';
 
 export function ProfileScreen() {
   const { t } = useTranslation();
+  useScreenGuard();
   const me = useMe();
 
   const refresh = () => {

@@ -7,7 +7,9 @@ export function readToken() {
 }
 
 export function writeToken(token: string) {
-  return SecureStore.setItemAsync(tokenKey, token);
+  return SecureStore.setItemAsync(tokenKey, token, {
+    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  });
 }
 
 export function clearToken() {

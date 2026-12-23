@@ -6,10 +6,15 @@ export function webBaseUrl() {
   if (!value) {
     throw new Error('EXPO_PUBLIC_WEB_URL is missing');
   }
-  if (Platform.OS === 'ios' && value.includes('10.0.2.2')) {
-    return value.replace('10.0.2.2', 'localhost');
+  const resolved = (
+    Platform.OS === 'ios' && value.includes('10.0.2.2')
+      ? value.replace('10.0.2.2', 'localhost')
+      : value
+  ).replace(/\/$/, '');
+  if (!__DEV__ && !resolved.startsWith('https://')) {
+    throw new Error('EXPO_PUBLIC_WEB_URL must use https');
   }
-  return value.replace(/\/$/, '');
+  return resolved;
 }
 
 export function legalWebUrl(page: 'terms' | 'privacy', lang: 'es' | 'en') {

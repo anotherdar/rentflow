@@ -3,10 +3,28 @@ import { loadConfig } from './config.js';
 
 const productionEnv = {
   NODE_ENV: 'production',
-  JWT_SECRET: 'production-secret',
+  JWT_SECRET: 'production-secret-value-32chars!',
   DATABASE_URL: 'postgres://localhost/rentflow',
   CORS_ORIGIN: 'https://admin.example.com',
 };
+
+it('rejects weak JWT secrets and seed-on-start in production', () => {
+  expect(() =>
+    loadConfig({ ...productionEnv, JWT_SECRET: 'dev-only-change-me' }),
+  ).toThrow(/JWT_SECRET/);
+  expect(() =>
+    loadConfig({ ...productionEnv, JWT_SECRET: 'change-me-in-development' }),
+  ).toThrow(/JWT_SECRET/);
+  expect(() =>
+    loadConfig({ ...productionEnv, JWT_SECRET: 'rentflow-compose-secret' }),
+  ).toThrow(/JWT_SECRET/);
+  expect(() =>
+    loadConfig({ ...productionEnv, JWT_SECRET: 'too-short' }),
+  ).toThrow(/JWT_SECRET/);
+  expect(() => loadConfig({ ...productionEnv, SEED_ON_START: 'true' })).toThrow(
+    /SEED_ON_START/,
+  );
+});
 
 it('requires an explicit CORS origin in production', () => {
   expect(() => loadConfig({ ...productionEnv, CORS_ORIGIN: '*' })).toThrow(

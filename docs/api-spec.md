@@ -295,7 +295,8 @@ flowchart LR
   public["No token"] --> health["GET /health"]
   public --> docs["GET /docs when enabled"]
   public --> authn["POST /auth/register<br/>POST /auth/login"]
-  public --> fleetRead["GET /vehicles<br/>GET /vehicles/:id<br/>GET /vehicles/:id/image"]
+  public --> fleetRead["GET /vehicles/:id<br/>GET /vehicles/:id/image"]
+  admin --> fleetList["GET /vehicles"]
   token["Any valid token"] --> me["GET and PATCH /users/me<br/>PATCH /users/me/password<br/>POST /users/me/document"]
   client["CLIENT"] --> book["POST /reservations<br/>POST /contracts"]
   both["CLIENT or ADMIN"] --> readOwn["GET reservations and contracts<br/>client is scoped to self"]
@@ -579,7 +580,7 @@ sequenceDiagram
   else a contract row already exists
     A-->>C: 409 CONTRACT_EXISTS
   else approved and unsigned
-    Note over A,P: compress signature, then license; PDF licenses skip Sharp
+    Note over A,P: compress signature, then license; PDF licenses skip Sharp and are rewritten after parse
     Note over A,P: status is checked again inside the insert transaction
     A-->>C: 201 full contract, both base64 fields
   end
@@ -710,10 +711,10 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  public["No token"] --> list["GET /vehicles → 200<br/>optional status"]
-  public --> one["GET /vehicles/:id → 200"]
+  public["No token"] --> one["GET /vehicles/:id → 200"]
   public --> image["GET /vehicles/:id/image → bytes or 404"]
-  admin["ADMIN"] --> create["POST /vehicles → 201"]
+  admin["ADMIN"] --> list["GET /vehicles → 200<br/>optional status"]
+  admin --> create["POST /vehicles → 201"]
   admin --> update["PATCH /vehicles/:id → 200"]
   admin --> remove["DELETE /vehicles/:id → 204"]
 ```
@@ -777,7 +778,7 @@ flowchart TD
   boot --> defaults["Defaults"]
   defaults --> host["HOST 0.0.0.0"]
   defaults --> port["PORT 3001, range 1 to 65535"]
-  defaults --> jwt["JWT_SECRET dev-only-change-me<br/>forbidden in production"]
+  defaults --> jwt["JWT_SECRET placeholder or shorter than 32<br/>forbidden in production"]
   defaults --> exp["JWT_EXPIRES_IN 86400 seconds<br/>60 through 30 days"]
   defaults --> log["LOG_LEVEL info"]
   defaults --> cors["CORS_ORIGIN *<br/>blank or * forbidden in production"]

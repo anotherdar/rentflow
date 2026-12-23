@@ -29,12 +29,11 @@ export function updateProfile(
 export function changePassword(
   client: RentflowClient,
   body: PasswordChange,
-): Promise<void> {
-  return client.requestVoid(
-    '/api/v1/users/me/password',
-    { method: 'PATCH', body },
-    'keep',
-  );
+): Promise<{ accessToken: string }> {
+  return client.request<{ accessToken: string }>('/api/v1/users/me/password', {
+    method: 'PATCH',
+    body,
+  });
 }
 
 export function listUsers(client: RentflowClient): Promise<PublicUser[]>;

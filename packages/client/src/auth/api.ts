@@ -21,3 +21,7 @@ export function login(
     body,
   });
 }
+
+export function logout(client: RentflowClient): Promise<void> {
+  return client.requestVoid('/api/v1/auth/logout', { method: 'POST' }, 'keep');
+}

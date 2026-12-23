@@ -85,6 +85,12 @@ it('rejects an image over the pixel cap', async () => {
   ).rejects.toBeInstanceOf(AppError);
 });
 
+it('rejects a fake PDF license', async () => {
+  await expect(
+    compressLicenseImage(Buffer.from('%PDF-not-a-real-pdf')),
+  ).rejects.toBeInstanceOf(AppError);
+});
+
 it('rejects HEIC', async () => {
   const heic = Buffer.from([
     0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63,

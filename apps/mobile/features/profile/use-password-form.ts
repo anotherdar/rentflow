@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/components/toaster';
+import { writeToken } from '@/lib/storage/token';
+import { useSessionStore } from '@/lib/store/session';
 
 const passwordSchema = z
   .object({
@@ -47,7 +49,16 @@ export function usePasswordForm() {
     },
   });
   const changePassword = useChangePassword({
-    onSuccess: () => {
+    onSuccess: async (result) => {
+      await writeToken(result.accessToken);
+      const session = useSessionStore.getState();
+      if (session.userId && session.role) {
+        session.setSession({
+          token: result.accessToken,
+          userId: session.userId,
+          role: session.role,
+        });
+      }
       form.reset();
       notify.success(t('password.updated'));
     },

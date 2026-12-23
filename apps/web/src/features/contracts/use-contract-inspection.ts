@@ -18,6 +18,7 @@ export function useContractInspection(contractId: string) {
         anchor.download = `${contractId}.pdf`;
         anchor.click();
       }
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       notify.error(i18n.t('toast.pdfFailed'), {
         description: errorMessage(error),

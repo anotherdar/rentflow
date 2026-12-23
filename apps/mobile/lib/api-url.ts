@@ -5,8 +5,12 @@ export function apiBaseUrl() {
   if (!value) {
     throw new Error('EXPO_PUBLIC_API_URL is missing');
   }
-  if (Platform.OS === 'ios' && value.includes('10.0.2.2')) {
-    return value.replace('10.0.2.2', 'localhost');
+  const resolved =
+    Platform.OS === 'ios' && value.includes('10.0.2.2')
+      ? value.replace('10.0.2.2', 'localhost')
+      : value;
+  if (!__DEV__ && !resolved.startsWith('https://')) {
+    throw new Error('EXPO_PUBLIC_API_URL must use https');
   }
-  return value;
+  return resolved;
 }

@@ -1,5 +1,5 @@
 import { useMe } from '@rentflow/client';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { PrimaryButton } from '@/components/primary-button';
@@ -7,7 +7,8 @@ import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
 import { AdminBlockedScreen } from '@/features/auth/admin-blocked-screen';
 import { sessionGate } from '@/lib/route-access';
-import { useHasToken } from '@/lib/store/session';
+import { clearToken } from '@/lib/storage/token';
+import { useHasToken, useSessionStore } from '@/lib/store/session';
 
 export function SessionGate({
   boot,
@@ -20,6 +21,13 @@ export function SessionGate({
   const hasToken = useHasToken();
   const me = useMe({ enabled: hasToken, retry: false });
   const gate = sessionGate(hasToken, me.data?.role, me.isPending);
+
+  useEffect(() => {
+    if (me.data?.role !== 'ADMIN') return;
+    void clearToken().then(() => {
+      useSessionStore.getState().clearSession();
+    });
+  }, [me.data?.role]);
 
   if (hasToken && me.isError) {
     return (

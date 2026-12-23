@@ -270,7 +270,7 @@ export function createRentflowClient(
     mediaUrl(url) {
       if (!url) return null;
       if (url.startsWith('/')) return `${config.baseUrl}${url}`;
-      return url;
+      return null;
     },
   };
 }

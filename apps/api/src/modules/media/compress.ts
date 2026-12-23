@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
 import { AppError } from '../../errors.js';
 
@@ -93,7 +94,14 @@ export async function compressVehicleImage(
 export async function compressLicenseImage(
   buffer: Buffer,
 ): Promise<CompressedImage> {
-  if (isPdf(buffer)) return { body: buffer, mime: 'application/pdf' };
+  if (isPdf(buffer)) {
+    try {
+      const pdf = await PDFDocument.load(buffer);
+      return { body: Buffer.from(await pdf.save()), mime: 'application/pdf' };
+    } catch {
+      rejectImage('license');
+    }
+  }
   const { image } = await decode(buffer, 'license');
   try {
     const body = await image

@@ -10,16 +10,16 @@ import { LanguageSheet } from '@/components/language-sheet';
 import { SecondaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { Text } from '@/components/ui/text';
-import { ApiError, useCloseAccount } from '@rentflow/client';
+import { ApiError, useCloseAccount, useRentflowClient } from '@rentflow/client';
 import { notify } from '@/components/toaster';
-import { clearToken } from '@/lib/storage/token';
-import { useLocale, useSessionStore } from '@/lib/store/session';
+import { endSession } from '@/lib/end-session';
+import { useLocale } from '@/lib/store/session';
 
 export function SettingsScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const clearSession = useSessionStore((state) => state.clearSession);
+  const client = useRentflowClient();
   const sheetRef = useRef<BottomSheetModal>(null);
   const closeSheetRef = useRef<BottomSheetModal>(null);
   const logoutSheetRef = useRef<BottomSheetModal>(null);
@@ -27,9 +27,7 @@ export function SettingsScreen() {
     locale === 'en' ? t('settings.english') : t('settings.spanish');
   const closeAccount = useCloseAccount({
     onSuccess: async () => {
-      await clearToken();
-      queryClient.clear();
-      clearSession();
+      await endSession(null, () => queryClient.clear());
     },
     onError: (error) => {
       if (error instanceof ApiError && error.code === 'ACCOUNT_IN_USE') {
@@ -136,10 +134,7 @@ export function SettingsScreen() {
         confirmLabel={t('settings.logout')}
         cancelLabel={t('settings.cancel')}
         onConfirm={() => {
-          void clearToken().then(() => {
-            queryClient.clear();
-            clearSession();
-          });
+          void endSession(client, () => queryClient.clear());
         }}
       />
     </Screen>

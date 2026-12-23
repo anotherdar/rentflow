@@ -192,9 +192,11 @@ flowchart TD
   Path -->|"/docs, local only"| Docs["Swagger"]
   Path -->|"/api/v1"| Gate{"JWT required?"}
   Gate -->|no| Handler["Route handler"]
-  Gate -->|yes| Verify["Verify bearer token"]
+  Gate -->|yes|   Verify["Verify bearer token"]
   Verify -->|invalid| Denied["401"]
-  Verify --> Role{"Role allowed?"}
+  Verify --> Live["Load user and tokenVersion"]
+  Live -->|missing or stale| Denied
+  Live --> Role{"Role allowed?"}
   Role -->|no| Forbidden["403"]
   Role -->|yes| Handler
   Handler --> Postgres["Postgres"]
@@ -224,15 +226,15 @@ flowchart LR
 
 ## Modules and access
 
-| Area         | Paths (under `/api/v1`)                                                                           | Access                                     |
-| ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Auth         | `POST /auth/register`, `POST /auth/login`                                                         | Public (stricter rate limit)               |
-| Users        | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, admin CRUD `/users` | Signed in / `ADMIN`                        |
-| Categories   | `GET /vehicle-categories/active`, admin CRUD `/vehicle-categories`                                | Public active list; writes `ADMIN`         |
-| Vehicles     | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE`                     | Public reads; writes `ADMIN`               |
-| Reservations | `POST /reservations`, list/get, `approve`, `reject`, `PATCH .../status`                           | `CLIENT` create; both read; `ADMIN` decide |
-| Contracts    | `POST /contracts`, list/get, `GET .../pdf`                                                        | `CLIENT` sign; both read                   |
-| Rental terms | `GET /rental-terms`, `PATCH /rental-terms`                                                        | Signed in get; `ADMIN` patch               |
+| Area         | Paths (under `/api/v1`)                                                                           | Access                                            |
+| ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Auth         | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`                                    | Public login/register; logout signed in           |
+| Users        | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, admin CRUD `/users` | Signed in / `ADMIN`                               |
+| Categories   | `GET /vehicle-categories/active`, admin CRUD `/vehicle-categories`                                | Public active list; writes `ADMIN`                |
+| Vehicles     | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE`                     | List and writes `ADMIN`; catalog/get/image public |
+| Reservations | `POST /reservations`, list/get, `approve`, `reject`, `PATCH .../status`                           | `CLIENT` create; both read; `ADMIN` decide        |
+| Contracts    | `POST /contracts`, list/get, `GET .../pdf`                                                        | `CLIENT` sign; both read                          |
+| Rental terms | `GET /rental-terms`, `PATCH /rental-terms`                                                        | Signed in get; `ADMIN` patch                      |
 
 Public catalog reads do not need a token. Wrong role is `403`. A client reading another user's reservation or contract gets `404`. Production refuses blank or `*` `CORS_ORIGIN`.
 
@@ -248,7 +250,7 @@ sequenceDiagram
   A->>DB: verify or create user
   A-->>C: { accessToken, user }
   C->>A: Authorization Bearer accessToken
-  A->>A: @fastify/jwt + requireRoles
+  A->>A: JWT, live user, tokenVersion, requireRoles
   alt role ok
     A-->>C: 200 handler result
   else missing/invalid token
@@ -277,7 +279,7 @@ stateDiagram-v2
 
 ## Contract creation
 
-A contract exists only for an `APPROVED` reservation (one per reservation). `POST /contracts` is multipart: `reservationId`, license file, signature image. The API compresses the signature, then the license (PDF licenses skip Sharp), writes the PDF with the signature, holds the license in `licenses`, and does not keep the signature file or base64 copies.
+A contract exists only for an `APPROVED` reservation (one per reservation). `POST /contracts` is multipart: `reservationId`, license file, signature image. The API compresses the signature, then the license (PDF licenses skip Sharp and are rewritten after parse), writes the PDF with the signature, holds the license in `licenses`, and does not keep the signature file or base64 copies.
 
 ```mermaid
 sequenceDiagram
@@ -551,10 +553,10 @@ flowchart LR
   settings --> privacy["/privacy WebView"]
   settings --> terms["/terms WebView"]
   settings --> close["DELETE /users/me"]
-  settings --> logout[clear token → /login]
+  settings --> logout["POST /auth/logout → clear token → /login"]
 ```
 
-Language and logout are local. Terms and privacy load the public web pages in a WebView. Account close is blocked while a rental is open or a license is held.
+Language stays local. Logout calls the API, then clears the token. Terms and privacy load the public web pages in a WebView. Account close is blocked while a rental is open or a license is held.
 
 ## i18n
 

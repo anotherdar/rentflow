@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { useContractSign } from '@/features/contracts/use-contract-sign';
+import { useScreenGuard } from '@/lib/screen-guard';
 
 function reservationParam(value: string | string[] | undefined) {
   if (typeof value === 'string' && value) return value;
@@ -25,6 +26,7 @@ export function ContractSignScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ id?: string }>();
   const reservationId = reservationParam(params.id);
+  useScreenGuard();
   const sign = useContractSign(reservationId);
   const licenseSheetRef = useRef<BottomSheetModal>(null);
 

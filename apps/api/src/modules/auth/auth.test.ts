@@ -88,8 +88,8 @@ it('rejects a duplicate email and invalid login', async () => {
       privacyAccepted: true,
     },
   });
-  expect(duplicate.statusCode).toBe(409);
-  expect(duplicate.json().error.code).toBe('EMAIL_IN_USE');
+  expect(duplicate.statusCode).toBe(400);
+  expect(duplicate.json().error.code).toBe('VALIDATION_ERROR');
 
   const loginResponse = await app.inject({
     method: 'POST',
@@ -184,7 +184,16 @@ it('updates the signed-in profile and password', async () => {
     headers: bearer(token),
     payload: { currentPassword: 'password123', newPassword: 'new-password' },
   });
-  expect(changed.statusCode).toBe(204);
+  expect(changed.statusCode).toBe(200);
+  const nextToken = changed.json().accessToken as string;
+  expect(nextToken).toEqual(expect.any(String));
+
+  const stale = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer(token),
+  });
+  expect(stale.statusCode).toBe(401);
 
   const oldLogin = await app.inject({
     method: 'POST',
@@ -193,6 +202,32 @@ it('updates the signed-in profile and password', async () => {
   });
   expect(oldLogin.statusCode).toBe(401);
 
-  const nextToken = await login(app, 'admin@rentflow.local', 'new-password');
-  expect(nextToken).toEqual(expect.any(String));
+  const me = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer(nextToken),
+  });
+  expect(me.statusCode).toBe(200);
+});
+
+it('revokes the access token on logout', async () => {
+  await insertUser(app, {
+    email: 'client@rentflow.local',
+    password: 'password123',
+    role: 'CLIENT',
+  });
+  const token = await login(app, 'client@rentflow.local', 'password123');
+  const logout = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/logout',
+    headers: bearer(token),
+  });
+  expect(logout.statusCode).toBe(204);
+
+  const me = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer(token),
+  });
+  expect(me.statusCode).toBe(401);
 });

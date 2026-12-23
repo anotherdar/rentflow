@@ -52,6 +52,18 @@ function toVehicle(vehicle: typeof vehicles.$inferSelect): Vehicle {
   };
 }
 
+function storedImageUrl(imageUrl: string | null | undefined): string | null {
+  if (imageUrl === undefined || imageUrl === null || imageUrl === '')
+    return null;
+  if (
+    !imageUrl.startsWith('/api/v1/vehicles/') ||
+    !imageUrl.includes('/image')
+  ) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Vehicle image URL is invalid');
+  }
+  return imageUrl;
+}
+
 function normalizePlate(licensePlate: string): string {
   const plate = licensePlate.trim().toUpperCase();
   if (!plate)
@@ -243,7 +255,7 @@ export async function createVehicle(
         currency: input.currency,
         status: input.status ?? 'AVAILABLE',
         categoryId: input.categoryId,
-        imageUrl: input.imageUrl ?? null,
+        imageUrl: storedImageUrl(input.imageUrl),
         createdAt: new Date().toISOString(),
       })
       .returning();
@@ -288,7 +300,9 @@ export async function updateVehicle(
         status: patch.status ?? existing.status,
         categoryId: patch.categoryId ?? existing.categoryId,
         imageUrl:
-          patch.imageUrl === undefined ? existing.imageUrl : patch.imageUrl,
+          patch.imageUrl === undefined
+            ? existing.imageUrl
+            : storedImageUrl(patch.imageUrl),
       })
       .where(eq(vehicles.id, id))
       .returning();

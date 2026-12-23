@@ -1,12 +1,18 @@
+import { users } from '@rentflow/database';
 import type { UserRole } from '@rentflow/shared';
+import { eq } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError } from '../errors.js';
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
-    payload: { sub: string; role: UserRole };
-    user: { sub: string; role: UserRole };
+    payload: { sub: string; role: UserRole; tv: number };
+    user: { sub: string; role: UserRole; tv: number };
   }
+}
+
+function unauthorized(): never {
+  throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
 }
 
 export async function authenticate(
@@ -14,6 +20,25 @@ export async function authenticate(
   _reply: FastifyReply,
 ): Promise<void> {
   await request.jwtVerify();
+  const tokenVersion = request.user.tv ?? 0;
+  const [user] = await request.server.db
+    .select({
+      id: users.id,
+      role: users.role,
+      email: users.email,
+      tokenVersion: users.tokenVersion,
+    })
+    .from(users)
+    .where(eq(users.id, request.user.sub))
+    .limit(1);
+  if (
+    !user ||
+    user.tokenVersion !== tokenVersion ||
+    user.email.endsWith('@rentflow.invalid')
+  ) {
+    unauthorized();
+  }
+  request.user = { sub: user.id, role: user.role, tv: user.tokenVersion };
 }
 
 export function requireRoles(...roles: UserRole[]) {

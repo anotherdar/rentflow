@@ -38,6 +38,10 @@ export const UpdateProfileBodySchema = Type.Object(
   { additionalProperties: false },
 );
 
+export const ChangePasswordResponseSchema = Type.Object({
+  accessToken: Type.String(),
+});
+
 export const ChangePasswordBodySchema = Type.Object(
   {
     currentPassword: Type.String({ minLength: 1, maxLength: 128 }),

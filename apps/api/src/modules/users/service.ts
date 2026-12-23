@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { users, type RentFlowDatabase } from '@rentflow/database';
 import { userRoles, type PublicUser, type UserRole } from '@rentflow/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import {
   AppError,
   isCheckViolation,
@@ -159,11 +159,22 @@ export async function updateManagedUser(
       : await hashPassword(cleanPassword(patch.password));
   const documentUrl =
     patch.documentUrl === undefined ? existing.documentUrl : patch.documentUrl;
+  const revoke =
+    patch.password !== undefined ||
+    (patch.role !== undefined && patch.role !== existing.role);
 
   try {
     const [user] = await db
       .update(users)
-      .set({ fullName, email, role, phone, passwordHash, documentUrl })
+      .set({
+        fullName,
+        email,
+        role,
+        phone,
+        passwordHash,
+        documentUrl,
+        ...(revoke ? { tokenVersion: sql`${users.tokenVersion} + 1` } : {}),
+      })
       .where(eq(users.id, id))
       .returning();
 

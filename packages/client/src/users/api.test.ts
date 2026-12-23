@@ -35,13 +35,13 @@ function install(status: number) {
 }
 
 it('keeps the session when the current password is wrong', async () => {
-  const harness = install(401);
+  const harness = install(400);
   await expect(
     changePassword(harness.client, {
       currentPassword: 'old',
       newPassword: 'new-pass',
     }),
-  ).rejects.toMatchObject({ status: 401 });
+  ).rejects.toMatchObject({ status: 400 });
   expect(harness.unauthorized()).toBe(0);
 });
 
