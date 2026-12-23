@@ -97,7 +97,9 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
               style={{ width: 112, height: 80, borderRadius: 4 }}
             />
           ) : (
-            <View className="h-20 w-28 rounded bg-surface-container-high" />
+            <View className="h-20 w-28 items-center justify-center rounded bg-surface-container-high">
+              <MaterialIcons name="directions-car" size={28} color="#ADABAA" />
+            </View>
           )}
           <View className="flex-1 gap-gutter-xs">
             <Text className="font-title text-title-md text-on-surface">

@@ -227,7 +227,9 @@ function VehicleCard({
             style={{ width: '100%', height: 176 }}
           />
         ) : (
-          <Skeleton className="h-44 w-full animate-none rounded-none bg-surface-container-high" />
+          <View className="h-44 w-full items-center justify-center bg-surface-container-high">
+            <MaterialIcons name="directions-car" size={40} color="#ADABAA" />
+          </View>
         )}
         <View className="gap-gutter-md p-gutter-lg">
           <View className="flex-row items-start justify-between">
