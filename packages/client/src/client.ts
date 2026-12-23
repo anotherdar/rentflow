@@ -20,9 +20,7 @@ export class ApiError extends Error {
 }
 
 export type UploadFile =
-  | File
-  | Blob
-  | { uri: string; name: string; type: string };
+  File | Blob | { uri: string; name: string; type: string };
 
 export type MutationHandlers<TData, TVariables> = {
   onSuccess?: (data: TData, variables: TVariables) => void | Promise<void>;

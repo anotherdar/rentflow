@@ -55,7 +55,10 @@ function supabaseClient(url: string, serviceRoleKey: string): SupabaseClient {
   });
 }
 
-function missingObject(error: { message: string; statusCode?: string | number }): boolean {
+function missingObject(error: {
+  message: string;
+  statusCode?: string | number;
+}): boolean {
   const status = String(error.statusCode ?? '');
   return status === '404' || error.message.toLowerCase().includes('not found');
 }

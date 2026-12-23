@@ -10,6 +10,7 @@ type RegisterInput = {
   email: string;
   password: string;
   phone?: string;
+  privacyAccepted: true;
 };
 
 export function toPublicUser(user: typeof users.$inferSelect): PublicUser {
@@ -44,6 +45,7 @@ export async function registerUser(
         passwordHash: await hashPassword(input.password),
         role: 'CLIENT',
         phone: input.phone?.trim() || null,
+        privacyAcceptedAt: new Date().toISOString(),
         createdAt: new Date().toISOString(),
       })
       .returning();

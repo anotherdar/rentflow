@@ -41,14 +41,10 @@ export function UserFormDialog({
       footer={
         <div className="flex flex-col gap-gutter-md lg:flex-row lg:items-center lg:justify-between">
           {user && canDelete ? (
-            <button
-              type="button"
-              onClick={onDelete}
-              className="inline-flex items-center gap-gutter-xs font-body text-label-md text-error"
-            >
+            <Button type="button" variant="destructive" onClick={onDelete}>
               <Trash2 className="size-4" />
               {t('users.delete')}
-            </button>
+            </Button>
           ) : (
             <span />
           )}

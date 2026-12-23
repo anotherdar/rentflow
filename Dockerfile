@@ -37,6 +37,7 @@ WORKDIR /app/apps/api
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3001
+ENV MALLOC_ARENA_MAX=2
 EXPOSE 3001
 
 CMD ["node", "dist/server.js"]

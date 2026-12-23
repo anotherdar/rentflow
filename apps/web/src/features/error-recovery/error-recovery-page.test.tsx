@@ -48,9 +48,7 @@ it('shows recovery UI when a page throws', async () => {
       name: 'No pudimos cargar esta página',
     }),
   ).toBeInTheDocument();
-  expect(
-    screen.getByText('Problema de conexión temporal'),
-  ).toBeInTheDocument();
+  expect(screen.getByText('Problema de conexión temporal')).toBeInTheDocument();
   expect(screen.queryByText('Elena Vance')).not.toBeInTheDocument();
 
   await userEvent.click(

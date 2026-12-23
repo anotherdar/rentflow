@@ -13,6 +13,7 @@ import {
 } from '../client.js';
 import {
   changePassword,
+  closeAccount,
   createUser,
   currentUser,
   deleteUser,
@@ -53,8 +54,7 @@ export function useMe(options?: QueryOptions) {
 export function useUsers(): UseQueryResult<PublicUser[]>;
 export function useUsers(
   query:
-    | { page: number; pageSize?: number }
-    | { page?: number; pageSize: number },
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
 ): UseQueryResult<Page<PublicUser>>;
 export function useUsers(query?: {
   page?: number;
@@ -64,16 +64,27 @@ export function useUsers(query?: {
   const paged = query?.page !== undefined || query?.pageSize !== undefined;
   return useQuery<PublicUser[] | Page<PublicUser>>({
     queryKey: paged
-      ? ([...userKeys.list, query?.page ?? 'all', query?.pageSize ?? 'all'] as const)
+      ? ([
+          ...userKeys.list,
+          query?.page ?? 'all',
+          query?.pageSize ?? 'all',
+        ] as const)
       : userKeys.list,
     queryFn: () => {
-      if (!query || (query.page === undefined && query.pageSize === undefined)) {
+      if (
+        !query ||
+        (query.page === undefined && query.pageSize === undefined)
+      ) {
         return listUsers(client);
       }
       if (query.page !== undefined && query.pageSize !== undefined) {
-        return listUsers(client, { page: query.page, pageSize: query.pageSize });
+        return listUsers(client, {
+          page: query.page,
+          pageSize: query.pageSize,
+        });
       }
-      if (query.page !== undefined) return listUsers(client, { page: query.page });
+      if (query.page !== undefined)
+        return listUsers(client, { page: query.page });
       if (query.pageSize === undefined) throw new Error('pageSize is required');
       return listUsers(client, { pageSize: query.pageSize });
     },
@@ -193,6 +204,21 @@ export function useUpdateUser(
     onSuccess: async (user, variables) => {
       await queryClient.invalidateQueries({ queryKey: userKeys.list });
       await handlersRef.current?.onSuccess?.(user, variables);
+    },
+    onError: (error) => {
+      handlersRef.current?.onError?.(error);
+    },
+  });
+}
+
+export function useCloseAccount(handlers?: MutationHandlers<void, void>) {
+  const client = useRentflowClient();
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
+  return useMutation({
+    mutationFn: () => closeAccount(client),
+    onSuccess: async (data, variables) => {
+      await handlersRef.current?.onSuccess?.(data, variables);
     },
     onError: (error) => {
       handlersRef.current?.onError?.(error);

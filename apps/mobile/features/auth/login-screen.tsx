@@ -58,7 +58,19 @@ export function LoginScreen() {
           />
           <PrimaryButton label={t('auth.signIn')} onPress={login.submit} />
         </View>
-        <View className="items-center border-t border-surface-container-high pb-gutter-md pt-gutter-lg">
+        <View className="items-center gap-gutter-md border-t border-surface-container-high pb-gutter-md pt-gutter-lg">
+          <View className="flex-row items-center gap-gutter-lg">
+            <Link href="/terms">
+              <Text className="font-headline text-label-lg text-primary">
+                {t('auth.terms')}
+              </Text>
+            </Link>
+            <Link href="/privacy">
+              <Text className="font-headline text-label-lg text-primary">
+                {t('auth.privacy')}
+              </Text>
+            </Link>
+          </View>
           <Link href="/register">
             <Text className="font-body text-body-md text-on-surface-variant">
               {t('auth.noAccount')}{' '}

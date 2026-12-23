@@ -62,6 +62,11 @@
     "phoneRequired": "Ingresa tu teléfono",
     "emailInUse": "Ese correo ya está registrado.",
     "createFailed": "No se pudo crear la cuenta.",
+    "privacyAccept": "Acepto el aviso de privacidad.",
+    "privacyLink": "Leer el aviso de privacidad",
+    "terms": "Términos de uso",
+    "privacy": "Política de privacidad",
+    "privacyRequired": "Acepta el aviso de privacidad para crear la cuenta.",
     "invalidCredentials": "El correo o la contraseña no coinciden.",
     "signInFailed": "No se pudo iniciar sesión.",
     "adminTitle": "Usa la plataforma web",
@@ -205,12 +210,23 @@
     "spanish": "Español",
     "english": "English",
     "legal": "Legal",
-    "terms": "Términos de renta",
+    "terms": "Términos de uso",
     "privacy": "Política de privacidad",
     "logout": "Cerrar sesión",
     "logoutTitle": "¿Cerrar sesión?",
     "logoutBody": "Vas a salir de tu cuenta en este dispositivo.",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "account": "Cuenta",
+    "closeAccount": "Cerrar cuenta",
+    "closeTitle": "¿Cerrar cuenta?",
+    "closeBody": "Se eliminan tu nombre, correo y teléfono. Los contratos firmados y el historial se conservan.",
+    "closeBlocked": "Termina la renta abierta y espera a que se libere la licencia.",
+    "closeFailed": "No se pudo cerrar la cuenta."
+  },
+  "legal": {
+    "back": "Volver",
+    "loadFailed": "No se pudo cargar esta página.",
+    "retry": "Reintentar"
   },
   "password": {
     "title": "Cambiar contraseña",

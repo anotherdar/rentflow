@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button.js';
 import { cn } from '@/lib/cn.js';
 import {
   Sheet,
@@ -161,14 +162,15 @@ export function AppShell({
             <div className="flex flex-col gap-gutter-xl">
               <div className="flex items-center justify-between">
                 <Brand />
-                <button
+                <Button
                   type="button"
+                  variant="secondary"
+                  size="icon-lg"
                   aria-label={t('nav.closeMenu')}
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex size-10 items-center justify-center rounded border border-surface-container-high"
                 >
                   <X className="size-5" />
-                </button>
+                </Button>
               </div>
               <Nav pathname={pathname} />
             </div>
@@ -217,10 +219,7 @@ function Nav({
 }) {
   const { t } = useTranslation();
   return (
-    <nav
-      aria-label={t('nav.sidebar')}
-      className="flex flex-col gap-gutter-xs"
-    >
+    <nav aria-label={t('nav.sidebar')} className="flex flex-col gap-gutter-xs">
       {links.map((link) => {
         const Icon = link.icon;
         const active = pathname === link.to;

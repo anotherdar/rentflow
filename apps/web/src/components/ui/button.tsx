@@ -10,34 +10,26 @@ const buttonVariants = cva(
       variant: {
         default: 'bg-primary text-on-primary hover:bg-primary-hover',
         outline:
-          'border-surface-container-high bg-transparent text-on-surface hover:bg-surface-container-high',
+          'bg-surface-container-high text-on-surface hover:bg-outline-variant',
         secondary:
-          'border-outline-variant bg-surface-container-high text-on-surface hover:bg-outline-variant',
+          'bg-surface-container-high text-on-surface hover:bg-outline-variant',
         ghost:
-          'border-transparent bg-transparent text-on-surface hover:bg-surface-container-high',
-        destructive:
-          'border-surface-container-high bg-surface text-error hover:bg-surface-container-high',
-        success:
-          'border-transparent bg-success-container text-on-success-container hover:opacity-90',
-        link: 'border-transparent bg-transparent text-primary underline-offset-4 hover:underline',
+          'bg-transparent text-on-surface hover:bg-surface-container-high',
+        destructive: 'bg-error text-on-error hover:opacity-90',
+        success: 'bg-success text-on-success hover:opacity-90',
+        link: 'bg-surface-container-high text-on-surface hover:bg-outline-variant',
       },
       size: {
         default: 'px-gutter-lg py-gutter-sm text-label-lg',
-        xs: 'rounded px-gutter-sm py-gutter-xs text-label-sm',
-        sm: 'rounded px-gutter-md py-gutter-xs text-label-sm',
+        xs: 'px-gutter-sm py-gutter-xs text-label-sm',
+        sm: 'px-gutter-md py-gutter-xs text-label-sm',
         lg: 'px-gutter-xl py-gutter-lg text-label-lg',
-        icon: 'size-8 rounded',
-        'icon-xs': 'size-6 rounded',
-        'icon-sm': 'size-8 rounded',
-        'icon-lg': 'size-10 rounded',
+        icon: 'size-8',
+        'icon-xs': 'size-6',
+        'icon-sm': 'size-8',
+        'icon-lg': 'size-10',
       },
     },
-    compoundVariants: [
-      {
-        variant: 'link',
-        class: 'h-auto rounded-none px-0 py-0 text-label-md',
-      },
-    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',
@@ -65,11 +57,7 @@ function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading ? (
-        <Spinner aria-hidden="true" role="presentation" />
-      ) : (
-        children
-      )}
+      {loading ? <Spinner aria-hidden="true" role="presentation" /> : children}
     </ButtonPrimitive>
   );
 }

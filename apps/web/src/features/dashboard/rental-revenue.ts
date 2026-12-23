@@ -1,4 +1,8 @@
-import type { Currency, Reservation, ReservationStatus } from '@rentflow/shared';
+import type {
+  Currency,
+  Reservation,
+  ReservationStatus,
+} from '@rentflow/shared';
 
 const earningStatuses = new Set<ReservationStatus>(['ACTIVE', 'COMPLETED']);
 

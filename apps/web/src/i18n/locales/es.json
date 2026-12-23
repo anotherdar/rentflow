@@ -78,7 +78,9 @@
     "clientTitle": "Usa la app",
     "clientBody": "Las reservas de cliente se hacen en la app. Esta plataforma es para administradores.",
     "sessionExpired": "Tu sesión expiró. Vuelve a iniciar sesión.",
-    "footer": "Solo personal administrador"
+    "footer": "Solo personal administrador",
+    "terms": "Términos de uso",
+    "privacy": "Aviso de privacidad"
   },
   "status": {
     "ALL": "Todos",
@@ -324,6 +326,8 @@
     "download": "Descargar PDF",
     "license": "Licencia de conducir",
     "signature": "Firma del cliente",
+    "signatureOnPdf": "La firma está en el PDF.",
+    "licenseGone": "La licencia de conducir ya no se conserva.",
     "openPdf": "Abrir PDF de {{label}}"
   },
   "clients": {
@@ -341,13 +345,13 @@
     "summary": "{{phone}} · {{rentals}}",
     "rentalsCount_one": "{{count}} alquiler",
     "rentalsCount_other": "{{count}} alquileres",
-    "viewLicense": "Ver licencia",
-    "viewHistory": "Ver historial",
+    "view": "Ver",
     "fallbackTitle": "Cliente",
     "dialogDescription": "Historial y la última licencia cargada.",
     "loadingLicense": "Cargando licencia…",
     "openLicensePdf": "Abrir PDF de la licencia",
     "noLicense": "No hay una licencia enviada.",
+    "licenseGone": "La licencia de conducir ya no se conserva.",
     "history": "Historial de alquileres",
     "noRentals": "Aún no hay alquileres."
   },
@@ -400,6 +404,7 @@
     "description": "Administra tu perfil, los términos de renta, el idioma y la contraseña.",
     "language": "Idioma",
     "languageHint": "Elige el idioma de esta administración.",
+    "legal": "Legal",
     "loading": "Cargando perfil…",
     "profile": "Perfil",
     "role": "Rol: administrador",
@@ -452,5 +457,41 @@
     "reservationRejected": "Reserva rechazada",
     "reservationUpdated": "Reserva actualizada",
     "reservationCancelled": "Reserva cancelada"
+  },
+  "terms": {
+    "title": "Términos de uso",
+    "updated": "Última actualización: 22 de diciembre de 2026.",
+    "whoTitle": "Quién puede usar RentFlow",
+    "whoBody": "Los clientes usan la app. Los administradores usan esta plataforma web.",
+    "accountTitle": "Tu cuenta",
+    "accountBody": "Das tu nombre, correo y contraseña. Guarda la contraseña en privado. El teléfono es opcional.",
+    "rentalTitle": "Reservas y contratos",
+    "rentalBody": "El cliente pide una renta, un administrador la aprueba y el cliente firma con la licencia de conducir. Las reglas del vehículo son los términos de renta que se muestran al firmar. Estas páginas no reemplazan esas reglas.",
+    "rulesTitle": "Términos de renta",
+    "rulesBody": "Los términos de renta de la agencia cubren el vehículo. El operador puede rechazar o cancelar una renta según esas reglas.",
+    "useTitle": "Uso aceptable",
+    "useBody": "Usa las apps solo para rentar o administrar vehículos. No compartas la licencia, la firma o la cuenta de otra persona.",
+    "changesTitle": "Cambios",
+    "changesBody": "Estos términos pueden cambiar. La fecha de la última actualización está en esta página.",
+    "contactTitle": "Contacto",
+    "contactBody": "RentFlow. Correo legal@rentflow.local. Este nombre de operador es un marcador hasta definir el nombre legal."
+  },
+  "privacy": {
+    "title": "Aviso de privacidad",
+    "updated": "Última actualización: 22 de diciembre de 2026.",
+    "collectTitle": "Qué recopilamos",
+    "collectBody": "Nombre, correo, teléfono, contraseña, aceptación de privacidad, licencia de conducir, firma, reservas y PDF del contrato firmado.",
+    "whyTitle": "Para qué lo usamos",
+    "whyBody": "Para crear tu cuenta, rentar un vehículo, firmar el contrato y guardar el registro de la renta.",
+    "hostTitle": "Dónde se guarda",
+    "hostBody": "El operador es RentFlow, un marcador hasta definir el nombre legal. Postgres y los depósitos privados están en Supabase, que puede guardar datos fuera de República Dominicana. Los administradores pueden ver los registros de renta. Tú puedes ver tus propios archivos.",
+    "licenseTitle": "Licencia y firma",
+    "licenseBody": "La licencia se conserva hasta la limpieza si la devolución es normal, y hasta que el vehículo vuelva a estar disponible si pasa por mantenimiento. La copia del perfil se queda solo mientras una renta o una licencia retenida la necesite. Las copias de la firma se eliminan al guardar el PDF. La licencia y la firma no se guardan en base64 en la base de datos.",
+    "rightsTitle": "Acceso, corrección y eliminación",
+    "rightsBody": "Puedes ver y corregir tu nombre, contraseña y licencia en la app. Puedes cerrar la cuenta en Ajustes cuando no haya una renta abierta ni una licencia retenida.",
+    "closeTitle": "Cerrar la cuenta",
+    "closeBody": "Al cerrar la cuenta se eliminan tu nombre, correo, teléfono, contraseña y los archivos del perfil. El PDF firmado y el historial de reservas se conservan.",
+    "contactTitle": "Contacto",
+    "contactBody": "Para preguntas de privacidad, escribe a legal@rentflow.local."
   }
 }

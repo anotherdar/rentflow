@@ -215,7 +215,7 @@ flowchart TD
 
 ### Deletes
 
-Every foreign key uses `ON DELETE RESTRICT`. There is no route that deletes a reservation or a contract.
+Every foreign key uses `ON DELETE RESTRICT`. There is no route that deletes a reservation or a contract. `DELETE /users/me` is `CLIENT` only. It anonymizes the row when no rental is open and no license is held; otherwise `409 ACCOUNT_IN_USE`.
 
 ```mermaid
 flowchart TD
@@ -226,21 +226,21 @@ flowchart TD
   userFk -->|no| userOk["204 and remove the document object"]
   vehicle["DELETE /vehicles/:id"] --> vehicleFk{"Vehicle has reservations?"}
   vehicleFk -->|yes| vehicleInUse["409 VEHICLE_IN_USE"]
-  vehicleFk -->|no| vehicleOk["204<br/>stored image is left in place"]
+  vehicleFk -->|no| vehicleOk["204 and remove the vehicles object"]
 ```
 
 ### Files
 
-Buckets `vehicles`, `documents`, `licenses`, `signatures`, and `contracts` are private. Multipart allows 2 files and 8 fields. Vehicle and document objects are keyed by the entity id. Contract objects are keyed by the contract id. License and signature bytes are also stored as base64 on the contract row.
+Buckets `vehicles`, `documents`, `licenses`, `signatures`, and `contracts` are private. Multipart allows 2 files and 8 fields. Vehicle and document objects are keyed by the entity id. Contract PDF and held license objects are keyed by the contract id. Sign writes the PDF and the `licenses` object. The signature file is not kept after the PDF is saved. License and signature base64 are not stored on the contract row.
 
 ```mermaid
 flowchart TD
   file["Upload"] --> size{"Body within 10 MB?"}
   size -->|no| big["413 FILE_TOO_LARGE"]
   size -->|yes| kind{"Field"}
-  kind -->|image or document| img["PNG, JPEG, or WEBP<br/>bucket vehicles or documents<br/>key = entity id"]
-  kind -->|driverLicense| lic["PNG, JPEG, WEBP, or PDF<br/>bucket licenses<br/>key = contract id"]
-  kind -->|signature| sig["PNG or JPEG<br/>bucket signatures<br/>key = contract id"]
+  kind -->|image or document| img["Detect bytes, reject HEIC<br/>vehicle WebP long side 1280<br/>license JPEG long side 1600<br/>bucket vehicles or documents<br/>key = entity id"]
+  kind -->|driverLicense| lic["PNG, JPEG, WEBP, or PDF<br/>images become JPEG long side 1600<br/>PDF stored as-is<br/>bucket licenses<br/>key = contract id"]
+  kind -->|signature| sig["PNG or JPEG<br/>fit PDF box 220x90<br/>bucket signatures<br/>key = contract id"]
   kind -->|rendered PDF| pdf["bucket contracts<br/>key = contractId.pdf"]
 ```
 
@@ -395,6 +395,7 @@ erDiagram
     text role "CLIENT or ADMIN"
     text phone
     text document_url
+    text privacy_accepted_at
     text created_at
   }
 
@@ -435,8 +436,6 @@ erDiagram
   contracts {
     text id PK
     text reservation_id UK
-    text driver_license_base64
-    text signature_base64
     text pdf_url
     text signed_at
   }
@@ -455,13 +454,13 @@ flowchart TD
 
 ### Register and sign in
 
-`fullName` is 1–200 after trim. `email` is at most 254 characters and must contain `@` and a dot in the domain. It is stored lowercased. `phone` is 1–32 when sent. Register and admin-create passwords are 8–128 characters. Login accepts 1–128.
+`fullName` is 1–200 after trim. `email` is at most 254 characters and must contain `@` and a dot in the domain. It is stored lowercased. `phone` is 1–32 when sent. Register and admin-create passwords are 8–128 characters. Login accepts 1–128. Register requires `privacyAccepted: true` and stores `privacyAcceptedAt`.
 
 ```mermaid
 sequenceDiagram
   participant C as Client
   participant A as API
-  C->>A: POST /auth/register fullName, email, password, phone?
+  C->>A: POST /auth/register fullName, email, password, phone?, privacyAccepted
   alt email already stored
     A-->>C: 409 EMAIL_IN_USE
   else created as CLIENT
@@ -580,6 +579,7 @@ sequenceDiagram
   else a contract row already exists
     A-->>C: 409 CONTRACT_EXISTS
   else approved and unsigned
+    Note over A,P: compress signature, then license; PDF licenses skip Sharp
     Note over A,P: status is checked again inside the insert transaction
     A-->>C: 201 full contract, both base64 fields
   end
@@ -612,6 +612,7 @@ sequenceDiagram
   A-->>M: 201 ACTIVE
   M->>A: POST /vehicles JSON or multipart image
   alt image stored
+    A->>A: compress to WebP
     A->>S: put bucket vehicles, key = id
     A-->>M: 201 imageUrl = /api/v1/vehicles/:id/image
   else upload fails after insert
@@ -670,7 +671,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  register["POST /auth/register<br/>fullName, email, password, phone?"] --> created["201 accessToken, user"]
+  register["POST /auth/register<br/>fullName, email, password, phone?, privacyAccepted"] --> created["201 accessToken, user"]
   login["POST /auth/login<br/>email, password"] --> session["200 accessToken, user"]
 ```
 
@@ -682,6 +683,7 @@ flowchart TD
   any --> patchMe["PATCH /users/me fullName → 200"]
   any --> password["PATCH /users/me/password → 204"]
   any --> upload["POST /users/me/document → 200"]
+  clientClose["CLIENT"] --> closeMe["DELETE /users/me → 204 or 409 ACCOUNT_IN_USE"]
   owner["Owner or ADMIN"] --> document["GET /users/:id/document → bytes or 404"]
   admin["ADMIN"] --> list["GET /users → 200 PublicUser array"]
   admin --> one["GET /users/:id → 200"]
@@ -754,13 +756,14 @@ Create body is `{ vehicleId, startDate, endDate }`. There is no price field. Lis
 
 ```mermaid
 flowchart TD
-  client["CLIENT"] --> create["POST /contracts → 201 full Contract"]
+  client["CLIENT"] --> create["POST /contracts → 201 summary"]
   both["CLIENT or ADMIN"] --> list["GET /contracts → 200 summaries<br/>optional reservationId"]
-  both --> one["GET /contracts/:id → 200 full Contract or 404"]
+  both --> one["GET /contracts/:id → 200 summary or 404"]
   both --> pdf["GET /contracts/:id/pdf → 200 application/pdf"]
+  both --> license["GET /contracts/:id/license → 200 bytes or 404"]
 ```
 
-Full contract is `{ id, reservationId, pdfUrl, signedAt, driverLicenseBase64, signatureBase64 }`. `pdfUrl` is `/api/v1/contracts/:id/pdf`.
+Contract summary is `{ id, reservationId, pdfUrl, signedAt }`. `pdfUrl` is `/api/v1/contracts/:id/pdf`. The held license is `/api/v1/contracts/:id/license` until it is deleted. `COMPLETED` keeps the hold. `INSPECTION` → `CLEANING` deletes it. After maintenance it stays until the vehicle is `AVAILABLE`.
 
 ## Configuration
 

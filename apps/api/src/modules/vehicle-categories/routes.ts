@@ -36,7 +36,9 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       schema: {
         tags: ['vehicle-categories'],
         security: [{ bearerAuth: [] }],
-        querystring: Type.Object(pageQueryFields, { additionalProperties: false }),
+        querystring: Type.Object(pageQueryFields, {
+          additionalProperties: false,
+        }),
         response: { 200: listBody(VehicleCategorySchema) },
       },
     },

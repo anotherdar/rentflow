@@ -11,6 +11,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { notify } from '@/components/toaster';
+import { licensePickerOptions, prepareLicensePhoto } from '@/lib/license-photo';
 
 const editSchema = z.object({
   fullName: z.string().trim().min(1).max(200),
@@ -30,13 +31,6 @@ function licenseMessage(error: Error, t: (key: string) => string) {
     return t('profile.licenseInvalid');
   }
   return t('profile.licenseFailed');
-}
-
-function licenseName(asset: ImagePicker.ImagePickerAsset) {
-  if (asset.fileName) return asset.fileName;
-  if (asset.mimeType === 'image/png') return 'license.png';
-  if (asset.mimeType === 'image/webp') return 'license.webp';
-  return 'license.jpg';
 }
 
 export function useProfileActions(fullName: string) {
@@ -82,18 +76,17 @@ export function useProfileActions(fullName: string) {
     }
     const result =
       source === 'camera'
-        ? await ImagePicker.launchCameraAsync({
-            mediaTypes: ['images'],
-            quality: 0.85,
-          })
-        : await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            quality: 0.85,
-          });
+        ? await ImagePicker.launchCameraAsync(licensePickerOptions)
+        : await ImagePicker.launchImageLibraryAsync(licensePickerOptions);
     if (result.canceled || !result.assets[0]) return;
-    const asset = result.assets[0];
     setLicenseBusy(true);
-    upload.mutate(new ExpoFile(asset.uri));
+    try {
+      const uri = await prepareLicensePhoto(result.assets[0]);
+      upload.mutate(new ExpoFile(uri));
+    } catch {
+      setLicenseBusy(false);
+      notify.error(t('profile.licenseFailed'));
+    }
   }
 
   return {

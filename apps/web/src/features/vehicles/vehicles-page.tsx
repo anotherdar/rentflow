@@ -54,7 +54,9 @@ export function VehiclesPage() {
         title={t('vehicles.title')}
         description={t('vehicles.description')}
         action={
-          <Button onClick={() => setEditor('create')}>{t('vehicles.add')}</Button>
+          <Button onClick={() => setEditor('create')}>
+            {t('vehicles.add')}
+          </Button>
         }
       />
       <ListToolbar
@@ -78,108 +80,110 @@ export function VehiclesPage() {
         />
       </ListToolbar>
       <PageScroll className="max-lg:pb-20">
-      <QueryBody
-        isLoading={vehicles.isLoading}
-        isError={vehicles.isError}
-        errorMessage={vehicles.error ? errorMessage(vehicles.error) : undefined}
-        isEmpty={!vehicles.isLoading && rows.length === 0}
-        loadingLabel={t('vehicles.loading')}
-        skeleton={<ListSkeleton label={t('vehicles.loading')} columns={6} />}
-        emptyTitle={t('vehicles.emptyTitle')}
-        emptyDescription={
-          search ? t('vehicles.emptySearch') : t('vehicles.emptyDefault')
-        }
-        onRetry={() => void vehicles.refetch()}
-      >
-        <Panel>
-          <ResponsiveRecords
-            table={
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('vehicles.thumbnail')}</TableHead>
-                    <TableHead>{t('vehicles.plate')}</TableHead>
-                    <TableHead>{t('vehicles.brandModel')}</TableHead>
-                    <TableHead>{t('vehicles.year')}</TableHead>
-                    <TableHead>{t('vehicles.dailyRate')}</TableHead>
-                    <TableHead>{t('common.status')}</TableHead>
-                    <TableHead className="text-right">
-                      {t('common.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-surface-container-high">
-                  {rows.map((vehicle) => (
-                    <TableRow key={vehicle.id}>
-                      <TableCell>
-                        <VehicleThumb vehicle={vehicle} />
-                      </TableCell>
-                      <TableCell className="font-mono text-mono-md tabular-nums">
-                        {vehicle.licensePlate}
-                      </TableCell>
-                      <TableCell className="font-headline text-title-md">
-                        {vehicle.brand} {vehicle.model}
-                      </TableCell>
-                      <TableCell className="tabular-nums text-on-surface-variant">
-                        {vehicle.year}
-                      </TableCell>
-                      <TableCell className="font-mono text-mono-md tabular-nums">
-                        {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={vehicle.status} />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <VehicleActions
-                          vehicle={vehicle}
-                          onEdit={() => setEditor(vehicle)}
-                          onDelete={() => {
-                            remove.reset();
-                            setPendingDelete(vehicle);
-                          }}
-                        />
-                      </TableCell>
+        <QueryBody
+          isLoading={vehicles.isLoading}
+          isError={vehicles.isError}
+          errorMessage={
+            vehicles.error ? errorMessage(vehicles.error) : undefined
+          }
+          isEmpty={!vehicles.isLoading && rows.length === 0}
+          loadingLabel={t('vehicles.loading')}
+          skeleton={<ListSkeleton label={t('vehicles.loading')} columns={6} />}
+          emptyTitle={t('vehicles.emptyTitle')}
+          emptyDescription={
+            search ? t('vehicles.emptySearch') : t('vehicles.emptyDefault')
+          }
+          onRetry={() => void vehicles.refetch()}
+        >
+          <Panel>
+            <ResponsiveRecords
+              table={
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('vehicles.thumbnail')}</TableHead>
+                      <TableHead>{t('vehicles.plate')}</TableHead>
+                      <TableHead>{t('vehicles.brandModel')}</TableHead>
+                      <TableHead>{t('vehicles.year')}</TableHead>
+                      <TableHead>{t('vehicles.dailyRate')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
+                      <TableHead className="text-right">
+                        {t('common.actions')}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            }
-            cards={rows.map((vehicle) => (
-              <li
-                key={vehicle.id}
-                className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
-              >
-                <div className="flex items-start gap-gutter-md">
-                  <VehicleThumb vehicle={vehicle} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-headline text-title-md">
-                      {vehicle.brand} {vehicle.model}
-                    </p>
-                    <p className="font-mono text-mono-md text-on-surface-variant">
-                      {vehicle.licensePlate}
-                    </p>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-surface-container-high">
+                    {rows.map((vehicle) => (
+                      <TableRow key={vehicle.id}>
+                        <TableCell>
+                          <VehicleThumb vehicle={vehicle} />
+                        </TableCell>
+                        <TableCell className="font-mono text-mono-md tabular-nums">
+                          {vehicle.licensePlate}
+                        </TableCell>
+                        <TableCell className="font-headline text-title-md">
+                          {vehicle.brand} {vehicle.model}
+                        </TableCell>
+                        <TableCell className="tabular-nums text-on-surface-variant">
+                          {vehicle.year}
+                        </TableCell>
+                        <TableCell className="font-mono text-mono-md tabular-nums">
+                          {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
+                        </TableCell>
+                        <TableCell>
+                          <StatusBadge status={vehicle.status} />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <VehicleActions
+                            vehicle={vehicle}
+                            onEdit={() => setEditor(vehicle)}
+                            onDelete={() => {
+                              remove.reset();
+                              setPendingDelete(vehicle);
+                            }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              }
+              cards={rows.map((vehicle) => (
+                <li
+                  key={vehicle.id}
+                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+                >
+                  <div className="flex items-start gap-gutter-md">
+                    <VehicleThumb vehicle={vehicle} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-headline text-title-md">
+                        {vehicle.brand} {vehicle.model}
+                      </p>
+                      <p className="font-mono text-mono-md text-on-surface-variant">
+                        {vehicle.licensePlate}
+                      </p>
+                    </div>
+                    <StatusBadge status={vehicle.status} />
                   </div>
-                  <StatusBadge status={vehicle.status} />
-                </div>
-                <div className="flex items-center justify-between gap-gutter-md">
-                  <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-                    {vehicle.year} ·{' '}
-                    {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
-                  </p>
-                  <VehicleActions
-                    vehicle={vehicle}
-                    onEdit={() => setEditor(vehicle)}
-                    onDelete={() => {
-                      remove.reset();
-                      setPendingDelete(vehicle);
-                    }}
-                  />
-                </div>
-              </li>
-            ))}
-          />
-        </Panel>
-      </QueryBody>
+                  <div className="flex items-center justify-between gap-gutter-md">
+                    <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
+                      {vehicle.year} ·{' '}
+                      {formatDailyRate(vehicle.dailyRate, vehicle.currency)}
+                    </p>
+                    <VehicleActions
+                      vehicle={vehicle}
+                      onEdit={() => setEditor(vehicle)}
+                      onDelete={() => {
+                        remove.reset();
+                        setPendingDelete(vehicle);
+                      }}
+                    />
+                  </div>
+                </li>
+              ))}
+            />
+          </Panel>
+        </QueryBody>
       </PageScroll>
       <VehicleFormDialog
         open={editor !== null}
@@ -279,7 +283,7 @@ function VehicleActions({
         <Pencil className="size-4" />
       </Button>
       <Button
-        variant="secondary"
+        variant="destructive"
         size="icon"
         aria-label={t('common.deleteNamed', { name })}
         onClick={onDelete}

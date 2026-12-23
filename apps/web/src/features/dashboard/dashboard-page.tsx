@@ -54,19 +54,19 @@ export function DashboardPage() {
         </span>
       </header>
       <PageScroll>
-      <QueryBody
-        isLoading={isLoading}
-        isError={Boolean(error)}
-        errorMessage={error ? errorMessage(error) : undefined}
-        isEmpty={false}
-        loadingLabel={t('dashboard.loading')}
-        skeleton={<DashboardSkeleton />}
-        emptyTitle=""
-        emptyDescription=""
-        onRetry={refetch}
-      >
-        {metrics ? <DashboardContent {...metrics} /> : null}
-      </QueryBody>
+        <QueryBody
+          isLoading={isLoading}
+          isError={Boolean(error)}
+          errorMessage={error ? errorMessage(error) : undefined}
+          isEmpty={false}
+          loadingLabel={t('dashboard.loading')}
+          skeleton={<DashboardSkeleton />}
+          emptyTitle=""
+          emptyDescription=""
+          onRetry={refetch}
+        >
+          {metrics ? <DashboardContent {...metrics} /> : null}
+        </QueryBody>
       </PageScroll>
     </PageFrame>
   );

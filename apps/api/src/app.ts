@@ -8,6 +8,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify from 'fastify';
 import { loadConfig } from './config.js';
 import { AppError } from './errors.js';
+import './modules/media/compress.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerContractRoutes } from './modules/contracts/routes.js';
 import {

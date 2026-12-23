@@ -14,9 +14,7 @@ export type PageBounds = {
 
 export const pageQueryFields = {
   page: Type.Optional(Type.String({ pattern: '^[1-9]\\d*$' })),
-  pageSize: Type.Optional(
-    Type.String({ pattern: '^(?:[1-9]|[1-9]\\d|100)$' }),
-  ),
+  pageSize: Type.Optional(Type.String({ pattern: '^(?:[1-9]|[1-9]\\d|100)$' })),
 };
 
 export function listBody<T extends TSchema>(item: T) {
@@ -35,18 +33,15 @@ export function readPage(query: {
   page?: string;
   pageSize?: string;
 }): PageBounds | undefined {
-  if (query.page === undefined && query.pageSize === undefined) return undefined;
+  if (query.page === undefined && query.pageSize === undefined)
+    return undefined;
   const page = query.page === undefined ? defaultPage : Number(query.page);
   const pageSize =
     query.pageSize === undefined ? defaultPageSize : Number(query.pageSize);
   if (!Number.isInteger(page) || page < defaultPage) {
     throw new AppError(400, 'VALIDATION_ERROR', 'page is invalid');
   }
-  if (
-    !Number.isInteger(pageSize) ||
-    pageSize < 1 ||
-    pageSize > maxPageSize
-  ) {
+  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > maxPageSize) {
     throw new AppError(400, 'VALIDATION_ERROR', 'pageSize is invalid');
   }
   return { page, pageSize };

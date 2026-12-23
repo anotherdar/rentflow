@@ -13,6 +13,7 @@ const registerSchema = z.object({
   email: z.email(),
   phone: z.string().min(7),
   password: z.string().min(8),
+  privacyAccepted: z.boolean().refine((value) => value === true),
 });
 
 export type RegisterValues = z.infer<typeof registerSchema>;
@@ -34,6 +35,7 @@ export function useRegisterForm() {
       email: '',
       phone: '',
       password: '',
+      privacyAccepted: false,
     },
   });
   const register = useRegister({
@@ -61,6 +63,7 @@ export function useRegisterForm() {
         email: values.email.trim(),
         password: values.password,
         phone: values.phone.trim(),
+        privacyAccepted: true,
       });
     }),
   };

@@ -62,6 +62,11 @@
     "phoneRequired": "Enter your phone number",
     "emailInUse": "That email is already registered.",
     "createFailed": "Could not create the account.",
+    "privacyAccept": "I accept the privacy notice.",
+    "privacyLink": "Read the privacy notice",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy",
+    "privacyRequired": "Accept the privacy notice to create an account.",
     "invalidCredentials": "Email or password does not match.",
     "signInFailed": "Could not sign in.",
     "adminTitle": "Use the back office",
@@ -205,12 +210,23 @@
     "spanish": "Español",
     "english": "English",
     "legal": "Legal",
-    "terms": "Rental terms and conditions",
+    "terms": "Terms of use",
     "privacy": "Privacy policy",
     "logout": "Log out",
     "logoutTitle": "Log out?",
     "logoutBody": "You will leave your account on this device.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "account": "Account",
+    "closeAccount": "Close account",
+    "closeTitle": "Close account?",
+    "closeBody": "Your name, email, and phone are removed. Signed contracts and rental history stay.",
+    "closeBlocked": "Finish the open rental and wait until the license is released.",
+    "closeFailed": "Could not close the account."
+  },
+  "legal": {
+    "back": "Back",
+    "loadFailed": "Could not load this page.",
+    "retry": "Try again"
   },
   "password": {
     "title": "Change password",

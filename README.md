@@ -39,7 +39,7 @@ packages/config    Shared TypeScript configuration
 
 Diagrams (system, schema, API edge, web, mobile) live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). A `CLIENT` who signs in sees a blocked screen and can log out. The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Settings are local (language, password, logout). Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). A `CLIENT` who signs in sees a blocked screen and can log out. The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Register requires the privacy notice. Settings open the public web `/terms` and `/privacy` pages in a WebView, can close the account, and keep language, password, and logout local. Postgres and private file buckets live on Supabase.
 
 Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores the object and returns its own URL (`/api/v1/.../image`, `/document`, or `/pdf`).
 
@@ -67,17 +67,19 @@ A protected route checks the bearer JWT (`sub`, `role`), then the role. A missin
 
 Public reads: `GET /vehicles`, `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name. Stored vehicle photos cache for one day; a new upload changes the `imageUrl` query so clients fetch the replacement. License documents and contract PDFs are not cached.
 
+Uploads stay capped at 10MB. The API detects the real image type, rejects HEIC, and stores compressed bytes: vehicle photos as WebP (long side 1280), licenses as JPEG (long side 1600), signatures as PNG or JPEG fitted to the PDF box. PDF licenses are stored as-is. Deleting a vehicle also removes its stored photo.
+
 Users, vehicles, categories, reservations, and contracts lists return the full array unless `page` or `pageSize` is sent. Either field returns `{ items, page, pageSize, total }`. `page` defaults to 1 and `pageSize` to 20, with a maximum of 100.
 
 | Area         | Who                                                  | Routes                                                                                                       |
 | ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Auth         | public                                               | `POST /auth/register`, `POST /auth/login`                                                                    |
-| Profile      | signed in                                            | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`                                 |
+| Profile      | signed in                                            | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, `DELETE /users/me`             |
 | Users        | `ADMIN`                                              | `GET/POST /users`, `GET/PATCH/DELETE /users/:id`, `GET /users/:id/document`                                  |
 | Categories   | `ADMIN`                                              | `GET/POST /vehicle-categories`, `PATCH/DELETE /vehicle-categories/:id`                                       |
 | Fleet writes | `ADMIN`                                              | `POST /vehicles`, `PATCH/DELETE /vehicles/:id`                                                               |
 | Reservations | `CLIENT` creates; both list and get; `ADMIN` decides | `POST/GET /reservations`, `GET /reservations/:id`, `POST .../approve`, `POST .../reject`, `PATCH .../status` |
-| Contracts    | `CLIENT` signs; both read                            | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf`                                        |
+| Contracts    | `CLIENT` signs; both read                            | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf`, `GET /contracts/:id/license`          |
 | Rental terms | signed in reads; `ADMIN` updates                     | `GET/PATCH /rental-terms`                                                                                    |
 
 Login and register return `{ accessToken, user }`. The web app keeps that token as the session and sends the user to `/login` on `401`. After login, `GET /users/me` must return `ADMIN`; a `CLIENT` sees a blocked screen until they log out.
@@ -88,7 +90,7 @@ Login and register return `{ accessToken, user }`. The web app keeps that token 
 
 `POST /reservations/:id/approve` moves `PENDING` to `APPROVED`. `POST /reservations/:id/reject` cancels a `PENDING` reservation. `PATCH /reservations/:id/status` only accepts the edges above. `APPROVED` → `ACTIVE` also needs a signed contract.
 
-A contract exists only for an `APPROVED` reservation, and only one per reservation. `POST /contracts` is multipart: `reservationId`, a license file, and a signature image. The API renders a PDF, writes the license, signature, and PDF into storage, and saves the contract. `GET /contracts/:id/pdf` streams that PDF back to the owner or an admin. `rental_terms` is a singleton text body; signed-in users read it, admins update it, and the mobile sign screen replaces `{{dates}}` with the rental period.
+A contract exists only for an `APPROVED` reservation, and only one per reservation. `POST /contracts` is multipart: `reservationId`, a license file, and a signature image. The API renders a PDF with the signature, holds the license in storage, and saves the contract without license or signature base64. `GET /contracts/:id` returns summary fields. `GET /contracts/:id/pdf` streams the PDF. `GET /contracts/:id/license` streams the held license until cleaning, or until the vehicle is available after maintenance. `DELETE /users/me` closes a client account when no rental is open and no license is held. `rental_terms` is a singleton text body; signed-in users read it, admins update it, and the mobile sign screen replaces `{{dates}}` with the rental period.
 
 ## Principles
 
@@ -148,7 +150,7 @@ pnpm --filter @rentflow/shared build
 - API: http://localhost:3001/health
 - API docs: http://localhost:3001/docs
 - Web: http://localhost:5173
-- Mobile: Expo dev server on port 8081. Copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL`. Do not hardcode the host in the app.
+- Mobile: Expo dev server on port 8081. Copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL`. Do not hardcode the host in the app.
 
 Copy `apps/api/.env.example` to `apps/api/.env` before running the API outside Docker. Set `CORS_ORIGIN` to the web origin before production. `DATABASE_URL` is the Supabase Postgres connection. Vehicle images, license documents, and contract files live in private Supabase Storage buckets. Money is integer cents in `DOP` or `USD`. A reservation copies the vehicle currency. Rental length is the number of UTC calendar days from `startDate` until `endDate`.
 
@@ -160,7 +162,7 @@ Environment templates live in each app as `.env.example`. Do not commit real `.e
 
 `docker-compose.yml` builds two images from the root `Dockerfile`. The mobile app is not included.
 
-- `api` installs the workspace, builds `@rentflow/shared`, `@rentflow/database`, and `@rentflow/api`, then runs `node dist/server.js` on port 3001. The same stage also builds `@rentflow/client` before the web app. Compose passes `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` from your shell. `SEED_ON_START=true` seeds the admin and sample vehicles when the API starts.
+- `api` installs the workspace, builds `@rentflow/shared`, `@rentflow/database`, and `@rentflow/api`, then runs `node dist/server.js` on port 3001. The same stage also builds `@rentflow/client` before the web app. Compose passes `DATABASE_URL`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` from your shell. `SEED_ON_START=true` seeds the admin and sample vehicles when the API starts. The API image sets `MALLOC_ARENA_MAX=2` before Node starts.
 - `web` builds `@rentflow/web` with `VITE_API_URL=http://localhost:3001` and nginx 1.30.8 serves `apps/web/dist`. That is the stable release with the CVE-2026-132779 fix. Routes that are not files fall back to `index.html`, without `alias`. The browser calls the API on the host, so that URL stays `http://localhost:3001`.
 
 ```sh

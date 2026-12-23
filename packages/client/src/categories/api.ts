@@ -14,12 +14,13 @@ export function listActiveCategories(
   );
 }
 
-export function listCategories(client: RentflowClient): Promise<VehicleCategory[]>;
+export function listCategories(
+  client: RentflowClient,
+): Promise<VehicleCategory[]>;
 export function listCategories(
   client: RentflowClient,
   query:
-    | { page: number; pageSize?: number }
-    | { page?: number; pageSize: number },
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
 ): Promise<Page<VehicleCategory>>;
 export function listCategories(
   client: RentflowClient,

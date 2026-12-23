@@ -1,5 +1,6 @@
 import type { PublicUser, Reservation } from '@rentflow/shared';
 import { reservationStatuses } from '@rentflow/shared';
+import { Check, Eye, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { ConfirmDialog } from '@/components/confirm-dialog.js';
@@ -74,146 +75,149 @@ export function ReservationsPage() {
         onChange={setStatus}
       />
       <PageScroll>
-      <QueryBody
-        isLoading={
-          reservations.isLoading || users.isLoading || contracts.isLoading
-        }
-        isError={Boolean(error)}
-        errorMessage={error ? errorMessage(error) : undefined}
-        isEmpty={!reservations.isLoading && rows.length === 0}
-        loadingLabel={t('reservations.loading')}
-        skeleton={
-          <ListSkeleton label={t('reservations.loading')} columns={6} />
-        }
-        emptyTitle={t('reservations.emptyTitle')}
-        emptyDescription={t('reservations.emptyDescription')}
-        onRetry={refetch}
-      >
-        <Panel>
-          <ResponsiveRecords
-            table={
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('reservations.id')}</TableHead>
-                    <TableHead>{t('reservations.client')}</TableHead>
-                    <TableHead>{t('reservations.vehiclePlate')}</TableHead>
-                    <TableHead>{t('reservations.dateRange')}</TableHead>
-                    <TableHead>{t('reservations.totalCost')}</TableHead>
-                    <TableHead>{t('common.status')}</TableHead>
-                    <TableHead className="text-right">
-                      {t('common.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-surface-container-high">
-                  {rows.map((reservation) => {
-                    const client = names.get(reservation.userId);
-                    return (
-                      <TableRow key={reservation.id}>
-                        <TableCell className="font-mono text-mono-md tabular-nums">
-                          <button
-                            type="button"
-                            className="text-primary"
-                            onClick={() => setSelected(reservation)}
-                          >
-                            {shortId(reservation.id)}
-                          </button>
-                        </TableCell>
-                        <TableCell className="font-headline text-title-md">
+        <QueryBody
+          isLoading={
+            reservations.isLoading || users.isLoading || contracts.isLoading
+          }
+          isError={Boolean(error)}
+          errorMessage={error ? errorMessage(error) : undefined}
+          isEmpty={!reservations.isLoading && rows.length === 0}
+          loadingLabel={t('reservations.loading')}
+          skeleton={
+            <ListSkeleton label={t('reservations.loading')} columns={6} />
+          }
+          emptyTitle={t('reservations.emptyTitle')}
+          emptyDescription={t('reservations.emptyDescription')}
+          onRetry={refetch}
+        >
+          <Panel>
+            <ResponsiveRecords
+              table={
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('reservations.id')}</TableHead>
+                      <TableHead>{t('reservations.client')}</TableHead>
+                      <TableHead>{t('reservations.vehiclePlate')}</TableHead>
+                      <TableHead>{t('reservations.dateRange')}</TableHead>
+                      <TableHead>{t('reservations.totalCost')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
+                      <TableHead className="text-right">
+                        {t('common.actions')}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-surface-container-high">
+                    {rows.map((reservation) => {
+                      const client = names.get(reservation.userId);
+                      return (
+                        <TableRow key={reservation.id}>
+                          <TableCell className="font-mono text-mono-md tabular-nums">
+                            <button
+                              type="button"
+                              className="text-primary"
+                              onClick={() => setSelected(reservation)}
+                            >
+                              {shortId(reservation.id)}
+                            </button>
+                          </TableCell>
+                          <TableCell className="font-headline text-title-md">
+                            {client?.fullName ?? t('common.unknownClient')}
+                          </TableCell>
+                          <TableCell className="text-on-surface-variant">
+                            {reservation.vehicle.brand}{' '}
+                            {reservation.vehicle.model} ·{' '}
+                            {reservation.vehicle.licensePlate}
+                          </TableCell>
+                          <TableCell className="tabular-nums text-on-surface-variant">
+                            {formatDateRange(
+                              reservation.startDate,
+                              reservation.endDate,
+                            )}
+                          </TableCell>
+                          <TableCell className="font-mono text-mono-md tabular-nums">
+                            {formatMoney(
+                              reservation.totalCost,
+                              reservation.currency,
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge status={reservation.status} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <ReservationActions
+                              reservation={reservation}
+                              pending={
+                                approve.isPending &&
+                                approve.variables === reservation.id
+                              }
+                              onApprove={() => requestApprove(reservation)}
+                              onReject={() => requestReject(reservation)}
+                              onInspect={() => setSelected(reservation)}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              }
+              cards={rows.map((reservation) => {
+                const client = names.get(reservation.userId);
+                return (
+                  <li
+                    key={reservation.id}
+                    className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+                  >
+                    <div className="flex items-start justify-between gap-gutter-md">
+                      <div className="min-w-0">
+                        <p className="font-headline text-title-md">
                           {client?.fullName ?? t('common.unknownClient')}
-                        </TableCell>
-                        <TableCell className="text-on-surface-variant">
-                          {reservation.vehicle.brand}{' '}
-                          {reservation.vehicle.model} ·{' '}
-                          {reservation.vehicle.licensePlate}
-                        </TableCell>
-                        <TableCell className="tabular-nums text-on-surface-variant">
-                          {formatDateRange(
-                            reservation.startDate,
-                            reservation.endDate,
-                          )}
-                        </TableCell>
-                        <TableCell className="font-mono text-mono-md tabular-nums">
-                          {formatMoney(
-                            reservation.totalCost,
-                            reservation.currency,
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge status={reservation.status} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <ReservationActions
-                            reservation={reservation}
-                            pending={
-                              approve.isPending &&
-                              approve.variables === reservation.id
-                            }
-                            onApprove={() => requestApprove(reservation)}
-                            onReject={() => requestReject(reservation)}
-                            onInspect={() => setSelected(reservation)}
-                          />
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            }
-            cards={rows.map((reservation) => {
-              const client = names.get(reservation.userId);
-              return (
-                <li
-                  key={reservation.id}
-                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
-                >
-                  <div className="flex items-start justify-between gap-gutter-md">
-                    <div className="min-w-0">
-                      <p className="font-headline text-title-md">
-                        {client?.fullName ?? t('common.unknownClient')}
-                      </p>
-                      <button
-                        type="button"
-                        className="font-mono text-mono-md text-primary"
-                        onClick={() => setSelected(reservation)}
-                      >
-                        {shortId(reservation.id)}
-                      </button>
+                        </p>
+                        <button
+                          type="button"
+                          className="font-mono text-mono-md text-primary"
+                          onClick={() => setSelected(reservation)}
+                        >
+                          {shortId(reservation.id)}
+                        </button>
+                      </div>
+                      <StatusBadge status={reservation.status} />
                     </div>
-                    <StatusBadge status={reservation.status} />
-                  </div>
-                  <p className="font-body text-body-md text-on-surface-variant">
-                    {reservation.vehicle.brand} {reservation.vehicle.model} ·{' '}
-                    {reservation.vehicle.licensePlate}
-                  </p>
-                  <div className="flex items-center justify-between gap-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums">
-                    <span>
-                      {formatDateRange(
-                        reservation.startDate,
-                        reservation.endDate,
-                      )}
-                    </span>
-                    <span className="font-mono text-mono-md text-on-surface">
-                      {formatMoney(reservation.totalCost, reservation.currency)}
-                    </span>
-                  </div>
-                  <ReservationActions
-                    reservation={reservation}
-                    pending={
-                      approve.isPending && approve.variables === reservation.id
-                    }
-                    stacked
-                    onApprove={() => requestApprove(reservation)}
-                    onReject={() => requestReject(reservation)}
-                    onInspect={() => setSelected(reservation)}
-                  />
-                </li>
-              );
-            })}
-          />
-        </Panel>
-      </QueryBody>
+                    <p className="font-body text-body-md text-on-surface-variant">
+                      {reservation.vehicle.brand} {reservation.vehicle.model} ·{' '}
+                      {reservation.vehicle.licensePlate}
+                    </p>
+                    <div className="flex items-center justify-between gap-gutter-md font-body text-body-sm text-on-surface-variant tabular-nums">
+                      <span>
+                        {formatDateRange(
+                          reservation.startDate,
+                          reservation.endDate,
+                        )}
+                      </span>
+                      <span className="font-mono text-mono-md text-on-surface">
+                        {formatMoney(
+                          reservation.totalCost,
+                          reservation.currency,
+                        )}
+                      </span>
+                    </div>
+                    <ReservationActions
+                      reservation={reservation}
+                      pending={
+                        approve.isPending &&
+                        approve.variables === reservation.id
+                      }
+                      onApprove={() => requestApprove(reservation)}
+                      onReject={() => requestReject(reservation)}
+                      onInspect={() => setSelected(reservation)}
+                    />
+                  </li>
+                );
+              })}
+            />
+          </Panel>
+        </QueryBody>
       </PageScroll>
       <ReservationDetail
         reservation={selected}
@@ -285,8 +289,7 @@ function ReservationDetail({
   onStatus: (status: 'ACTIVE' | 'COMPLETED' | 'CANCELLED') => void;
 }) {
   const { t } = useTranslation();
-  const canMarkActive =
-    reservation?.status === 'APPROVED' && hasSignedContract;
+  const canMarkActive = reservation?.status === 'APPROVED' && hasSignedContract;
   const actions =
     reservation &&
     (reservation.status === 'APPROVED' || reservation.status === 'ACTIVE') ? (
@@ -380,14 +383,12 @@ function ReservationDetail({
 function ReservationActions({
   reservation,
   pending,
-  stacked = false,
   onApprove,
   onReject,
   onInspect,
 }: {
   reservation: Reservation;
   pending: boolean;
-  stacked?: boolean;
   onApprove: () => void;
   onReject: () => void;
   onInspect: () => void;
@@ -395,41 +396,30 @@ function ReservationActions({
   const { t } = useTranslation();
   if (reservation.status === 'PENDING') {
     return (
-      <div
-        className={
-          stacked
-            ? 'grid grid-cols-2 gap-gutter-sm'
-            : 'inline-flex gap-gutter-xs'
-        }
-      >
+      <div className="inline-flex gap-gutter-xs">
         <Button
           variant="success"
-          size="sm"
-          className={stacked ? 'w-full' : undefined}
+          size="xs"
           loading={pending}
           onClick={onApprove}
         >
+          <Check aria-hidden="true" className="size-3" />
           {t('reservations.approve')}
         </Button>
-        <Button
-          variant="destructive"
-          size="sm"
-          className={stacked ? 'w-full' : undefined}
-          onClick={onReject}
-        >
+        <Button variant="destructive" size="xs" onClick={onReject}>
+          <X aria-hidden="true" className="size-3" />
           {t('reservations.reject')}
         </Button>
       </div>
     );
   }
   return (
-    <Button
-      variant="link"
-      className={stacked ? 'w-full justify-start' : undefined}
-      onClick={onInspect}
-    >
-      {t('reservations.inspect')}
-    </Button>
+    <div className="inline-flex">
+      <Button variant="secondary" size="xs" onClick={onInspect}>
+        <Eye aria-hidden="true" className="size-3" />
+        {t('reservations.inspect')}
+      </Button>
+    </div>
   );
 }
 

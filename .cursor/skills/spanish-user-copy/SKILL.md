@@ -21,7 +21,7 @@ Any **user-visible** Spanish: screens, components, placeholders, toasts, alerts,
 
 1. **Spanish only** in UI — no mixed English labels (“Login”, “OK”) unless brand term is intentional and documented.
 2. **Short** — one idea per sentence; cut filler (“Por favor”, “a continuación”) unless politeness/clarity needs it in a critical step.
-3. **One term per concept** — e.g. stick to “correo” *or* “correo electrónico”; same verb for same action product-wide.
+3. **One term per concept** — e.g. stick to “correo” _or_ “correo electrónico”; same verb for same action product-wide.
 4. **Correct** — accents (café, también), gender agreement, **¿?** on questions.
 5. **Parallel tone** — tighten one screen → match sibling screens (settings, lists, errors).
 
@@ -48,13 +48,13 @@ Any **user-visible** Spanish: screens, components, placeholders, toasts, alerts,
 
 ## Surfaces
 
-| Surface | Rule |
-|--------|------|
-| Button | Imperative, 1–3 words when possible |
-| Screen title | Noun or short action; no period |
-| Toast / alert | Short; no stack traces; no English API payloads |
-| Form validation | Same voice; name field + what to fix |
-| Empty state | One line value + optional short secondary |
+| Surface         | Rule                                            |
+| --------------- | ----------------------------------------------- |
+| Button          | Imperative, 1–3 words when possible             |
+| Screen title    | Noun or short action; no period                 |
+| Toast / alert   | Short; no stack traces; no English API payloads |
+| Form validation | Same voice; name field + what to fix            |
+| Empty state     | One line value + optional short secondary       |
 
 ## Workflow (when you change copy)
 

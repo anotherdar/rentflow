@@ -43,9 +43,7 @@ export function ProfileEditSheet({ actions }: { actions: ProfileActions }) {
         />
         <View className="gap-gutter-sm">
           <PrimaryButton
-            label={
-              actions.saving ? t('profile.saving') : t('profile.save')
-            }
+            label={actions.saving ? t('profile.saving') : t('profile.save')}
             onPress={actions.saveEdit}
           />
           <Button

@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createRentflowClient } from '../client.js';
 import {
   createContract,
+  fetchContractLicense,
   fetchContractPdf,
   getContract,
   listContracts,
@@ -23,8 +24,6 @@ it('creates a contract with multipart license and signature', async () => {
           reservationId: 'r1',
           pdfUrl: '/api/v1/contracts/c1/pdf',
           signedAt: '2026-01-01T00:00:00.000Z',
-          driverLicenseBase64: 'lic',
-          signatureBase64: 'sig',
         }),
         {
           status: 201,
@@ -40,8 +39,16 @@ it('creates a contract with multipart license and signature', async () => {
   });
   await createContract(client, {
     reservationId: 'r1',
-    driverLicense: { uri: 'file://license.png', name: 'license.png', type: 'image/png' },
-    signature: { uri: 'file://signature.png', name: 'signature.png', type: 'image/png' },
+    driverLicense: {
+      uri: 'file://license.png',
+      name: 'license.png',
+      type: 'image/png',
+    },
+    signature: {
+      uri: 'file://signature.png',
+      name: 'signature.png',
+      type: 'image/png',
+    },
   });
   expect(calls[0]?.url).toBe('http://localhost:3001/api/v1/contracts');
   expect(calls[0]?.init?.method).toBe('POST');
@@ -60,8 +67,6 @@ it('creates a contract without driverLicense when using profile license', async 
           reservationId: 'r2',
           pdfUrl: '/api/v1/contracts/c2/pdf',
           signedAt: '2026-01-01T00:00:00.000Z',
-          driverLicenseBase64: 'lic',
-          signatureBase64: 'sig',
         }),
         {
           status: 201,
@@ -77,7 +82,11 @@ it('creates a contract without driverLicense when using profile license', async 
   });
   await createContract(client, {
     reservationId: 'r2',
-    signature: { uri: 'file://signature.png', name: 'signature.png', type: 'image/png' },
+    signature: {
+      uri: 'file://signature.png',
+      name: 'signature.png',
+      type: 'image/png',
+    },
   });
   const body = calls[0]?.init?.body as FormData;
   expect(body.has('driverLicense')).toBe(false);
@@ -138,4 +147,23 @@ it('reads a contract and its pdf', async () => {
   expect(calls[0]).toBe('http://localhost:3001/api/v1/contracts/c1');
   expect(calls[1]).toBe('http://localhost:3001/api/v1/contracts/c%201/pdf');
   expect(pdf).toBeInstanceOf(Blob);
+});
+
+it('reads a held contract license', async () => {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return new Response(new Blob(['license']), { status: 200 });
+    }),
+  );
+  const client = createRentflowClient({
+    baseUrl: 'http://localhost:3001',
+    getToken: () => 'token-1',
+    onUnauthorized: () => undefined,
+  });
+  const license = await fetchContractLicense(client, 'c 1');
+  expect(calls[0]).toBe('http://localhost:3001/api/v1/contracts/c%201/license');
+  expect(license).toBeInstanceOf(Blob);
 });

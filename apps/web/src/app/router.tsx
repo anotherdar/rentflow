@@ -15,6 +15,7 @@ import type { RouterHistory } from '@tanstack/react-router';
 import { SessionFrame } from '@/components/session-frame.js';
 import { AppToaster } from '@/components/toaster.js';
 import { LoginPage } from '@/features/auth/login-page.js';
+import { LegalPage } from '@/features/legal/legal-page.js';
 import { ClientsPage } from '@/features/clients/clients-page.js';
 import { ContractsPage } from '@/features/contracts/contracts-page.js';
 import { DashboardPage } from '@/features/dashboard/dashboard-page.js';
@@ -88,6 +89,18 @@ export function createAppRouter(history?: RouterHistory) {
     },
     component: LoginPage,
   });
+  const termsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/terms',
+    validateSearch: legalSearch,
+    component: TermsRoute,
+  });
+  const privacyRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/privacy',
+    validateSearch: legalSearch,
+    component: PrivacyRoute,
+  });
   const authenticatedRoute = createRoute({
     getParentRoute: () => rootRoute,
     id: 'authenticated',
@@ -137,9 +150,21 @@ export function createAppRouter(history?: RouterHistory) {
     component: ProfilePage,
   });
 
+  function TermsRoute() {
+    const search = termsRoute.useSearch();
+    return <LegalPage page="terms" embed={search.embed} lang={search.lang} />;
+  }
+
+  function PrivacyRoute() {
+    const search = privacyRoute.useSearch();
+    return <LegalPage page="privacy" embed={search.embed} lang={search.lang} />;
+  }
+
   const routeTree = rootRoute.addChildren([
     indexRoute,
     loginRoute,
+    termsRoute,
+    privacyRoute,
     authenticatedRoute.addChildren([
       dashboardRoute,
       vehiclesRoute,
@@ -157,6 +182,16 @@ export function createAppRouter(history?: RouterHistory) {
     history: history ?? createBrowserHistory(),
     defaultNotFoundComponent: NotFoundPage,
   });
+}
+
+function legalSearch(search: Record<string, unknown>): {
+  embed?: true;
+  lang?: 'es' | 'en';
+} {
+  const next: { embed?: true; lang?: 'es' | 'en' } = {};
+  if (search.embed === true || search.embed === '1') next.embed = true;
+  if (search.lang === 'es' || search.lang === 'en') next.lang = search.lang;
+  return next;
 }
 
 const queryClient = createQueryClient();

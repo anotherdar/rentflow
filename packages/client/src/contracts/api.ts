@@ -1,12 +1,12 @@
-import type { Contract, ContractSummary, Page } from '@rentflow/shared';
+import type { ContractSummary, Page } from '@rentflow/shared';
 import { formBody, queryString, type RentflowClient } from '../client.js';
 import type { ContractCreate } from './interface.js';
 
 export function createContract(
   client: RentflowClient,
   input: ContractCreate,
-): Promise<Contract> {
-  return client.sendForm<Contract>(
+): Promise<ContractSummary> {
+  return client.sendForm<ContractSummary>(
     '/api/v1/contracts',
     'POST',
     formBody(
@@ -19,12 +19,13 @@ export function createContract(
   );
 }
 
-export function listContracts(client: RentflowClient): Promise<ContractSummary[]>;
+export function listContracts(
+  client: RentflowClient,
+): Promise<ContractSummary[]>;
 export function listContracts(
   client: RentflowClient,
   query:
-    | { page: number; pageSize?: number }
-    | { page?: number; pageSize: number },
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
 ): Promise<Page<ContractSummary>>;
 export function listContracts(
   client: RentflowClient,
@@ -42,8 +43,8 @@ export function listContracts(
 export function getContract(
   client: RentflowClient,
   id: string,
-): Promise<Contract> {
-  return client.request<Contract>(
+): Promise<ContractSummary> {
+  return client.request<ContractSummary>(
     `/api/v1/contracts/${encodeURIComponent(id)}`,
   );
 }
@@ -53,4 +54,13 @@ export function fetchContractPdf(
   id: string,
 ): Promise<Blob> {
   return client.fetchBlob(`/api/v1/contracts/${encodeURIComponent(id)}/pdf`);
+}
+
+export function fetchContractLicense(
+  client: RentflowClient,
+  id: string,
+): Promise<Blob> {
+  return client.fetchBlob(
+    `/api/v1/contracts/${encodeURIComponent(id)}/license`,
+  );
 }

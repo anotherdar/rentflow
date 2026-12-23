@@ -41,8 +41,7 @@ export function listUsers(client: RentflowClient): Promise<PublicUser[]>;
 export function listUsers(
   client: RentflowClient,
   query:
-    | { page: number; pageSize?: number }
-    | { page?: number; pageSize: number },
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
 ): Promise<Page<PublicUser>>;
 export function listUsers(
   client: RentflowClient,
@@ -99,6 +98,10 @@ export function deleteUser(client: RentflowClient, id: string): Promise<void> {
     { method: 'DELETE' },
     'clear',
   );
+}
+
+export function closeAccount(client: RentflowClient): Promise<void> {
+  return client.requestVoid('/api/v1/users/me', { method: 'DELETE' }, 'keep');
 }
 
 export function uploadMyDocument(

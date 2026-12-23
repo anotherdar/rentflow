@@ -14,8 +14,6 @@ function files() {
     pdf: new Uint8Array([1, 2, 3]),
     license: Buffer.from('license'),
     licenseMime: 'image/png',
-    signature: Buffer.from('signature'),
-    signatureMime: 'image/png',
   };
 }
 
@@ -23,7 +21,6 @@ function storedRefs(): StoredRef[] {
   return [
     { bucket: 'contracts', key: `${contractId}.pdf` },
     { bucket: 'licenses', key: contractId },
-    { bucket: 'signatures', key: contractId },
   ];
 }
 
@@ -67,7 +64,7 @@ it('reports every failed removal', async () => {
   } catch (error) {
     expect(error).toBeInstanceOf(AggregateError);
     if (!(error instanceof AggregateError)) throw error;
-    expect(error.errors).toHaveLength(3);
+    expect(error.errors).toHaveLength(2);
     return;
   }
   throw new Error('expected removal to fail');

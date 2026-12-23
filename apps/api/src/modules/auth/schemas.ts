@@ -10,6 +10,7 @@ export const RegisterBodySchema = Type.Object(
     }),
     password: Type.String({ minLength: 8, maxLength: 128 }),
     phone: Type.Optional(Type.String({ minLength: 1, maxLength: 32 })),
+    privacyAccepted: Type.Literal(true),
   },
   { additionalProperties: false },
 );

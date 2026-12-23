@@ -47,7 +47,7 @@ export function ConfirmDialog({
             {error}
           </p>
         ) : null}
-        <AlertDialogFooter className="mx-0 mb-0 rounded-none border-0 bg-transparent p-0">
+        <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse gap-gutter-sm rounded-none border-0 bg-transparent p-0 sm:flex-col-reverse lg:flex-row lg:justify-end">
           <Button
             variant="secondary"
             className="w-full lg:w-auto"

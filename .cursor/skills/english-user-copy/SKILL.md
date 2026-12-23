@@ -21,7 +21,7 @@ Any **user-visible** English: screens, components, placeholders, toasts, alerts,
 
 1. **English only** in UI — no mixed other-language labels unless a brand term is intentional and documented.
 2. **Short** — one idea per sentence; cut filler (“Please”, “kindly”, “simply”) unless politeness/clarity needs it in a critical step.
-3. **One term per concept** — e.g. stick to “email” *or* “email address”; same verb for the same action product-wide (“Sign in” *or* “Log in”).
+3. **One term per concept** — e.g. stick to “email” _or_ “email address”; same verb for the same action product-wide (“Sign in” _or_ “Log in”).
 4. **Correct** — spelling, agreement, apostrophes, and **?** on questions.
 5. **Parallel tone** — tighten one screen → match sibling screens (settings, lists, errors).
 
@@ -32,7 +32,7 @@ Any **user-visible** English: screens, components, placeholders, toasts, alerts,
 - **Ellipsis** `…` (Unicode) only where design already uses “loading / more”; don’t overuse.
 - **Numbers/units**: match **target locale** (e.g. en-US vs en-GB) and **existing** product copy.
 - No double spaces, mixed quotes, or typography that fights readability — match the file/style around you.
-- **Contractions**: pick one register per flow and match existing screens (“can’t” *or* “cannot”).
+- **Contractions**: pick one register per flow and match existing screens (“can’t” _or_ “cannot”).
 
 ## Concision (order)
 
@@ -49,13 +49,13 @@ Any **user-visible** English: screens, components, placeholders, toasts, alerts,
 
 ## Surfaces
 
-| Surface | Rule |
-|--------|------|
-| Button | Imperative, 1–3 words when possible |
-| Screen title | Noun or short action; no period |
-| Toast / alert | Short; no stack traces; no raw API payloads |
-| Form validation | Same voice; name the field + what to fix |
-| Empty state | One line of value + optional short secondary |
+| Surface         | Rule                                         |
+| --------------- | -------------------------------------------- |
+| Button          | Imperative, 1–3 words when possible          |
+| Screen title    | Noun or short action; no period              |
+| Toast / alert   | Short; no stack traces; no raw API payloads  |
+| Form validation | Same voice; name the field + what to fix     |
+| Empty state     | One line of value + optional short secondary |
 
 ## Workflow (when you change copy)
 

@@ -232,10 +232,7 @@ function ContractActions({
   const { t } = useTranslation();
   if (action === 'sign') {
     return (
-      <Button
-        className="h-auto w-full bg-primary shadow-none"
-        onPress={onSign}
-      >
+      <Button className="h-auto w-full bg-primary shadow-none" onPress={onSign}>
         <Text className="font-headline text-label-lg text-on-primary">
           {t('contracts.sign')}
         </Text>

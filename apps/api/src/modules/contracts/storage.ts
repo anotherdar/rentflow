@@ -16,8 +16,6 @@ export async function writeContractFiles(
     pdf: Uint8Array;
     license: Buffer;
     licenseMime: string;
-    signature: Buffer;
-    signatureMime: string;
   },
 ): Promise<StoredRef[]> {
   const pdf: StoredRef = {
@@ -25,7 +23,6 @@ export async function writeContractFiles(
     key: contractPdfKey(contractId),
   };
   const license: StoredRef = { bucket: 'licenses', key: contractId };
-  const signature: StoredRef = { bucket: 'signatures', key: contractId };
   await store.put(pdf.bucket, pdf.key, files.pdf, 'application/pdf');
   await store.put(
     license.bucket,
@@ -33,13 +30,7 @@ export async function writeContractFiles(
     files.license,
     files.licenseMime,
   );
-  await store.put(
-    signature.bucket,
-    signature.key,
-    files.signature,
-    files.signatureMime,
-  );
-  return [pdf, license, signature];
+  return [pdf, license];
 }
 
 export async function readContractPdf(

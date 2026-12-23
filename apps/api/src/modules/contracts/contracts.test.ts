@@ -150,7 +150,23 @@ it('creates one contract for an approved reservation and serves the PDF', async 
   const contract = created.json();
   expect(contract.reservationId).toBe(reservationId);
   expect(contract.pdfUrl).toBe(`/api/v1/contracts/${contract.id}/pdf`);
-  expect(contract.signatureBase64).toBe(tinyPng.toString('base64'));
+  expect(contract.driverLicenseBase64).toBeUndefined();
+  expect(contract.signatureBase64).toBeUndefined();
+  const [stored] = await app.db
+    .select()
+    .from(contracts)
+    .where(eq(contracts.id, contract.id as string));
+  expect(stored).toBeDefined();
+  expect(stored).not.toHaveProperty('driverLicenseBase64');
+  expect(await app.objectStore.get('contracts', `${contract.id}.pdf`)).toEqual(
+    expect.objectContaining({ mime: 'application/pdf' }),
+  );
+  expect(await app.objectStore.get('licenses', contract.id as string)).toEqual(
+    expect.objectContaining({ mime: 'image/jpeg' }),
+  );
+  expect(
+    await app.objectStore.get('signatures', contract.id as string),
+  ).toBeNull();
 
   const duplicate = await app.inject({
     method: 'POST',
@@ -253,24 +269,18 @@ it('pages contracts and keeps the owner and reservation filters', async () => {
     {
       id: randomUUID(),
       reservationId: firstReservation,
-      driverLicenseBase64: 'license',
-      signatureBase64: 'sign',
       pdfUrl: '/api/v1/contracts/one/pdf',
       signedAt: '2031-01-04T00:00:00.000Z',
     },
     {
       id: randomUUID(),
       reservationId: secondReservation,
-      driverLicenseBase64: 'license',
-      signatureBase64: 'sign',
       pdfUrl: '/api/v1/contracts/two/pdf',
       signedAt: '2031-02-04T00:00:00.000Z',
     },
     {
       id: randomUUID(),
       reservationId: otherReservation,
-      driverLicenseBase64: 'license',
-      signatureBase64: 'sign',
       pdfUrl: '/api/v1/contracts/three/pdf',
       signedAt: '2031-03-04T00:00:00.000Z',
     },
@@ -440,7 +450,8 @@ it('saves the license to the profile on first contract and reuses it on future c
     headers: bearer(clientToken),
   });
   expect(doc.statusCode).toBe(200);
-  expect(doc.rawPayload.equals(tinyPng)).toBe(true);
+  expect(doc.headers['content-type']).toContain('image/jpeg');
+  expect(doc.rawPayload.byteLength).toBeGreaterThan(0);
 
   const secondReservationId = await approvedReservation();
   const secondForm = multipart([
@@ -459,5 +470,13 @@ it('saves the license to the profile on first contract and reuses it on future c
     payload: secondForm.payload,
   });
   expect(second.statusCode).toBe(201);
-  expect(second.json().driverLicenseBase64).toBe(tinyPng.toString('base64'));
+  const held = await app.inject({
+    method: 'GET',
+    url: `/api/v1/contracts/${second.json().id}/license`,
+    headers: bearer(clientToken),
+  });
+  expect(held.statusCode).toBe(200);
+  expect(held.rawPayload.subarray(0, 3)).toEqual(
+    Buffer.from([0xff, 0xd8, 0xff]),
+  );
 });

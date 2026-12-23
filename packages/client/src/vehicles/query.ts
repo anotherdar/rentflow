@@ -66,8 +66,7 @@ export function useVehicles(status?: VehicleStatus): UseQueryResult<Vehicle[]>;
 export function useVehicles(
   status: VehicleStatus | undefined,
   page:
-    | { page: number; pageSize?: number }
-    | { page?: number; pageSize: number },
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
 ): UseQueryResult<Page<Vehicle>>;
 export function useVehicles(
   status?: VehicleStatus,

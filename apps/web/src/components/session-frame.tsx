@@ -11,10 +11,7 @@ export function SessionFrame({ children }: { children: ReactNode }) {
   if (me.isLoading) return <ShellSkeleton />;
   if (me.isError) {
     return (
-      <ErrorRecoveryPage
-        error={me.error}
-        reset={() => void me.refetch()}
-      />
+      <ErrorRecoveryPage error={me.error} reset={() => void me.refetch()} />
     );
   }
   if (!me.data) {

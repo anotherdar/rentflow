@@ -1,9 +1,5 @@
 import type { RentalTerms } from '@rentflow/shared';
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useRentflowClient, type MutationHandlers } from '../client.js';
 import { getRentalTerms, updateRentalTerms } from './api.js';
@@ -29,8 +25,7 @@ export function useUpdateRentalTerms(
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
   return useMutation({
-    mutationFn: (values: { body: string }) =>
-      updateRentalTerms(client, values),
+    mutationFn: (values: { body: string }) => updateRentalTerms(client, values),
     onSuccess: async (terms, variables) => {
       await queryClient.invalidateQueries({
         queryKey: rentalTermsKeys.current,

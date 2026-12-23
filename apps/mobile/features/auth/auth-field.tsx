@@ -60,7 +60,11 @@ export function AuthField<T extends FieldValues>({
               underlineColorAndroid="transparent"
               style={
                 Platform.OS === 'android'
-                  ? { height: 48, includeFontPadding: false, paddingVertical: 0 }
+                  ? {
+                      height: 48,
+                      includeFontPadding: false,
+                      paddingVertical: 0,
+                    }
                   : { height: 48, paddingVertical: 0 }
               }
               className="flex-1 border-0 bg-transparent p-0 font-body text-body-lg text-on-surface shadow-none"

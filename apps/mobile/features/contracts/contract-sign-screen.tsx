@@ -91,10 +91,16 @@ export function ContractSignScreen() {
                   className="h-auto w-full border border-outline-variant bg-surface-container shadow-none"
                   onPress={() => licenseSheetRef.current?.present()}
                 >
-                  <MaterialIcons name="photo-camera" size={18} color="#FFAA00" />
+                  <MaterialIcons
+                    name="photo-camera"
+                    size={18}
+                    color="#FFAA00"
+                  />
                   <Text className="font-headline text-label-lg text-on-surface">
                     {sign.licenseLabel
-                      ? t('contract.licenseAttached', { name: sign.licenseLabel })
+                      ? t('contract.licenseAttached', {
+                          name: sign.licenseLabel,
+                        })
                       : t('contract.upload')}
                   </Text>
                 </Button>

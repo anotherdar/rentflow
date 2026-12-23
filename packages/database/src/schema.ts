@@ -18,6 +18,7 @@ export const users = pgTable(
     role: text('role', { enum: ['CLIENT', 'ADMIN'] }).notNull(),
     phone: text('phone'),
     documentUrl: text('document_url'),
+    privacyAcceptedAt: text('privacy_accepted_at'),
     createdAt: text('created_at').notNull(),
   },
   (table) => [
@@ -158,20 +159,10 @@ export const contracts = pgTable(
         onDelete: 'restrict',
         onUpdate: 'cascade',
       }),
-    driverLicenseBase64: text('driver_license_base64').notNull(),
-    signatureBase64: text('signature_base64').notNull(),
     pdfUrl: text('pdf_url').notNull(),
     signedAt: text('signed_at').notNull(),
   },
   (table) => [
-    check(
-      'contracts_license_check',
-      sql`length(${table.driverLicenseBase64}) > 0`,
-    ),
-    check(
-      'contracts_signature_check',
-      sql`length(${table.signatureBase64}) > 0`,
-    ),
     check('contracts_pdf_url_check', sql`length(${table.pdfUrl}) > 0`),
   ],
 );

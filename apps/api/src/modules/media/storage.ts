@@ -1,23 +1,6 @@
 import { AppError } from '../../errors.js';
 import type { ObjectStore } from './object-store.js';
-
-const extensions: Record<string, string> = {
-  'image/png': '.png',
-  'image/jpeg': '.jpg',
-  'image/webp': '.webp',
-};
-
-export function extensionForImage(mime: string): string {
-  const extension = extensions[mime];
-  if (!extension) {
-    throw new AppError(
-      400,
-      'VALIDATION_ERROR',
-      'Image must be PNG, JPEG, or WEBP',
-    );
-  }
-  return extension;
-}
+import { compressLicenseImage, compressVehicleImage } from './compress.js';
 
 export async function removeStoredImage(
   store: ObjectStore,
@@ -32,10 +15,19 @@ export async function writeStoredImage(
   bucket: string,
   id: string,
   buffer: Buffer,
-  mime: string,
 ): Promise<void> {
-  extensionForImage(mime);
-  await store.put(bucket, id, buffer, mime);
+  const compressed =
+    bucket === 'vehicles'
+      ? await compressVehicleImage(buffer)
+      : await compressLicenseImage(buffer);
+  if (compressed.mime === 'application/pdf') {
+    throw new AppError(
+      400,
+      'VALIDATION_ERROR',
+      'Image must be PNG, JPEG, or WEBP',
+    );
+  }
+  await store.put(bucket, id, compressed.body, compressed.mime);
 }
 
 export async function findStoredImage(

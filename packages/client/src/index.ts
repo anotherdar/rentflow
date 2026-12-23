@@ -17,6 +17,7 @@ export { useLogin, useRegister } from './auth/query.js';
 export type { LoginBody, RegisterBody } from './auth/interface.js';
 export {
   changePassword,
+  closeAccount,
   createUser,
   currentUser,
   deleteUser,
@@ -28,6 +29,7 @@ export {
 } from './users/api.js';
 export {
   useChangePassword,
+  useCloseAccount,
   useCreateUser,
   useDeleteUser,
   useMe,
@@ -97,6 +99,7 @@ export type {
 } from './reservations/interface.js';
 export {
   createContract,
+  fetchContractLicense,
   fetchContractPdf,
   getContract,
   listContracts,
@@ -104,6 +107,7 @@ export {
 export {
   contractKeys,
   useContract,
+  useContractLicense,
   useContractPdf,
   useContracts,
   useCreateContract,

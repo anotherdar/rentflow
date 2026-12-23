@@ -21,6 +21,8 @@ import {
   isForeignKeyViolation,
   isUniqueViolation,
 } from '../../errors.js';
+import { releaseHeldLicenses } from '../contracts/hold.js';
+import type { ObjectStore } from '../media/object-store.js';
 
 type VehicleInput = {
   licensePlate: string;
@@ -256,6 +258,7 @@ export async function createVehicle(
 
 export async function updateVehicle(
   db: RentFlowDatabase,
+  store: ObjectStore,
   id: string,
   patch: Partial<VehicleInput>,
 ): Promise<Vehicle> {
@@ -292,6 +295,13 @@ export async function updateVehicle(
 
     if (!vehicle)
       throw new AppError(500, 'INTERNAL_ERROR', 'Could not update vehicle');
+    await releaseHeldLicenses(
+      db,
+      store,
+      vehicle.id,
+      existing.status,
+      vehicle.status,
+    );
     return toVehicle(vehicle);
   } catch (error) {
     translateVehicleError(error);

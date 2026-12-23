@@ -2,23 +2,28 @@ import { describe, expect, it } from 'vitest';
 import type { Reservation } from '@rentflow/shared';
 import { monthlyRevenue, rentalRevenue } from './rental-revenue.js';
 
-const base: Omit<Reservation, 'status' | 'currency' | 'totalCost' | 'createdAt'> =
-  {
-    id: 'r1',
-    userId: 'u1',
-    vehicleId: 'v1',
-    startDate: '2026-03-01',
-    endDate: '2026-03-03',
-    vehicle: {
-      licensePlate: 'ABC123',
-      brand: 'Toyota',
-      model: 'Corolla',
-      dailyRate: 4500,
-    },
-  };
+const base: Omit<
+  Reservation,
+  'status' | 'currency' | 'totalCost' | 'createdAt'
+> = {
+  id: 'r1',
+  userId: 'u1',
+  vehicleId: 'v1',
+  startDate: '2026-03-01',
+  endDate: '2026-03-03',
+  vehicle: {
+    licensePlate: 'ABC123',
+    brand: 'Toyota',
+    model: 'Corolla',
+    dailyRate: 4500,
+  },
+};
 
 function row(
-  partial: Pick<Reservation, 'status' | 'currency' | 'totalCost' | 'createdAt'> &
+  partial: Pick<
+    Reservation,
+    'status' | 'currency' | 'totalCost' | 'createdAt'
+  > &
     Partial<Pick<Reservation, 'id'>>,
 ): Reservation {
   return { ...base, ...partial };

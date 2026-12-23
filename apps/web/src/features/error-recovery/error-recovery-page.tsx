@@ -1,6 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import type { ErrorComponentProps } from '@tanstack/react-router';
-import { LayoutDashboard, RefreshCw, TriangleAlert, WifiOff } from 'lucide-react';
+import {
+  LayoutDashboard,
+  RefreshCw,
+  TriangleAlert,
+  WifiOff,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { getAccessToken } from '@/lib/session.js';
@@ -62,14 +67,10 @@ export function ErrorRecoveryPage({ error, reset }: ErrorComponentProps) {
             </Button>
             <Button
               variant="secondary"
-              render={
-                <Link to={signedIn ? '/dashboard' : '/login'} />
-              }
+              render={<Link to={signedIn ? '/dashboard' : '/login'} />}
             >
               <LayoutDashboard aria-hidden="true" />
-              {signedIn
-                ? t('errorRecovery.dashboard')
-                : t('auth.submit')}
+              {signedIn ? t('errorRecovery.dashboard') : t('auth.submit')}
             </Button>
           </div>
         </section>
@@ -87,7 +88,8 @@ export function ErrorRecoveryPage({ error, reset }: ErrorComponentProps) {
 }
 
 function errorRef(error: unknown): string {
-  const text = error instanceof Error ? `${error.name}:${error.message}` : 'error';
+  const text =
+    error instanceof Error ? `${error.name}:${error.message}` : 'error';
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) {
     hash = (hash * 31 + text.charCodeAt(i)) | 0;

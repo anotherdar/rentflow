@@ -40,10 +40,7 @@ export function ProfileScreen() {
           <Text className="font-body text-body-md text-on-surface-variant">
             {t('profile.loadError')}
           </Text>
-          <PrimaryButton
-            label={t('profile.retry')}
-            onPress={refresh}
-          />
+          <PrimaryButton label={t('profile.retry')} onPress={refresh} />
         </View>
       </Screen>
     );
@@ -66,11 +63,7 @@ export function ProfileScreen() {
   }
 
   return (
-    <ProfileBody
-      user={me.data}
-      refreshing={refreshing}
-      onRefresh={refresh}
-    />
+    <ProfileBody user={me.data} refreshing={refreshing} onRefresh={refresh} />
   );
 }
 
@@ -165,7 +158,11 @@ function ProfileBody({
                   </Text>
                 </View>
                 {hasDocument ? (
-                  <MaterialIcons name="check-circle" size={22} color="#21C45D" />
+                  <MaterialIcons
+                    name="check-circle"
+                    size={22}
+                    color="#21C45D"
+                  />
                 ) : null}
               </View>
               <Button
@@ -175,19 +172,12 @@ function ProfileBody({
               >
                 <MaterialIcons name="photo-camera" size={18} color="#FFFFFF" />
                 <Text className="font-headline text-label-lg text-on-surface">
-                  {licenseButtonLabel(
-                    actions.licenseBusy,
-                    hasDocument,
-                    t,
-                  )}
+                  {licenseButtonLabel(actions.licenseBusy, hasDocument, t)}
                 </Text>
               </Button>
             </Card>
           </View>
-          <PrimaryButton
-            label={t('profile.edit')}
-            onPress={actions.openEdit}
-          />
+          <PrimaryButton label={t('profile.edit')} onPress={actions.openEdit} />
         </View>
       </Screen>
       <ProfileEditSheet actions={actions} />

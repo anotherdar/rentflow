@@ -37,7 +37,8 @@ const apiMessages: Record<string, string> = {
   'Reservation start date cannot be in the past': 'errors.startInPast',
   'Reservation dates are invalid': 'errors.datesInvalid',
   'Vehicle not found': 'errors.vehicleNotFound',
-  'Vehicle cannot be reserved in its current status': 'errors.vehicleUnavailable',
+  'Vehicle cannot be reserved in its current status':
+    'errors.vehicleUnavailable',
   'Vehicle is already reserved for those dates': 'errors.reservationOverlap',
   'Could not create reservation': 'errors.reservationCreate',
   'Only pending reservations can be rejected': 'errors.reservationNotPending',

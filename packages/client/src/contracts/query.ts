@@ -1,4 +1,4 @@
-import type { Contract, ContractSummary, Page } from '@rentflow/shared';
+import type { ContractSummary, Page } from '@rentflow/shared';
 import {
   useMutation,
   useQuery,
@@ -6,15 +6,13 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { useRef } from 'react';
-import {
-  useRentflowClient,
-  type MutationHandlers,
-} from '../client.js';
+import { useRentflowClient, type MutationHandlers } from '../client.js';
 import { reservationKeys } from '../reservations/query.js';
 import { userKeys } from '../users/query.js';
 import { vehicleKeys } from '../vehicles/query.js';
 import {
   createContract,
+  fetchContractLicense,
   fetchContractPdf,
   getContract,
   listContracts,
@@ -24,10 +22,11 @@ import type { ContractCreate } from './interface.js';
 export const contractKeys = {
   list: ['contracts'] as const,
   detail: (id: string) => ['contracts', id] as const,
+  license: (id: string) => ['contracts', id, 'license'] as const,
 };
 
 export function useCreateContract(
-  handlers?: MutationHandlers<Contract, ContractCreate>,
+  handlers?: MutationHandlers<ContractSummary, ContractCreate>,
 ) {
   const client = useRentflowClient();
   const queryClient = useQueryClient();
@@ -51,8 +50,7 @@ export function useCreateContract(
 export function useContracts(): UseQueryResult<ContractSummary[]>;
 export function useContracts(
   query:
-    | { page: number; pageSize?: number }
-    | { page?: number; pageSize: number },
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
 ): UseQueryResult<Page<ContractSummary>>;
 export function useContracts(query?: {
   page?: number;
@@ -69,7 +67,10 @@ export function useContracts(query?: {
         ] as const)
       : contractKeys.list,
     queryFn: () => {
-      if (!query || (query.page === undefined && query.pageSize === undefined)) {
+      if (
+        !query ||
+        (query.page === undefined && query.pageSize === undefined)
+      ) {
         return listContracts(client);
       }
       if (query.page !== undefined && query.pageSize !== undefined) {
@@ -103,5 +104,18 @@ export function useContractPdf() {
   const client = useRentflowClient();
   return useMutation({
     mutationFn: (id: string) => fetchContractPdf(client, id),
+  });
+}
+
+export function useContractLicense(id?: string) {
+  const client = useRentflowClient();
+  return useQuery({
+    queryKey: contractKeys.license(id ?? 'unselected'),
+    queryFn: () => {
+      if (!id) throw new Error('Contract is required');
+      return fetchContractLicense(client, id);
+    },
+    enabled: Boolean(id),
+    retry: false,
   });
 }

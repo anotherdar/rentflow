@@ -88,11 +88,3 @@ export const ContractSummarySchema = Type.Object({
   pdfUrl: Type.String(),
   signedAt: Type.String(),
 });
-
-export const ContractSchema = Type.Composite([
-  ContractSummarySchema,
-  Type.Object({
-    driverLicenseBase64: Type.String(),
-    signatureBase64: Type.String(),
-  }),
-]);

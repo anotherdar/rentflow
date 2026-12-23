@@ -32,6 +32,7 @@ import {
 import { IdParamsSchema, PublicUserSchema } from '../../schemas.js';
 import { CreateUserBodySchema, UpdateUserBodySchema } from './schemas.js';
 import {
+  closeClientAccount,
   createManagedUser,
   deleteManagedUser,
   updateManagedUser,
@@ -63,11 +64,7 @@ async function listUsers(
 }
 
 async function getUser(db: RentFlowDatabase, id: string): Promise<PublicUser> {
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.id, id))
-    .limit(1);
+  const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
   if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
   return toPublicUser(user);
 }
@@ -77,10 +74,10 @@ async function readDocument(request: FastifyRequest) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Expected multipart form data');
   }
 
-  let document: { buffer: Buffer; mime: string } | null = null;
+  let document: Buffer | null = null;
   for await (const part of request.parts()) {
     if (part.type !== 'file' || part.fieldname !== 'document') continue;
-    document = { buffer: await part.toBuffer(), mime: part.mimetype };
+    document = await part.toBuffer();
   }
 
   if (!document) {
@@ -94,12 +91,12 @@ const roles = new Set<UserRole>(['CLIENT', 'ADMIN']);
 
 async function readUserForm(request: FastifyRequest) {
   const fields = new Map<string, string>();
-  let document: { buffer: Buffer; mime: string } | null = null;
+  let document: Buffer | null = null;
 
   for await (const part of request.parts()) {
     if (part.type === 'file') {
       if (part.fieldname === 'document') {
-        document = { buffer: await part.toBuffer(), mime: part.mimetype };
+        document = await part.toBuffer();
       }
       continue;
     }
@@ -124,15 +121,9 @@ async function readUserForm(request: FastifyRequest) {
 async function storeDocument(
   app: AppInstance,
   id: string,
-  document: { buffer: Buffer; mime: string },
+  document: Buffer,
 ): Promise<PublicUser> {
-  await writeStoredImage(
-    app.objectStore,
-    'documents',
-    id,
-    document.buffer,
-    document.mime,
-  );
+  await writeStoredImage(app.objectStore, 'documents', id, document);
   return updateManagedUser(app.db, id, {
     documentUrl: `/api/v1/users/${id}/document`,
   });
@@ -197,13 +188,7 @@ export function registerUserRoutes(app: AppInstance): void {
     async (request) => {
       const document = await readDocument(request);
       const id = request.user.sub;
-      await writeStoredImage(
-        app.objectStore,
-        'documents',
-        id,
-        document.buffer,
-        document.mime,
-      );
+      await writeStoredImage(app.objectStore, 'documents', id, document);
       const [updated] = await app.db
         .update(users)
         .set({ documentUrl: `/api/v1/users/${id}/document` })
@@ -211,6 +196,21 @@ export function registerUserRoutes(app: AppInstance): void {
         .returning();
       if (!updated) throw new AppError(404, 'NOT_FOUND', 'User not found');
       return toPublicUser(updated);
+    },
+  );
+
+  app.delete(
+    '/users/me',
+    {
+      preHandler: requireRoles('CLIENT'),
+      schema: {
+        tags: ['users'],
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (request, reply) => {
+      await closeClientAccount(app.db, app.objectStore, request.user.sub);
+      return reply.code(204).send();
     },
   );
 
@@ -346,8 +346,7 @@ export function registerUserRoutes(app: AppInstance): void {
           app.objectStore,
           'documents',
           request.params.id,
-          form.document.buffer,
-          form.document.mime,
+          form.document,
         );
       }
       return updateManagedUser(app.db, request.params.id, {

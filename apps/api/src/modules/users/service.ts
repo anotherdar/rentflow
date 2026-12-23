@@ -10,6 +10,9 @@ import {
 } from '../../errors.js';
 import { hashPassword } from '../../security/password.js';
 import { toPublicUser } from '../auth/service.js';
+import { userHasHeldLicense, userHasOpenRental } from '../contracts/hold.js';
+import type { ObjectStore } from '../media/object-store.js';
+import { removeStoredImage } from '../media/storage.js';
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -170,6 +173,42 @@ export async function updateManagedUser(
   } catch (error) {
     translateUserError(error);
   }
+}
+
+export async function closeClientAccount(
+  db: RentFlowDatabase,
+  store: ObjectStore,
+  userId: string,
+): Promise<void> {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
+
+  if (
+    (await userHasOpenRental(db, userId)) ||
+    (await userHasHeldLicense(db, store, userId))
+  ) {
+    throw new AppError(
+      409,
+      'ACCOUNT_IN_USE',
+      'Account cannot be closed while a rental is open or a license is held',
+    );
+  }
+
+  await removeStoredImage(store, 'documents', userId);
+  await db
+    .update(users)
+    .set({
+      fullName: 'Closed account',
+      email: `closed-${userId}@rentflow.invalid`,
+      phone: null,
+      passwordHash: await hashPassword(randomUUID()),
+      documentUrl: null,
+    })
+    .where(eq(users.id, userId));
 }
 
 export async function deleteManagedUser(

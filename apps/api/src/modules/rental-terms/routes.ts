@@ -1,9 +1,6 @@
 import type { AppInstance } from '../../types.js';
 import { authenticate, requireRoles } from '../../plugins/auth.js';
-import {
-  RentalTermsSchema,
-  UpdateRentalTermsBodySchema,
-} from './schemas.js';
+import { RentalTermsSchema, UpdateRentalTermsBodySchema } from './schemas.js';
 import { getRentalTerms, updateRentalTerms } from './service.js';
 
 export function registerRentalTermsRoutes(app: AppInstance): void {

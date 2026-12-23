@@ -78,7 +78,9 @@
     "clientTitle": "Use the mobile app",
     "clientBody": "Client bookings use the mobile app. This back office is for administrators.",
     "sessionExpired": "Your session expired. Sign in again.",
-    "footer": "Administrator access only"
+    "footer": "Administrator access only",
+    "terms": "Terms of use",
+    "privacy": "Privacy notice"
   },
   "status": {
     "ALL": "All",
@@ -324,6 +326,8 @@
     "download": "Download PDF",
     "license": "Driver license",
     "signature": "Customer signature",
+    "signatureOnPdf": "The signature is on the PDF.",
+    "licenseGone": "The driver license is no longer held.",
     "openPdf": "Open {{label}} PDF"
   },
   "clients": {
@@ -341,13 +345,13 @@
     "summary": "{{phone}} · {{rentals}}",
     "rentalsCount_one": "{{count}} rental",
     "rentalsCount_other": "{{count}} rentals",
-    "viewLicense": "View license",
-    "viewHistory": "View history",
+    "view": "View",
     "fallbackTitle": "Client",
     "dialogDescription": "Rental history and the latest uploaded driver license.",
     "loadingLicense": "Loading license…",
     "openLicensePdf": "Open driver license PDF",
     "noLicense": "No driver license has been submitted.",
+    "licenseGone": "The driver license is no longer held.",
     "history": "Rental history",
     "noRentals": "No rentals yet."
   },
@@ -400,6 +404,7 @@
     "description": "Manage your administrator profile, rental terms, language, and password.",
     "language": "Language",
     "languageHint": "Choose the language for this back office.",
+    "legal": "Legal",
     "loading": "Loading profile…",
     "profile": "Profile",
     "role": "Role: administrator",
@@ -452,5 +457,41 @@
     "reservationRejected": "Reservation rejected",
     "reservationUpdated": "Reservation updated",
     "reservationCancelled": "Reservation cancelled"
+  },
+  "terms": {
+    "title": "Terms of use",
+    "updated": "Last updated December 22, 2026.",
+    "whoTitle": "Who can use RentFlow",
+    "whoBody": "Clients use the mobile app. Administrators use this web back office.",
+    "accountTitle": "Your account",
+    "accountBody": "You give your name, email, and password. Keep the password private. Phone is optional.",
+    "rentalTitle": "Reservations and contracts",
+    "rentalBody": "A client requests a rental, an administrator approves it, and the client signs with a driver license. Vehicle rules are the rental terms shown at sign. These pages do not replace those rules.",
+    "rulesTitle": "Rental terms",
+    "rulesBody": "The agency rental terms cover the vehicle. The operator can refuse or cancel a rental under those rules.",
+    "useTitle": "Acceptable use",
+    "useBody": "Use the apps only to rent or manage vehicles. Do not share another person's license, signature, or account.",
+    "changesTitle": "Changes",
+    "changesBody": "These terms can change. The date of the last update is on this page.",
+    "contactTitle": "Contact",
+    "contactBody": "RentFlow. Email legal@rentflow.local. This operator name is a placeholder until the legal name is set."
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "updated": "Last updated December 22, 2026.",
+    "collectTitle": "What we collect",
+    "collectBody": "Name, email, phone, password, privacy acceptance, driver license, signature, reservations, and signed contract PDFs.",
+    "whyTitle": "Why we collect it",
+    "whyBody": "To create your account, rent a vehicle, sign the contract, and keep the rental record.",
+    "hostTitle": "Where it is stored",
+    "hostBody": "The operator is RentFlow, a placeholder until the legal name is set. Postgres and private file buckets are hosted by Supabase, which may store data outside the Dominican Republic. Admins can read rental records. You can read your own files.",
+    "licenseTitle": "License and signature",
+    "licenseBody": "The license is kept until cleaning after a normal return, and until the vehicle is available again after maintenance. The profile copy stays only while a rental or a held license still needs it. Signature copies are removed after the PDF is saved. License and signature are not stored as base64 in the database.",
+    "rightsTitle": "Access, correction, and deletion",
+    "rightsBody": "You can view and correct your name, password, and license in the app. You can close the account in Settings when no rental is open and no license is held.",
+    "closeTitle": "Closing the account",
+    "closeBody": "Closing the account removes your name, email, phone, password, and leftover profile files. The signed PDF and reservation history stay.",
+    "contactTitle": "Contact",
+    "contactBody": "For privacy questions, email legal@rentflow.local."
   }
 }

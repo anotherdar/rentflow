@@ -103,124 +103,124 @@ export function UsersPage() {
         />
       </ListToolbar>
       <PageScroll className="max-lg:pb-20">
-      <QueryBody
-        isLoading={users.isLoading}
-        isError={users.isError}
-        errorMessage={users.error ? errorMessage(users.error) : undefined}
-        isEmpty={!users.isLoading && rows.length === 0}
-        loadingLabel={t('users.loading')}
-        skeleton={<ListSkeleton label={t('users.loading')} columns={6} />}
-        emptyTitle={t('users.emptyTitle')}
-        emptyDescription={
-          search || role !== 'ALL'
-            ? t('users.emptyFilter')
-            : t('users.emptyDefault')
-        }
-        onRetry={() => void users.refetch()}
-      >
-        <Panel>
-          <ResponsiveRecords
-            table={
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('users.user')}</TableHead>
-                    <TableHead>{t('users.contact')}</TableHead>
-                    <TableHead>{t('common.role')}</TableHead>
-                    <TableHead>{t('users.license')}</TableHead>
-                    <TableHead>{t('users.joined')}</TableHead>
-                    <TableHead className="text-right">
-                      {t('common.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-surface-container-high">
-                  {rows.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell>
-                        <span className="flex items-center gap-gutter-md">
-                          <Avatar
-                            name={user.fullName}
-                            admin={user.role === 'ADMIN'}
-                          />
-                          <span className="font-headline text-title-md">
-                            {user.fullName}
-                          </span>
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="flex flex-col">
-                          <span>{user.email}</span>
-                          <span className="font-mono text-mono-md text-on-surface-variant">
-                            {user.phone ?? '—'}
-                          </span>
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <RoleBadge role={user.role} />
-                      </TableCell>
-                      <TableCell>
-                        <LicenseLabel user={user} />
-                      </TableCell>
-                      <TableCell className="text-on-surface-variant tabular-nums">
-                        {formatDate(user.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <UserActions
-                          user={user}
-                          self={user.id === me.data?.id}
-                          onView={() => setViewing(user)}
-                          onEdit={() => openEdit(user)}
-                          onDelete={() => setDeleting(user)}
-                        />
-                      </TableCell>
+        <QueryBody
+          isLoading={users.isLoading}
+          isError={users.isError}
+          errorMessage={users.error ? errorMessage(users.error) : undefined}
+          isEmpty={!users.isLoading && rows.length === 0}
+          loadingLabel={t('users.loading')}
+          skeleton={<ListSkeleton label={t('users.loading')} columns={6} />}
+          emptyTitle={t('users.emptyTitle')}
+          emptyDescription={
+            search || role !== 'ALL'
+              ? t('users.emptyFilter')
+              : t('users.emptyDefault')
+          }
+          onRetry={() => void users.refetch()}
+        >
+          <Panel>
+            <ResponsiveRecords
+              table={
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('users.user')}</TableHead>
+                      <TableHead>{t('users.contact')}</TableHead>
+                      <TableHead>{t('common.role')}</TableHead>
+                      <TableHead>{t('users.license')}</TableHead>
+                      <TableHead>{t('users.joined')}</TableHead>
+                      <TableHead className="text-right">
+                        {t('common.actions')}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            }
-            cards={rows.map((user) => (
-              <li
-                key={user.id}
-                className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
-              >
-                <div className="flex items-start justify-between gap-gutter-md">
-                  <span className="flex min-w-0 items-center gap-gutter-md">
-                    <Avatar
-                      name={user.fullName}
-                      admin={user.role === 'ADMIN'}
-                    />
-                    <span className="min-w-0">
-                      <span className="block font-headline text-title-md">
-                        {user.fullName}
-                      </span>
-                      <span className="block break-all font-body text-body-sm text-on-surface-variant">
-                        {user.email}
+                  </TableHeader>
+                  <TableBody className="divide-y divide-surface-container-high">
+                    {rows.map((user) => (
+                      <TableRow key={user.id}>
+                        <TableCell>
+                          <span className="flex items-center gap-gutter-md">
+                            <Avatar
+                              name={user.fullName}
+                              admin={user.role === 'ADMIN'}
+                            />
+                            <span className="font-headline text-title-md">
+                              {user.fullName}
+                            </span>
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <span className="flex flex-col">
+                            <span>{user.email}</span>
+                            <span className="font-mono text-mono-md text-on-surface-variant">
+                              {user.phone ?? '—'}
+                            </span>
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <RoleBadge role={user.role} />
+                        </TableCell>
+                        <TableCell>
+                          <LicenseLabel user={user} />
+                        </TableCell>
+                        <TableCell className="text-on-surface-variant tabular-nums">
+                          {formatDate(user.createdAt)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <UserActions
+                            user={user}
+                            self={user.id === me.data?.id}
+                            onView={() => setViewing(user)}
+                            onEdit={() => openEdit(user)}
+                            onDelete={() => setDeleting(user)}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              }
+              cards={rows.map((user) => (
+                <li
+                  key={user.id}
+                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+                >
+                  <div className="flex items-start justify-between gap-gutter-md">
+                    <span className="flex min-w-0 items-center gap-gutter-md">
+                      <Avatar
+                        name={user.fullName}
+                        admin={user.role === 'ADMIN'}
+                      />
+                      <span className="min-w-0">
+                        <span className="block font-headline text-title-md">
+                          {user.fullName}
+                        </span>
+                        <span className="block break-all font-body text-body-sm text-on-surface-variant">
+                          {user.email}
+                        </span>
                       </span>
                     </span>
-                  </span>
-                  <RoleBadge role={user.role} />
-                </div>
-                <p className="font-mono text-body-sm text-on-surface-variant">
-                  {t('users.meta', {
-                    phone: user.phone ?? t('common.noPhone'),
-                    date: formatDate(user.createdAt),
-                  })}
-                </p>
-                <LicenseLabel user={user} />
-                <UserActions
-                  user={user}
-                  self={user.id === me.data?.id}
-                  wide
-                  onView={() => setViewing(user)}
-                  onEdit={() => openEdit(user)}
-                  onDelete={() => setDeleting(user)}
-                />
-              </li>
-            ))}
-          />
-        </Panel>
-      </QueryBody>
+                    <RoleBadge role={user.role} />
+                  </div>
+                  <p className="font-mono text-body-sm text-on-surface-variant">
+                    {t('users.meta', {
+                      phone: user.phone ?? t('common.noPhone'),
+                      date: formatDate(user.createdAt),
+                    })}
+                  </p>
+                  <LicenseLabel user={user} />
+                  <UserActions
+                    user={user}
+                    self={user.id === me.data?.id}
+                    wide
+                    onView={() => setViewing(user)}
+                    onEdit={() => openEdit(user)}
+                    onDelete={() => setDeleting(user)}
+                  />
+                </li>
+              ))}
+            />
+          </Panel>
+        </QueryBody>
       </PageScroll>
       <UserFormDialog
         open={formOpen}
@@ -348,11 +348,10 @@ function UserActions({
       </Button>
       <Button
         size="icon"
-        variant="secondary"
+        variant="destructive"
         aria-label={t('common.deleteNamed', { name: user.fullName })}
         disabled={self}
         onClick={onDelete}
-        className="text-on-surface-variant hover:bg-error hover:text-on-error"
       >
         <Trash2 className="size-4" />
       </Button>
@@ -377,15 +376,6 @@ function LicenseDialog({
       title={user?.fullName ?? t('users.licenseTitle')}
       description={t('users.licenseDescription')}
       layout="drawer"
-      footer={
-        <Button
-          variant="secondary"
-          className="w-full"
-          onClick={() => onOpenChange(false)}
-        >
-          {t('common.close')}
-        </Button>
-      }
     >
       {!user?.documentUrl ? (
         <p className="font-body text-body-md text-on-surface-variant">

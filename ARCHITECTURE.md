@@ -62,7 +62,7 @@ flowchart TB
   mobile --> client
 ```
 
-Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores objects and serves them under `/api/v1/...` (`image`, `document`, `pdf`).
+Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API compresses images, stores the objects, and serves them under `/api/v1/...` (`image`, `document`, `pdf`).
 
 ---
 
@@ -87,6 +87,7 @@ erDiagram
     text role "CLIENT or ADMIN"
     text phone
     text document_url
+    text privacy_accepted_at
     text created_at
   }
 
@@ -127,8 +128,6 @@ erDiagram
   contracts {
     text id PK
     text reservation_id UK
-    text driver_license_base64
-    text signature_base64
     text pdf_url
     text signed_at
   }
@@ -146,11 +145,13 @@ erDiagram
 
 ### Boot
 
-`buildApp` in `apps/api/src/app.ts` loads config, migrates the DB, ensures storage buckets, then registers plugins and modules under `/api/v1`. Health is `GET /health` (no prefix). Swagger is `/docs` on local only.
+Loading `apps/api/src/app.ts` disables the Sharp cache. `buildApp` then loads config, migrates the DB, ensures storage buckets, and registers plugins and modules under `/api/v1`. Health is `GET /health` (no prefix). Swagger is `/docs` on local only.
 
 ```mermaid
 flowchart TB
-  start[buildApp] --> config[loadConfig]
+  load[load app.ts] --> sharp["sharp.cache false"]
+  sharp --> start[buildApp]
+  start --> config[loadConfig]
   config --> db[createDatabase + migrate]
   db --> store[ensureStorageBuckets / objectStore]
   store --> plugins[helmet cors rateLimit jwt multipart]
@@ -203,7 +204,10 @@ flowchart TD
   Role -->|no| Forbidden["403"]
   Role -->|yes| Handler
   Handler --> Postgres["Postgres"]
-  Handler --> Files["Storage buckets"]
+  Handler --> Upload{"Image upload?"}
+  Upload -->|yes| Compress["Sharp compress<br/>reject HEIC"]
+  Upload -->|no| Files["Storage buckets"]
+  Compress --> Files
 ```
 
 ### Module pattern
@@ -217,7 +221,8 @@ flowchart LR
   auth --> schema[TypeBox schema]
   schema --> service[service.ts]
   service --> db["@rentflow/database"]
-  service --> objects[objectStore]
+  service --> compress["Sharp on image writes"]
+  compress --> objects[objectStore]
   service --> shared["@rentflow/shared rules"]
   service --> route
   route --> res["JSON / file"]
@@ -225,15 +230,15 @@ flowchart LR
 
 ### Modules and access
 
-| Area | Paths (under `/api/v1`) | Access |
-| --- | --- | --- |
-| Auth | `POST /auth/register`, `POST /auth/login` | Public (stricter rate limit) |
-| Users | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, admin CRUD `/users` | Signed in / `ADMIN` |
-| Categories | `GET /vehicle-categories/active`, admin CRUD `/vehicle-categories` | Public active list; writes `ADMIN` |
-| Vehicles | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE` | Public reads; writes `ADMIN` |
-| Reservations | `POST /reservations`, list/get, `approve`, `reject`, `PATCH .../status` | `CLIENT` create; both read; `ADMIN` decide |
-| Contracts | `POST /contracts`, list/get, `GET .../pdf` | `CLIENT` sign; both read |
-| Rental terms | `GET /rental-terms`, `PATCH /rental-terms` | Signed in get; `ADMIN` patch |
+| Area         | Paths (under `/api/v1`)                                                                           | Access                                     |
+| ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Auth         | `POST /auth/register`, `POST /auth/login`                                                         | Public (stricter rate limit)               |
+| Users        | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, admin CRUD `/users` | Signed in / `ADMIN`                        |
+| Categories   | `GET /vehicle-categories/active`, admin CRUD `/vehicle-categories`                                | Public active list; writes `ADMIN`         |
+| Vehicles     | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE`                     | Public reads; writes `ADMIN`               |
+| Reservations | `POST /reservations`, list/get, `approve`, `reject`, `PATCH .../status`                           | `CLIENT` create; both read; `ADMIN` decide |
+| Contracts    | `POST /contracts`, list/get, `GET .../pdf`                                                        | `CLIENT` sign; both read                   |
+| Rental terms | `GET /rental-terms`, `PATCH /rental-terms`                                                        | Signed in get; `ADMIN` patch               |
 
 Public catalog reads do not need a token. Wrong role is `403`. A client reading another user's reservation or contract gets `404`. Production refuses blank or `*` `CORS_ORIGIN`.
 
@@ -278,7 +283,7 @@ stateDiagram-v2
 
 ### Contract creation
 
-A contract exists only for an `APPROVED` reservation (one per reservation). `POST /contracts` is multipart: `reservationId`, license file, signature image. The API stores files, builds the PDF, and keeps license/signature base64 on the row.
+A contract exists only for an `APPROVED` reservation (one per reservation). `POST /contracts` is multipart: `reservationId`, license file, signature image. The API compresses the signature, then the license (PDF licenses skip Sharp), writes the PDF with the signature, holds the license in `licenses`, and does not keep the signature file or base64 copies.
 
 ```mermaid
 sequenceDiagram
@@ -289,14 +294,36 @@ sequenceDiagram
 
   M->>A: GET /rental-terms
   A-->>M: terms body
+  M->>M: HEIC to JPEG, license long side 1600
   M->>A: POST /contracts multipart
   A->>DB: load APPROVED reservation own row
-  A->>S: store license + signature + PDF
+  A->>A: compress signature, then license
+  A->>A: render PDF
+  A->>S: store license + PDF
   A->>DB: insert contract
-  A-->>M: contract
+  A-->>M: contract summary
   M->>A: GET /contracts/:id/pdf
   A->>S: read PDF
   A-->>M: PDF bytes
+```
+
+Held license: `GET /contracts/:id/license` streams `licenses/{contractId}` to the owner or an admin. Vehicle status change deletes the hold: `INSPECTION` → `CLEANING` drops the last signed contract license; next `AVAILABLE` drops any leftover hold. After that, the profile `documents` file is removed only if the user has no open rental and no other held license.
+
+### Stored files
+
+Uploads stay capped at 10MB. The API detects type from the bytes. Vehicle photos become WebP, long side 1280. License images become JPEG, long side 1600. Signatures stay PNG or JPEG and shrink to the PDF box. `DELETE /vehicles/:id` also removes the `vehicles` object.
+
+```mermaid
+flowchart TD
+  upload["Multipart image"] --> cap{"Within 10 MB?"}
+  cap -->|no| tooBig["413 FILE_TOO_LARGE"]
+  cap -->|yes| kind{"Field"}
+  kind -->|vehicle image| vehicle["WebP 1280<br/>bucket vehicles"]
+  kind -->|profile document| document["JPEG 1600<br/>bucket documents"]
+  kind -->|driverLicense| license{"PDF?"}
+  license -->|yes| pdfLic["store as-is<br/>bucket licenses"]
+  license -->|no| jpegLic["JPEG 1600<br/>bucket licenses"]
+  kind -->|signature| signature["PNG or JPEG<br/>fit 220x90<br/>PDF only"]
 ```
 
 ---
@@ -309,6 +336,7 @@ Session gate → allowed pages. Detail flows stay under [Web app flows](#web-app
 
 - `/` — redirects by token
 - `/login` — public
+- `/terms`, `/privacy` — public terms of use and privacy notice
 - `/dashboard`, `/vehicles`, `/categories`, `/reservations`, `/contracts`, `/clients`, `/users`, `/profile` — authenticated
 - `not-found`, `error-recovery` — entry fallbacks
 
@@ -331,6 +359,7 @@ flowchart TB
 
 - `/` — splash / session hydrate
 - `(auth)`: `/onboarding`, `/login`, `/register`
+- `/privacy`, `/terms` — WebView of the public web pages, signed in or out
 - tabs: `/explore`, `/contracts`, `/profile`, `/settings`
 - stacks: `/vehicles/:id`, `/reservations/create`, `/contracts/:id`, `/profile/password`
 - `+not-found` — fallback
@@ -402,6 +431,7 @@ flowchart LR
   res --> decide{approve / reject / status}
   decide --> contracts[Contracts inspect + PDF]
   dash --> profile[Profile + rental terms]
+  profile --> legal["/terms /privacy"]
 ```
 
 #### Reservation to contract
@@ -424,7 +454,7 @@ sequenceDiagram
   W->>API: GET /contracts/:id/pdf
 ```
 
-`/profile` edits the admin profile and `PATCH /rental-terms`. Fleet writes go through vehicle and category mutations in `@rentflow/client`.
+`/profile` edits the admin profile and `PATCH /rental-terms`, and links to `/terms` and `/privacy`. Fleet writes go through vehicle and category mutations in `@rentflow/client`.
 
 ### Responsive shell
 
@@ -507,6 +537,7 @@ sequenceDiagram
     U->>M: Sign
     M->>API: GET /rental-terms
     U->>M: license + signature
+    M->>M: HEIC to JPEG, license long side 1600
     M->>API: POST /contracts multipart
     API-->>M: contract
   else signed
@@ -521,10 +552,14 @@ sequenceDiagram
 flowchart LR
   profile[Profile tab] --> me[GET /users/me]
   me --> name[PATCH /users/me]
-  me --> license[POST /users/me/document]
+  me --> pick[HEIC to JPEG, long side 1600]
+  pick --> license[POST /users/me/document]
   settings[Settings tab] --> lang[local locale sheet]
   settings --> password[PATCH /users/me/password]
+  settings --> privacy["/privacy WebView"]
+  settings --> terms["/terms WebView"]
+  settings --> close["DELETE /users/me"]
   settings --> logout[clear token → /login]
 ```
 
-There is no settings API. Language and logout are local only.
+Language and logout are local. Terms and privacy load the public web pages in a WebView. Account close is blocked while a rental is open or a license is held.

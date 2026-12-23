@@ -126,7 +126,8 @@ function show(kind: ToastKind, title: string, options?: NotifyOptions) {
 }
 
 export const notify = {
-  info: (title: string, options?: NotifyOptions) => show('info', title, options),
+  info: (title: string, options?: NotifyOptions) =>
+    show('info', title, options),
   warning: (title: string, options?: NotifyOptions) =>
     show('warning', title, options),
   error: (title: string, options?: NotifyOptions) =>

@@ -91,10 +91,7 @@ export type ContractSummary = {
   signedAt: string;
 };
 
-export type Contract = ContractSummary & {
-  driverLicenseBase64: string;
-  signatureBase64: string;
-};
+export type Contract = ContractSummary;
 
 export type RentalTerms = {
   body: string;

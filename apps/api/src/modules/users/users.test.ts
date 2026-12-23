@@ -128,7 +128,7 @@ it('stores a license uploaded with a new user', async () => {
     headers: bearer(adminToken),
   });
   expect(image.statusCode).toBe(200);
-  expect(image.headers['content-type']).toContain('image/png');
+  expect(image.headers['content-type']).toContain('image/jpeg');
 });
 
 it('rejects a duplicate email and a client creating users', async () => {

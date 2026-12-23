@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { Eye, EyeOff, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageMenu } from '@/components/language-switch.js';
@@ -89,9 +90,25 @@ export function LoginPage() {
             {t('auth.submit')}
           </Button>
         </form>
-        <footer className="flex items-center justify-center gap-gutter-xs border-t border-surface-container-high pt-gutter-md text-on-surface-variant">
-          <Shield className="size-4" aria-hidden="true" />
-          <span className="font-body text-body-sm">{t('auth.footer')}</span>
+        <footer className="flex flex-col items-center gap-gutter-sm border-t border-surface-container-high pt-gutter-md text-on-surface-variant">
+          <div className="flex items-center justify-center gap-gutter-xs">
+            <Shield className="size-4" aria-hidden="true" />
+            <span className="font-body text-body-sm">{t('auth.footer')}</span>
+          </div>
+          <div className="flex items-center justify-center gap-gutter-md">
+            <Link
+              to="/terms"
+              className="font-headline text-label-lg text-primary"
+            >
+              {t('auth.terms')}
+            </Link>
+            <Link
+              to="/privacy"
+              className="font-headline text-label-lg text-primary"
+            >
+              {t('auth.privacy')}
+            </Link>
+          </div>
         </footer>
       </section>
     </main>

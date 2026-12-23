@@ -8,7 +8,11 @@ import {
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
-import { findStoredImage, writeStoredImage } from '../media/storage.js';
+import {
+  findStoredImage,
+  removeStoredImage,
+  writeStoredImage,
+} from '../media/storage.js';
 import { requireRoles } from '../../plugins/auth.js';
 import { listBody, readPage } from '../../pagination.js';
 import { IdParamsSchema } from '../../schemas.js';
@@ -39,12 +43,12 @@ const vehicleStatuses = new Set<VehicleStatus>([
 
 async function readVehicleForm(request: FastifyRequest) {
   const fields = new Map<string, string>();
-  let image: { buffer: Buffer; mime: string } | null = null;
+  let image: Buffer | null = null;
 
   for await (const part of request.parts()) {
     if (part.type === 'file') {
       if (part.fieldname === 'image') {
-        image = { buffer: await part.toBuffer(), mime: part.mimetype };
+        image = await part.toBuffer();
       }
       continue;
     }
@@ -160,17 +164,22 @@ export function registerVehicleRoutes(app: AppInstance): void {
             app.objectStore,
             'vehicles',
             created.id,
-            form.image.buffer,
-            form.image.mime,
+            form.image,
           );
         } catch (error) {
           await deleteVehicle(app.db, created.id);
+          await removeStoredImage(app.objectStore, 'vehicles', created.id);
           throw error;
         }
 
-        const vehicle = await updateVehicle(app.db, created.id, {
-          imageUrl: storedVehicleImageUrl(created.id),
-        });
+        const vehicle = await updateVehicle(
+          app.db,
+          app.objectStore,
+          created.id,
+          {
+            imageUrl: storedVehicleImageUrl(created.id),
+          },
+        );
         return reply.code(201).send(vehicle);
       }
 
@@ -227,7 +236,12 @@ export function registerVehicleRoutes(app: AppInstance): void {
             'Vehicle data is invalid',
           );
         }
-        return updateVehicle(app.db, request.params.id, request.body);
+        return updateVehicle(
+          app.db,
+          app.objectStore,
+          request.params.id,
+          request.body,
+        );
       }
 
       const form = await readVehicleForm(request);
@@ -237,12 +251,11 @@ export function registerVehicleRoutes(app: AppInstance): void {
           app.objectStore,
           'vehicles',
           request.params.id,
-          form.image.buffer,
-          form.image.mime,
+          form.image,
         );
       }
 
-      return updateVehicle(app.db, request.params.id, {
+      return updateVehicle(app.db, app.objectStore, request.params.id, {
         licensePlate: form.licensePlate,
         brand: form.brand,
         model: form.model,
@@ -270,6 +283,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
     },
     async (request, reply) => {
       await deleteVehicle(app.db, request.params.id);
+      await removeStoredImage(app.objectStore, 'vehicles', request.params.id);
       return reply.code(204).send();
     },
   );

@@ -93,10 +93,7 @@ export function PageFrame({
 }) {
   return (
     <div
-      className={cn(
-        'flex min-h-0 flex-1 flex-col gap-gutter-xl',
-        className,
-      )}
+      className={cn('flex min-h-0 flex-1 flex-col gap-gutter-xl', className)}
     >
       {children}
     </div>

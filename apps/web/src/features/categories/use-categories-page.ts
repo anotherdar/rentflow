@@ -44,7 +44,9 @@ export function useCategoriesPage() {
   const save = useSaveCategory({
     onSuccess: (_result, variables) => {
       notify.success(
-        i18n.t(variables.id ? 'toast.categoryUpdated' : 'toast.categoryCreated'),
+        i18n.t(
+          variables.id ? 'toast.categoryUpdated' : 'toast.categoryCreated',
+        ),
       );
       closeForm();
     },

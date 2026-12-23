@@ -103,7 +103,8 @@ export function registerReservationRoutes(app: AppInstance): void {
         response: { 200: ReservationSchema },
       },
     },
-    async (request) => approveReservation(app.db, request.params.id),
+    async (request) =>
+      approveReservation(app.db, app.objectStore, request.params.id),
   );
 
   app.post(
@@ -117,7 +118,8 @@ export function registerReservationRoutes(app: AppInstance): void {
         response: { 200: ReservationSchema },
       },
     },
-    async (request) => rejectReservation(app.db, request.params.id),
+    async (request) =>
+      rejectReservation(app.db, app.objectStore, request.params.id),
   );
 
   app.patch(
@@ -133,6 +135,11 @@ export function registerReservationRoutes(app: AppInstance): void {
       },
     },
     async (request) =>
-      setReservationStatus(app.db, request.params.id, request.body.status),
+      setReservationStatus(
+        app.db,
+        app.objectStore,
+        request.params.id,
+        request.body.status,
+      ),
   );
 }

@@ -5,6 +5,8 @@ import {
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
+import { releaseHeldLicenses } from '../contracts/hold.js';
+import type { ObjectStore } from '../media/object-store.js';
 import {
   blockingReservationStatuses,
   calculateTotalCost,
@@ -231,6 +233,7 @@ export async function createReservation(
 
 export async function setReservationStatus(
   db: RentFlowDatabase,
+  store: ObjectStore,
   id: string,
   status: ReservationStatus,
 ): Promise<Reservation> {
@@ -264,6 +267,14 @@ export async function setReservationStatus(
     }
   }
 
+  let released:
+    | {
+        vehicleId: string;
+        previous: 'RENTED';
+        next: 'INSPECTION' | 'AVAILABLE';
+      }
+    | undefined;
+
   await db.transaction(async (tx) => {
     await tx
       .update(reservations)
@@ -287,19 +298,35 @@ export async function setReservationStatus(
       .update(vehicles)
       .set({ status: nextVehicleStatus })
       .where(eq(vehicles.id, vehicle.id));
+    released = {
+      vehicleId: vehicle.id,
+      previous: 'RENTED',
+      next: nextVehicleStatus,
+    };
   });
+  if (released) {
+    await releaseHeldLicenses(
+      db,
+      store,
+      released.vehicleId,
+      released.previous,
+      released.next,
+    );
+  }
   return requireReservation(db, id);
 }
 
 export async function approveReservation(
   db: RentFlowDatabase,
+  store: ObjectStore,
   id: string,
 ): Promise<Reservation> {
-  return setReservationStatus(db, id, 'APPROVED');
+  return setReservationStatus(db, store, id, 'APPROVED');
 }
 
 export async function rejectReservation(
   db: RentFlowDatabase,
+  store: ObjectStore,
   id: string,
 ): Promise<Reservation> {
   const [current] = await db
@@ -315,5 +342,5 @@ export async function rejectReservation(
       'Only pending reservations can be rejected',
     );
   }
-  return setReservationStatus(db, id, 'CANCELLED');
+  return setReservationStatus(db, store, id, 'CANCELLED');
 }

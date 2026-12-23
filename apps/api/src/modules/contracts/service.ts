@@ -6,22 +6,18 @@ import {
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
-import type { Contract, ContractSummary, Page } from '@rentflow/shared';
+import type { ContractSummary, Page } from '@rentflow/shared';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { AppError, isUniqueViolation } from '../../errors.js';
 import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 import type { ObjectStore } from '../media/object-store.js';
+import {
+  compressLicenseImage,
+  compressSignatureImage,
+} from '../media/compress.js';
 import { findStoredImage } from '../media/storage.js';
 import { renderContractPdf } from './pdf.js';
 import { removeFiles, writeContractFiles, type StoredRef } from './storage.js';
-
-const licenseMimes = new Set([
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-  'application/pdf',
-]);
-const signatureMimes = new Set(['image/png', 'image/jpeg']);
 
 export type ContractUpload = {
   reservationId: string;
@@ -29,22 +25,11 @@ export type ContractUpload = {
   signature: { buffer: Buffer; mime: string };
 };
 
-type ContractRecord = Contract & { userId: string };
+type ContractRecord = ContractSummary & { userId: string };
 
-function requireUpload(
-  file: { buffer: Buffer; mime: string },
-  label: string,
-  allowed: Set<string>,
-) {
+function requireUpload(file: { buffer: Buffer }, label: string) {
   if (file.buffer.length === 0) {
     throw new AppError(400, 'VALIDATION_ERROR', `${label} is required`);
-  }
-  if (!allowed.has(file.mime)) {
-    throw new AppError(
-      400,
-      'VALIDATION_ERROR',
-      `${label} file type is not supported`,
-    );
   }
 }
 
@@ -123,8 +108,6 @@ export async function getContract(
       reservationId: contracts.reservationId,
       pdfUrl: contracts.pdfUrl,
       signedAt: contracts.signedAt,
-      driverLicenseBase64: contracts.driverLicenseBase64,
-      signatureBase64: contracts.signatureBase64,
       userId: reservations.userId,
     })
     .from(contracts)
@@ -140,11 +123,11 @@ export async function createContract(
   store: ObjectStore,
   userId: string,
   upload: ContractUpload,
-): Promise<Contract> {
+): Promise<ContractSummary> {
   if (upload.license) {
-    requireUpload(upload.license, 'Driver license', licenseMimes);
+    requireUpload(upload.license, 'Driver license');
   }
-  requireUpload(upload.signature, 'Signature', signatureMimes);
+  requireUpload(upload.signature, 'Signature');
 
   const [reservation] = await db
     .select({
@@ -179,8 +162,8 @@ export async function createContract(
     );
   }
 
-  let license = upload.license;
-  if (!license) {
+  let licenseBuffer = upload.license?.buffer;
+  if (!licenseBuffer) {
     if (!reservation.documentUrl) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Driver license is required');
     }
@@ -188,13 +171,16 @@ export async function createContract(
     if (!stored) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Driver license is required');
     }
-    license = { buffer: stored.body, mime: stored.mime };
+    licenseBuffer = stored.body;
   }
+
+  const signature = await compressSignatureImage(upload.signature.buffer);
+  const license = await compressLicenseImage(licenseBuffer);
 
   const saveProfileLicense = !reservation.documentUrl;
   const id = randomUUID();
   const signedAt = new Date().toISOString();
-  const signatureMime = upload.signature.mime as 'image/png' | 'image/jpeg';
+  const signatureMime = signature.mime as 'image/png' | 'image/jpeg';
   const pdf = await renderContractPdf({
     contractId: id,
     customerName: reservation.customerName,
@@ -206,20 +192,18 @@ export async function createContract(
     totalCost: reservation.totalCost,
     currency: reservation.currency,
     signedAt,
-    signature: upload.signature.buffer,
+    signature: signature.body,
     signatureMime,
   });
 
   const paths: StoredRef[] = await writeContractFiles(store, id, {
     pdf,
-    license: license.buffer,
+    license: license.body,
     licenseMime: license.mime,
-    signature: upload.signature.buffer,
-    signatureMime,
   });
 
   if (saveProfileLicense) {
-    await store.put('documents', userId, license.buffer, license.mime);
+    await store.put('documents', userId, license.body, license.mime);
     paths.push({ bucket: 'documents', key: userId });
   }
 
@@ -246,8 +230,6 @@ export async function createContract(
         .values({
           id,
           reservationId: current.id,
-          driverLicenseBase64: license.buffer.toString('base64'),
-          signatureBase64: upload.signature.buffer.toString('base64'),
           pdfUrl: `/api/v1/contracts/${id}/pdf`,
           signedAt,
         })
@@ -272,8 +254,6 @@ export async function createContract(
       reservationId: created.reservationId,
       pdfUrl: created.pdfUrl,
       signedAt: created.signedAt,
-      driverLicenseBase64: created.driverLicenseBase64,
-      signatureBase64: created.signatureBase64,
     };
   } catch (error) {
     try {

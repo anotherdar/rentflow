@@ -1,5 +1,4 @@
 import type {
-  Contract,
   ContractSummary,
   PublicUser,
   Reservation,
@@ -83,13 +82,4 @@ export const approvedReservation: Reservation = {
   ...pendingReservation,
   id: 'reservation-approved',
   status: 'APPROVED',
-};
-
-const png =
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-
-export const contract: Contract = {
-  ...contractSummary,
-  driverLicenseBase64: png,
-  signatureBase64: png,
 };

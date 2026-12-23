@@ -88,13 +88,7 @@ export const LicenseSourceSheet = forwardRef<
   );
 });
 
-function Option({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
+function Option({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
       accessibilityRole="button"

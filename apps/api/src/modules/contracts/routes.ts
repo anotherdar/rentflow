@@ -4,11 +4,8 @@ import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
 import { requireRoles } from '../../plugins/auth.js';
-import {
-  ContractSchema,
-  ContractSummarySchema,
-  IdParamsSchema,
-} from '../../schemas.js';
+import { ContractSummarySchema, IdParamsSchema } from '../../schemas.js';
+import { readContractLicense } from './hold.js';
 import { readContractPdf } from './storage.js';
 import { createContract, getContract, listContracts } from './service.js';
 
@@ -64,7 +61,7 @@ export function registerContractRoutes(app: AppInstance): void {
         consumes: ['multipart/form-data'],
         description:
           'Multipart fields: reservationId, signature (PNG or JPEG), and optional driverLicense (PNG, JPEG, WEBP, or PDF; required if the user has no profile license).',
-        response: { 201: ContractSchema },
+        response: { 201: ContractSummarySchema },
       },
     },
     async (request, reply) => {
@@ -109,7 +106,7 @@ export function registerContractRoutes(app: AppInstance): void {
         tags: ['contracts'],
         security: [{ bearerAuth: [] }],
         params: IdParamsSchema,
-        response: { 200: ContractSchema },
+        response: { 200: ContractSummarySchema },
       },
     },
     async (request) => {
@@ -126,9 +123,36 @@ export function registerContractRoutes(app: AppInstance): void {
         reservationId: contract.reservationId,
         pdfUrl: contract.pdfUrl,
         signedAt: contract.signedAt,
-        driverLicenseBase64: contract.driverLicenseBase64,
-        signatureBase64: contract.signatureBase64,
       };
+    },
+  );
+
+  app.get(
+    '/contracts/:id/license',
+    {
+      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      schema: {
+        tags: ['contracts'],
+        security: [{ bearerAuth: [] }],
+        params: IdParamsSchema,
+      },
+    },
+    async (request, reply) => {
+      const contract = await getContract(app.db, request.params.id);
+      if (
+        !contract ||
+        (request.user.role !== 'ADMIN' && contract.userId !== request.user.sub)
+      ) {
+        throw new AppError(404, 'NOT_FOUND', 'Contract not found');
+      }
+
+      const license = await readContractLicense(app.objectStore, contract.id);
+      if (!license) throw new AppError(404, 'NOT_FOUND', 'License not found');
+
+      return reply
+        .header('cache-control', 'private, no-store')
+        .type(license.mime)
+        .send(license.body);
     },
   );
 

@@ -8,4 +8,5 @@ export type RegisterBody = {
   email: string;
   password: string;
   phone?: string;
+  privacyAccepted: true;
 };

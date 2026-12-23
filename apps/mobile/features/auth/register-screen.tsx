@@ -1,5 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
+import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/brand-mark';
@@ -76,6 +77,43 @@ export function RegisterScreen() {
               {t('auth.licenseOptional')}
             </Text>
           </Pressable>
+          <Controller
+            control={register.form.control}
+            name="privacyAccepted"
+            render={({ field }) => (
+              <View className="gap-gutter-xs">
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: field.value === true }}
+                  onPress={() => field.onChange(field.value !== true)}
+                  className="flex-row items-start gap-gutter-md"
+                >
+                  <MaterialIcons
+                    name={
+                      field.value === true
+                        ? 'check-box'
+                        : 'check-box-outline-blank'
+                    }
+                    size={22}
+                    color="#FFAA00"
+                  />
+                  <Text className="flex-1 font-body text-body-md text-on-surface">
+                    {t('auth.privacyAccept')}
+                  </Text>
+                </Pressable>
+                <Pressable onPress={() => router.push('/privacy')}>
+                  <Text className="font-headline text-label-lg text-primary">
+                    {t('auth.privacyLink')}
+                  </Text>
+                </Pressable>
+                {errors.privacyAccepted ? (
+                  <Text className="font-body text-body-sm text-error">
+                    {t('auth.privacyRequired')}
+                  </Text>
+                ) : null}
+              </View>
+            )}
+          />
           <PrimaryButton
             label={t('auth.createAccount')}
             onPress={register.submit}

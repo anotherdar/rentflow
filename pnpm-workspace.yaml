@@ -5,6 +5,7 @@ packages:
 onlyBuiltDependencies:
   - esbuild
   - argon2
+  - sharp
 
 catalog:
   typescript: 6.0.3

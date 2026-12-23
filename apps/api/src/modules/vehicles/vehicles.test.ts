@@ -176,12 +176,10 @@ it('registers a vehicle from an image file and serves that url', async () => {
 
   const image = await app.inject({ method: 'GET', url: imageUrl });
   expect(image.statusCode).toBe(200);
-  expect(image.headers['content-type']).toContain('image/png');
+  expect(image.headers['content-type']).toContain('image/webp');
   expect(image.headers['cache-control']).toBe('public, max-age=86400');
-  expect(image.rawPayload.equals(tinyPng)).toBe(true);
+  expect(image.rawPayload.byteLength).toBeGreaterThan(0);
 
-  const replacement = Buffer.from(tinyPng);
-  replacement[0] = 1;
   const again = multipart([
     { name: 'licensePlate', value: 'file01' },
     { name: 'brand', value: 'Toyota' },
@@ -192,7 +190,7 @@ it('registers a vehicle from an image file and serves that url', async () => {
     { name: 'categoryId', value: categoryId },
     {
       name: 'image',
-      value: replacement,
+      value: tinyPng,
       filename: 'car.png',
       mime: 'image/png',
     },
@@ -212,7 +210,18 @@ it('registers a vehicle from an image file and serves that url', async () => {
 
   const next = await app.inject({ method: 'GET', url: nextUrl });
   expect(next.statusCode).toBe(200);
-  expect(next.rawPayload.equals(replacement)).toBe(true);
+  expect(next.headers['content-type']).toContain('image/webp');
+  expect(next.rawPayload.byteLength).toBeGreaterThan(0);
+
+  const storedId = created.json().id as string;
+  expect(await app.objectStore.get('vehicles', storedId)).not.toBeNull();
+  const removed = await app.inject({
+    method: 'DELETE',
+    url: `/api/v1/vehicles/${storedId}`,
+    headers: bearer(adminToken),
+  });
+  expect(removed.statusCode).toBe(204);
+  expect(await app.objectStore.get('vehicles', storedId)).toBeNull();
 });
 
 it('rejects a new inactive category and keeps one already assigned', async () => {

@@ -72,85 +72,89 @@ export function CategoriesPage() {
         placeholder={t('categories.searchPlaceholder')}
       />
       <PageScroll className="max-lg:pb-20">
-      <QueryBody
-        isLoading={categories.isLoading}
-        isError={categories.isError}
-        errorMessage={
-          categories.error ? errorMessage(categories.error) : undefined
-        }
-        isEmpty={!categories.isLoading && rows.length === 0}
-        loadingLabel={t('categories.loading')}
-        skeleton={<ListSkeleton label={t('categories.loading')} columns={5} />}
-        emptyTitle={
-          search ? t('categories.emptyMatchTitle') : t('categories.emptyTitle')
-        }
-        emptyDescription={
-          search ? t('categories.emptySearch') : t('categories.emptyDefault')
-        }
-        onRetry={() => void categories.refetch()}
-      >
-        <Panel>
-          <ResponsiveRecords
-            table={
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('categories.icon')}</TableHead>
-                    <TableHead>{t('categories.name')}</TableHead>
-                    <TableHead>{t('categories.descriptionColumn')}</TableHead>
-                    <TableHead>{t('categories.assigned')}</TableHead>
-                    <TableHead>{t('common.status')}</TableHead>
-                    <TableHead className="text-right">
-                      {t('common.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-surface-container-high">
-                  {rows.map((category) => (
-                    <CategoryRow
-                      key={category.id}
+        <QueryBody
+          isLoading={categories.isLoading}
+          isError={categories.isError}
+          errorMessage={
+            categories.error ? errorMessage(categories.error) : undefined
+          }
+          isEmpty={!categories.isLoading && rows.length === 0}
+          loadingLabel={t('categories.loading')}
+          skeleton={
+            <ListSkeleton label={t('categories.loading')} columns={5} />
+          }
+          emptyTitle={
+            search
+              ? t('categories.emptyMatchTitle')
+              : t('categories.emptyTitle')
+          }
+          emptyDescription={
+            search ? t('categories.emptySearch') : t('categories.emptyDefault')
+          }
+          onRetry={() => void categories.refetch()}
+        >
+          <Panel>
+            <ResponsiveRecords
+              table={
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>{t('categories.icon')}</TableHead>
+                      <TableHead>{t('categories.name')}</TableHead>
+                      <TableHead>{t('categories.descriptionColumn')}</TableHead>
+                      <TableHead>{t('categories.assigned')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
+                      <TableHead className="text-right">
+                        {t('common.actions')}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-surface-container-high">
+                    {rows.map((category) => (
+                      <CategoryRow
+                        key={category.id}
+                        category={category}
+                        onEdit={() => edit(category)}
+                        onDelete={() => requestDelete(category)}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
+              }
+              cards={rows.map((category) => (
+                <li
+                  key={category.id}
+                  className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
+                >
+                  <div className="flex items-start gap-gutter-md">
+                    <CategoryIcon inactive={category.status === 'INACTIVE'} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-headline text-title-md">
+                        {category.name}
+                      </p>
+                      <p className="font-body text-body-sm text-on-surface-variant">
+                        {category.description || t('categories.noDescription')}
+                      </p>
+                    </div>
+                    <StatusBadge status={category.status} />
+                  </div>
+                  <div className="flex items-center justify-between gap-gutter-md">
+                    <p className="font-body text-label-sm text-on-surface">
+                      {t('categories.vehicles', {
+                        count: category.vehicleCount,
+                      })}
+                    </p>
+                    <CategoryActions
                       category={category}
                       onEdit={() => edit(category)}
                       onDelete={() => requestDelete(category)}
                     />
-                  ))}
-                </TableBody>
-              </Table>
-            }
-            cards={rows.map((category) => (
-              <li
-                key={category.id}
-                className="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg"
-              >
-                <div className="flex items-start gap-gutter-md">
-                  <CategoryIcon inactive={category.status === 'INACTIVE'} />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-headline text-title-md">
-                      {category.name}
-                    </p>
-                    <p className="font-body text-body-sm text-on-surface-variant">
-                      {category.description || t('categories.noDescription')}
-                    </p>
                   </div>
-                  <StatusBadge status={category.status} />
-                </div>
-                <div className="flex items-center justify-between gap-gutter-md">
-                  <p className="font-body text-label-sm text-on-surface">
-                    {t('categories.vehicles', {
-                      count: category.vehicleCount,
-                    })}
-                  </p>
-                  <CategoryActions
-                    category={category}
-                    onEdit={() => edit(category)}
-                    onDelete={() => requestDelete(category)}
-                  />
-                </div>
-              </li>
-            ))}
-          />
-        </Panel>
-      </QueryBody>
+                </li>
+              ))}
+            />
+          </Panel>
+        </QueryBody>
       </PageScroll>
       <ConfirmDialog
         open={pendingDelete !== null}
@@ -323,7 +327,7 @@ function CategoryActions({
       </Button>
       {category.vehicleCount === 0 ? (
         <Button
-          variant="secondary"
+          variant="destructive"
           size="icon"
           aria-label={t('common.deleteNamed', { name: category.name })}
           onClick={onDelete}

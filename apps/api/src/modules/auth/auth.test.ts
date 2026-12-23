@@ -20,6 +20,7 @@ it('registers a client and never returns the password hash', async () => {
       email: 'Ada@RentFlow.local',
       password: 'password123',
       phone: '555-0100',
+      privacyAccepted: true,
       role: 'ADMIN',
     },
   });
@@ -42,6 +43,32 @@ it('registers a client and never returns the password hash', async () => {
     .limit(1);
   expect(stored?.passwordHash.startsWith('$argon2')).toBe(true);
   expect(stored?.passwordHash).not.toBe('password123');
+  expect(stored?.privacyAcceptedAt).toEqual(expect.any(String));
+});
+
+it('rejects register without privacy acceptance', async () => {
+  const missing = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    payload: {
+      fullName: 'Ada Client',
+      email: 'ada@rentflow.local',
+      password: 'password123',
+    },
+  });
+  expect(missing.statusCode).toBe(400);
+
+  const refused = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    payload: {
+      fullName: 'Ada Client',
+      email: 'ada@rentflow.local',
+      password: 'password123',
+      privacyAccepted: false,
+    },
+  });
+  expect(refused.statusCode).toBe(400);
 });
 
 it('rejects a duplicate email and invalid login', async () => {
@@ -58,6 +85,7 @@ it('rejects a duplicate email and invalid login', async () => {
       fullName: 'Ada',
       email: 'ada@rentflow.local',
       password: 'password123',
+      privacyAccepted: true,
     },
   });
   expect(duplicate.statusCode).toBe(409);

@@ -5,7 +5,6 @@ import {
   admin,
   approvedReservation,
   client,
-  contract,
   contractSummary,
 } from '@/test/fixtures.js';
 import { installFetch } from '@/test/mock-api.js';
@@ -25,8 +24,12 @@ it('inspects a contract and requests its PDF', async () => {
       body: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
     },
     {
+      match: (url) => url.endsWith('/contracts/contract-1/license'),
+      body: new Blob(['license'], { type: 'image/jpeg' }),
+    },
+    {
       match: (url) => url.endsWith('/contracts/contract-1'),
-      body: contract,
+      body: contractSummary,
     },
     {
       match: (url) => url.endsWith('/contracts'),
@@ -39,7 +42,7 @@ it('inspects a contract and requests its PDF', async () => {
   expect(
     await screen.findByAltText('Licencia de conducir'),
   ).toBeInTheDocument();
-  expect(screen.getByAltText('Firma del cliente')).toBeInTheDocument();
+  expect(screen.getByText('La firma está en el PDF.')).toBeInTheDocument();
   expect(screen.getAllByText('Jordan Cole').length).toBeGreaterThan(0);
   expect(screen.getAllByText(/Corolla/).length).toBeGreaterThan(0);
 

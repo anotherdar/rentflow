@@ -1,5 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
+import { Controller } from 'react-hook-form';
 import { Pressable, View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/brand-mark';
 import { PrimaryButton } from '@/components/primary-button';
@@ -87,6 +89,40 @@ export function AuthGateScreen() {
               <MaterialIcons name="file-upload" size={22} color="#ADABAA" />
             </Pressable>
           ) : null}
+          {mode.registering ? (
+            <Controller
+              control={register.form.control}
+              name="privacyAccepted"
+              render={({ field }) => (
+                <View className="gap-gutter-xs">
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: field.value === true }}
+                    onPress={() => field.onChange(field.value !== true)}
+                    className="flex-row items-start gap-gutter-md"
+                  >
+                    <MaterialIcons
+                      name={
+                        field.value === true
+                          ? 'check-box'
+                          : 'check-box-outline-blank'
+                      }
+                      size={22}
+                      color="#FFAA00"
+                    />
+                    <Text className="flex-1 font-body text-body-md text-on-surface">
+                      {t('auth.privacyAccept')}
+                    </Text>
+                  </Pressable>
+                  <Pressable onPress={() => router.push('/privacy')}>
+                    <Text className="font-headline text-label-lg text-primary">
+                      {t('auth.privacyLink')}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+            />
+          ) : null}
           <PrimaryButton
             label={
               mode.registering ? t('auth.createAccount') : t('auth.signIn')
@@ -95,6 +131,18 @@ export function AuthGateScreen() {
           />
         </View>
         <View className="items-center gap-gutter-sm border-t border-outline-variant pb-gutter-md pt-gutter-lg">
+          <View className="flex-row items-center gap-gutter-lg">
+            <Pressable onPress={() => router.push('/terms')}>
+              <Text className="font-headline text-label-lg text-primary">
+                {t('auth.terms')}
+              </Text>
+            </Pressable>
+            <Pressable onPress={() => router.push('/privacy')}>
+              <Text className="font-headline text-label-lg text-primary">
+                {t('auth.privacy')}
+              </Text>
+            </Pressable>
+          </View>
           <Text className="font-body text-body-md text-on-surface-variant">
             {mode.registering ? t('auth.hasAccount') : t('auth.newHere')}
           </Text>

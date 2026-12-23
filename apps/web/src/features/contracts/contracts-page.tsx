@@ -1,9 +1,10 @@
 import type {
-  Contract,
   ContractSummary,
   PublicUser,
   Reservation,
 } from '@rentflow/shared';
+import { useContractLicense } from '@rentflow/client';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { EmptyState, ErrorState } from '@/components/feedback.js';
@@ -31,7 +32,6 @@ import {
   formatMoney,
   shortId,
 } from '@/lib/format.js';
-import { mediaPreview } from '@/lib/media.js';
 import { useContractInspection } from './use-contract-inspection.js';
 import { useContractsPage } from './use-contracts-page.js';
 
@@ -56,125 +56,128 @@ export function ContractsPage() {
         description={t('contracts.description')}
       />
       <PageScroll>
-      {isLoading ? (
-        <ListSkeleton label={t('contracts.loading')} columns={5} />
-      ) : null}
-      {error ? (
-        <ErrorState message={errorMessage(error)} onRetry={refetch} />
-      ) : null}
-      {!isLoading && !error && rows.length === 0 ? (
-        <EmptyState
-          title={t('contracts.emptyTitle')}
-          description={t('contracts.emptyDescription')}
-        />
-      ) : null}
-      {!isLoading && !error && rows.length > 0 ? (
-        <div className="grid items-start gap-gutter-xl xl:grid-cols-12">
-          <Panel className="xl:col-span-7">
-            <ResponsiveRecords
-              table={
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('contracts.id')}</TableHead>
-                      <TableHead>{t('common.client')}</TableHead>
-                      <TableHead>{t('common.vehicle')}</TableHead>
-                      <TableHead>{t('contracts.signedDate')}</TableHead>
-                      <TableHead>{t('common.status')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody className="divide-y divide-surface-container-high">
-                    {rows.map((contract) => {
-                      const reservation = reservationById.get(
-                        contract.reservationId,
-                      );
-                      const client = reservation
-                        ? userById.get(reservation.userId)
-                        : undefined;
-                      const selected = contract.id === activeId;
-                      return (
-                        <TableRow
-                          key={contract.id}
-                          className={
-                            selected ? 'bg-surface-container-high' : undefined
-                          }
-                        >
-                          <TableCell>
-                            <button
-                              type="button"
-                              className="font-mono text-mono-md text-primary tabular-nums"
-                              onClick={() => setSelectedId(contract.id)}
-                            >
-                              {shortId(contract.id)}
-                            </button>
-                          </TableCell>
-                          <TableCell className="font-headline text-title-md">
+        {isLoading ? (
+          <ListSkeleton label={t('contracts.loading')} columns={5} />
+        ) : null}
+        {error ? (
+          <ErrorState message={errorMessage(error)} onRetry={refetch} />
+        ) : null}
+        {!isLoading && !error && rows.length === 0 ? (
+          <EmptyState
+            title={t('contracts.emptyTitle')}
+            description={t('contracts.emptyDescription')}
+          />
+        ) : null}
+        {!isLoading && !error && rows.length > 0 ? (
+          <div className="grid items-start gap-gutter-xl xl:grid-cols-12">
+            <Panel className="xl:col-span-7">
+              <ResponsiveRecords
+                table={
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t('contracts.id')}</TableHead>
+                        <TableHead>{t('common.client')}</TableHead>
+                        <TableHead>{t('common.vehicle')}</TableHead>
+                        <TableHead>{t('contracts.signedDate')}</TableHead>
+                        <TableHead>{t('common.status')}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="divide-y divide-surface-container-high">
+                      {rows.map((contract) => {
+                        const reservation = reservationById.get(
+                          contract.reservationId,
+                        );
+                        const client = reservation
+                          ? userById.get(reservation.userId)
+                          : undefined;
+                        const selected = contract.id === activeId;
+                        return (
+                          <TableRow
+                            key={contract.id}
+                            className={
+                              selected ? 'bg-surface-container-high' : undefined
+                            }
+                          >
+                            <TableCell>
+                              <button
+                                type="button"
+                                className="font-mono text-mono-md text-primary tabular-nums"
+                                onClick={() => setSelectedId(contract.id)}
+                              >
+                                {shortId(contract.id)}
+                              </button>
+                            </TableCell>
+                            <TableCell className="font-headline text-title-md">
+                              {client?.fullName ?? t('common.unknownClient')}
+                            </TableCell>
+                            <TableCell className="text-on-surface-variant">
+                              {reservation
+                                ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
+                                : t('common.unknownVehicle')}
+                            </TableCell>
+                            <TableCell className="tabular-nums text-on-surface-variant">
+                              {formatDate(contract.signedAt)}
+                            </TableCell>
+                            <TableCell>
+                              <StatusBadge status="SIGNED" />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                }
+                cards={rows.map((contract) => {
+                  const reservation = reservationById.get(
+                    contract.reservationId,
+                  );
+                  const client = reservation
+                    ? userById.get(reservation.userId)
+                    : undefined;
+                  const selected = contract.id === activeId;
+                  return (
+                    <li key={contract.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(contract.id)}
+                        className={
+                          selected
+                            ? 'flex w-full flex-col gap-gutter-sm bg-surface-container-high px-gutter-lg py-gutter-lg text-left'
+                            : 'flex w-full flex-col gap-gutter-sm px-gutter-lg py-gutter-lg text-left'
+                        }
+                      >
+                        <div className="flex items-start justify-between gap-gutter-md">
+                          <p className="min-w-0 font-headline text-title-md">
                             {client?.fullName ?? t('common.unknownClient')}
-                          </TableCell>
-                          <TableCell className="text-on-surface-variant">
-                            {reservation
-                              ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
-                              : t('common.unknownVehicle')}
-                          </TableCell>
-                          <TableCell className="tabular-nums text-on-surface-variant">
-                            {formatDate(contract.signedAt)}
-                          </TableCell>
-                          <TableCell>
-                            <StatusBadge status="SIGNED" />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              }
-              cards={rows.map((contract) => {
-                const reservation = reservationById.get(contract.reservationId);
-                const client = reservation
-                  ? userById.get(reservation.userId)
-                  : undefined;
-                const selected = contract.id === activeId;
-                return (
-                  <li key={contract.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(contract.id)}
-                      className={
-                        selected
-                          ? 'flex w-full flex-col gap-gutter-sm bg-surface-container-high px-gutter-lg py-gutter-lg text-left'
-                          : 'flex w-full flex-col gap-gutter-sm px-gutter-lg py-gutter-lg text-left'
-                      }
-                    >
-                      <div className="flex items-start justify-between gap-gutter-md">
-                        <p className="min-w-0 font-headline text-title-md">
-                          {client?.fullName ?? t('common.unknownClient')}
+                          </p>
+                          <StatusBadge status="SIGNED" />
+                        </div>
+                        <p className="font-body text-body-md text-on-surface-variant">
+                          {reservation
+                            ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
+                            : t('common.unknownVehicle')}
                         </p>
-                        <StatusBadge status="SIGNED" />
-                      </div>
-                      <p className="font-body text-body-md text-on-surface-variant">
-                        {reservation
-                          ? `${reservation.vehicle.brand} ${reservation.vehicle.model}`
-                          : t('common.unknownVehicle')}
-                      </p>
-                      <p className="font-mono text-mono-md text-primary tabular-nums">
-                        {shortId(contract.id)} · {formatDate(contract.signedAt)}
-                      </p>
-                    </button>
-                  </li>
-                );
-              })}
-            />
-          </Panel>
-          {activeId ? (
-            <Inspection
-              contractId={activeId}
-              summary={active.summary}
-              reservation={active.reservation}
-              client={active.client}
-            />
-          ) : null}
-        </div>
-      ) : null}
+                        <p className="font-mono text-mono-md text-primary tabular-nums">
+                          {shortId(contract.id)} ·{' '}
+                          {formatDate(contract.signedAt)}
+                        </p>
+                      </button>
+                    </li>
+                  );
+                })}
+              />
+            </Panel>
+            {activeId ? (
+              <Inspection
+                contractId={activeId}
+                summary={active.summary}
+                reservation={active.reservation}
+                client={active.client}
+              />
+            ) : null}
+          </div>
+        ) : null}
       </PageScroll>
     </PageFrame>
   );
@@ -250,13 +253,23 @@ function ContractPreview({
   reservation,
   client,
 }: {
-  contract: Contract;
+  contract: ContractSummary;
   reservation?: Reservation;
   client?: PublicUser;
 }) {
   const { t } = useTranslation();
-  const license = mediaPreview(contract.driverLicenseBase64);
-  const signature = mediaPreview(contract.signatureBase64);
+  const license = useContractLicense(contract.id);
+  const [src, setSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!license.data) {
+      setSrc(null);
+      return;
+    }
+    const url = URL.createObjectURL(license.data);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [license.data]);
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -288,58 +301,41 @@ function ContractPreview({
           <StatusBadge status={reservation.status} />
         </div>
       ) : null}
-      <Preview
-        label={t('contracts.license')}
-        media={license}
-        alt={t('contracts.license')}
-      />
-      <Preview
-        label={t('contracts.signature')}
-        media={signature}
-        alt={t('contracts.signature')}
-        signature
-      />
-    </div>
-  );
-}
-
-function Preview({
-  label,
-  media,
-  alt,
-  signature = false,
-}: {
-  label: string;
-  media: ReturnType<typeof mediaPreview>;
-  alt: string;
-  signature?: boolean;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-col gap-gutter-xs">
-      <span className="font-body text-label-md text-on-surface-variant">
-        {label}
-      </span>
-      {media.kind === 'pdf' ? (
-        <a
-          href={media.src}
-          target="_blank"
-          rel="noreferrer"
-          className="font-body text-body-md text-primary"
-        >
-          {t('contracts.openPdf', { label })}
-        </a>
-      ) : (
-        <img
-          src={media.src}
-          alt={alt}
-          className={
-            signature
-              ? 'h-32 w-full rounded border border-surface-container-high bg-signature-canvas object-contain p-gutter-md'
-              : 'max-h-48 w-full rounded border border-surface-container-high bg-surface object-contain'
-          }
-        />
-      )}
+      <div className="flex flex-col gap-gutter-xs">
+        <span className="font-body text-label-md text-on-surface-variant">
+          {t('contracts.license')}
+        </span>
+        {license.isLoading ? (
+          <p className="font-body text-body-md text-on-surface-variant">
+            {t('contracts.loadingDetail')}
+          </p>
+        ) : null}
+        {license.error || (!license.isLoading && !src) ? (
+          <p className="font-body text-body-md text-on-surface-variant">
+            {t('contracts.licenseGone')}
+          </p>
+        ) : null}
+        {src && license.data?.type === 'application/pdf' ? (
+          <a
+            href={src}
+            target="_blank"
+            rel="noreferrer"
+            className="font-body text-body-md text-primary"
+          >
+            {t('contracts.openPdf', { label: t('contracts.license') })}
+          </a>
+        ) : null}
+        {src && license.data?.type !== 'application/pdf' ? (
+          <img
+            src={src}
+            alt={t('contracts.license')}
+            className="max-h-48 w-full rounded border border-surface-container-high bg-surface object-contain"
+          />
+        ) : null}
+      </div>
+      <p className="font-body text-body-md text-on-surface-variant">
+        {t('contracts.signatureOnPdf')}
+      </p>
     </div>
   );
 }

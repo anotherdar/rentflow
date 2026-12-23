@@ -13,6 +13,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SignatureInkHandle } from 'react-native-signature-ink';
 import { notify } from '@/components/toaster';
+import { licensePickerOptions, prepareLicensePhoto } from '@/lib/license-photo';
 import { useLocale } from '@/lib/store/session';
 
 function formatRange(start: string, end: string, language: string) {
@@ -38,13 +39,6 @@ function signMessage(error: Error, t: (key: string) => string) {
   if (error.code === 'CONTRACT_EXISTS') return t('contract.exists');
   if (error.code === 'VALIDATION_ERROR') return t('contract.invalidUpload');
   return t('contract.signFailed');
-}
-
-function licenseName(asset: ImagePicker.ImagePickerAsset) {
-  if (asset.fileName) return asset.fileName;
-  if (asset.mimeType === 'image/png') return 'license.png';
-  if (asset.mimeType === 'image/webp') return 'license.webp';
-  return 'license.jpg';
 }
 
 export function useContractSign(reservationId: string | undefined) {
@@ -100,18 +94,16 @@ export function useContractSign(reservationId: string | undefined) {
     }
     const result =
       source === 'camera'
-        ? await ImagePicker.launchCameraAsync({
-            mediaTypes: ['images'],
-            quality: 0.85,
-          })
-        : await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images'],
-            quality: 0.85,
-          });
+        ? await ImagePicker.launchCameraAsync(licensePickerOptions)
+        : await ImagePicker.launchImageLibraryAsync(licensePickerOptions);
     if (result.canceled || !result.assets[0]) return;
-    const asset = result.assets[0];
-    setLicense(new ExpoFile(asset.uri));
-    setLicenseLabel(licenseName(asset));
+    try {
+      const uri = await prepareLicensePhoto(result.assets[0]);
+      setLicense(new ExpoFile(uri));
+      setLicenseLabel('license.jpg');
+    } catch {
+      notify.error(t('contract.invalidUpload'));
+    }
   }
 
   return {

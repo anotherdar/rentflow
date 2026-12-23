@@ -52,6 +52,7 @@ it('posts register without a bearer token', async () => {
     email: 'a@b.c',
     password: 'secret',
     phone: '555-0100',
+    privacyAccepted: true,
   });
   expect(calls[0]?.url).toBe('http://localhost:3001/api/v1/auth/register');
   expect(calls[0]?.init?.method).toBe('POST');
@@ -61,6 +62,7 @@ it('posts register without a bearer token', async () => {
       email: 'a@b.c',
       password: 'secret',
       phone: '555-0100',
+      privacyAccepted: true,
     }),
   );
   const headers = calls[0]?.init?.headers as Headers;

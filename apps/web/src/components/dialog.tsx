@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button.js';
 import {
   DialogClose,
   DialogContent,
@@ -58,7 +59,7 @@ export function Dialog({
           </div>
           <DialogClose
             aria-label={t('common.close')}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high"
+            render={<Button variant="secondary" size="icon-lg" />}
           >
             <X className="size-5" />
           </DialogClose>
