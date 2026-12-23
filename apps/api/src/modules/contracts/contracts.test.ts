@@ -376,6 +376,7 @@ it('marks the vehicle RENTED and blocks new reservations after signing', async (
   const vehicle = await app.inject({
     method: 'GET',
     url: `/api/v1/vehicles/${vehicleId}`,
+    headers: bearer(adminToken),
   });
   expect(vehicle.json().status).toBe('RENTED');
 

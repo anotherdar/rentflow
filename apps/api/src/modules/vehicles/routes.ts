@@ -1,4 +1,4 @@
-import type { Static } from '@sinclair/typebox';
+import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import {
   currencies,
@@ -13,12 +13,13 @@ import {
   removeStoredImage,
   writeStoredImage,
 } from '../media/storage.js';
-import { requireRoles } from '../../plugins/auth.js';
+import { authenticateOptional, requireRoles } from '../../plugins/auth.js';
 import { listBody, readPage } from '../../pagination.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
   CreateVehicleBodySchema,
   UpdateVehicleBodySchema,
+  PublicVehicleSchema,
   VehicleCatalogPageSchema,
   VehicleCatalogQuerySchema,
   VehicleListQuerySchema,
@@ -130,13 +131,28 @@ export function registerVehicleRoutes(app: AppInstance): void {
   app.get(
     '/vehicles/:id',
     {
+      preHandler: authenticateOptional,
       schema: {
         tags: ['vehicles'],
         params: IdParamsSchema,
-        response: { 200: VehicleSchema },
+        response: {
+          200: Type.Union([VehicleSchema, PublicVehicleSchema]),
+        },
       },
     },
-    async (request) => getVehicle(app.db, request.params.id),
+    async (request) => {
+      const vehicle = await getVehicle(app.db, request.params.id);
+      if (!request.headers.authorization) {
+        return {
+          id: vehicle.id,
+          brand: vehicle.brand,
+          model: vehicle.model,
+          year: vehicle.year,
+          imageUrl: vehicle.imageUrl,
+        };
+      }
+      return vehicle;
+    },
   );
 
   app.post(

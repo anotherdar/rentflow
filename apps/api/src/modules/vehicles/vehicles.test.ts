@@ -114,6 +114,50 @@ it('lets an admin manage vehicles and keeps the catalog public', async () => {
   expect(missing.statusCode).toBe(404);
 });
 
+it('returns id, brand, model, year, and imageUrl when GET /vehicles/:id has no token', async () => {
+  const created = await app.inject({
+    method: 'POST',
+    url: '/api/v1/vehicles',
+    headers: bearer(adminToken),
+    payload: vehicleBody({ licensePlate: 'pub001' }),
+  });
+  expect(created.statusCode).toBe(201);
+  const id = created.json().id as string;
+
+  const anonymous = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/${id}`,
+  });
+  expect(anonymous.statusCode).toBe(200);
+  expect(anonymous.json()).toEqual({
+    id,
+    brand: 'Toyota',
+    model: 'Corolla',
+    year: 2024,
+    imageUrl: null,
+  });
+
+  const clientToken = await login(app, 'client@rentflow.local', 'password123');
+  const signedIn = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/${id}`,
+    headers: bearer(clientToken),
+  });
+  expect(signedIn.statusCode).toBe(200);
+  expect(signedIn.json()).toMatchObject({
+    id,
+    licensePlate: 'PUB001',
+    brand: 'Toyota',
+  });
+
+  const stale = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicles/${id}`,
+    headers: bearer('not-a-token'),
+  });
+  expect(stale.statusCode).toBe(401);
+});
+
 it('stores DOP or USD on the vehicle and returns it', async () => {
   const created = await app.inject({
     method: 'POST',

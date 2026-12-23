@@ -41,6 +41,14 @@ export async function authenticate(
   request.user = { sub: user.id, role: user.role, tv: user.tokenVersion };
 }
 
+export async function authenticateOptional(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  if (!request.headers.authorization) return;
+  await authenticate(request, reply);
+}
+
 export function requireRoles(...roles: UserRole[]) {
   return async function authorize(
     request: FastifyRequest,

@@ -20,6 +20,8 @@ export const users = pgTable(
     documentUrl: text('document_url'),
     privacyAcceptedAt: text('privacy_accepted_at'),
     tokenVersion: integer('token_version').notNull().default(0),
+    failedLoginCount: integer('failed_login_count').notNull().default(0),
+    lockedUntil: text('locked_until'),
     createdAt: text('created_at').notNull(),
   },
   (table) => [
@@ -27,6 +29,10 @@ export const users = pgTable(
     check('users_role_check', sql`${table.role} IN ('CLIENT', 'ADMIN')`),
     check('users_full_name_check', sql`length(trim(${table.fullName})) > 0`),
     check('users_password_hash_check', sql`length(${table.passwordHash}) > 0`),
+    check(
+      'users_failed_login_count_check',
+      sql`${table.failedLoginCount} >= 0`,
+    ),
   ],
 );
 

@@ -39,7 +39,7 @@ packages/config    Shared TypeScript configuration
 
 Diagrams (system, schema, API edge, web, mobile) live in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-The API is the only writer. The web app is the admin back office (`ADMIN` only). A `CLIENT` who signs in sees a blocked screen and can log out. The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, upload a license, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Register requires the privacy notice. Settings open the public web `/terms` and `/privacy` pages in a WebView, can close the account, log out through the API, and keep language local. Postgres and private file buckets live on Supabase.
+The API is the only writer. The web app is the admin back office (`ADMIN` only). A `CLIENT` who signs in sees a blocked screen and can log out. The Expo app is the client for iOS and Android. Both clients call the API through `@rentflow/client`. Domain rules live in `@rentflow/shared`. HTTP calls, query keys, and React Query hooks live in `@rentflow/client`. Each app passes its base URL, access token, and 401 handler. Login and register store the access token. Explore reads the public vehicle catalog. Profile reads the current user, can edit the name, and change the password. Clients create reservations, then contracts list signed rows, open PDFs, and sign approved ones. Signing shows rental terms from `GET /rental-terms` (admins edit them on web Settings). Register requires the privacy notice. Settings open the public web `/terms` and `/privacy` pages in a WebView, can close the account, log out through the API, and keep language local. Postgres and private file buckets live on Supabase.
 
 Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`. The API stores the object and returns its own URL (`/api/v1/.../image`, `/document`, or `/pdf`).
 
@@ -61,11 +61,11 @@ CORS, rate limits, and response headers run before the route handler. `/health` 
 
 Helmet sets `nosniff`, `X-Frame-Options: DENY`, and `Cross-Origin-Resource-Policy: cross-origin`. Content-Security-Policy stays off while Swagger is enabled.
 
-Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_MAX=10`.
+Defaults: `RATE_LIMIT_MAX=100`, `RATE_LIMIT_WINDOW_MS=60000`, `AUTH_RATE_LIMIT_MAX=10`. Five failed logins lock that account for 15 minutes. Locked login still returns `401 INVALID_CREDENTIALS`.
 
 A protected route checks the bearer JWT, loads the user, and rejects a missing, closed, or stale `tokenVersion` with `401`. Role comes from the database. The wrong role is `403`. A client reading another user's reservation or contract gets `404`. `POST /auth/logout` bumps `tokenVersion`. Password change does the same and returns a new access token. Production refuses a short or placeholder `JWT_SECRET` and refuses `SEED_ON_START=true`.
 
-Public reads: `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. `GET /vehicles` is admin only. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name. Stored vehicle photos cache for one day; a new upload changes the `imageUrl` query so clients fetch the replacement. License documents and contract PDFs are not cached.
+Public reads: `GET /vehicles/catalog`, `GET /vehicles/:id`, `GET /vehicles/:id/image`, `GET /vehicle-categories/active`. `GET /vehicles` is admin only. Unauthenticated `GET /vehicles/:id` returns only `{ id, brand, model, year, imageUrl }`. A signed-in client or admin gets the full vehicle. Catalog pages available vehicles (`page`, `pageSize` default 20, max 100) and searches brand, model, or category name. Stored vehicle photos cache for one day; a new upload changes the `imageUrl` query so clients fetch the replacement. License documents and contract PDFs are not cached.
 
 Uploads stay capped at 10MB. The API detects the real image type, rejects HEIC, and stores compressed bytes: vehicle photos as WebP (long side 1280), licenses as JPEG (long side 1600), signatures as PNG or JPEG fitted to the PDF box. PDF licenses are parsed and rewritten before storage. Deleting a vehicle also removes its stored photo.
 
@@ -74,10 +74,10 @@ Users, vehicles, categories, reservations, and contracts lists return the full a
 | Area         | Who                                                  | Routes                                                                                                       |
 | ------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Auth         | public / signed in                                   | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`                                               |
-| Profile      | signed in                                            | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, `DELETE /users/me`             |
+| Profile      | signed in                                            | `GET/PATCH /users/me`, `PATCH /users/me/password`, `DELETE /users/me`                                       |
 | Users        | `ADMIN`                                              | `GET/POST /users`, `GET/PATCH/DELETE /users/:id`, `GET /users/:id/document`                                  |
 | Categories   | `ADMIN`                                              | `GET/POST /vehicle-categories`, `PATCH/DELETE /vehicle-categories/:id`                                       |
-| Fleet        | `ADMIN` list and writes; public catalog/get/image    | `GET/POST /vehicles`, `PATCH/DELETE /vehicles/:id`                                                           |
+| Fleet        | `ADMIN` list and writes; public catalog/image; get is public teaser or full when signed in | `GET/POST /vehicles`, `PATCH/DELETE /vehicles/:id` |
 | Reservations | `CLIENT` creates; both list and get; `ADMIN` decides | `POST/GET /reservations`, `GET /reservations/:id`, `POST .../approve`, `POST .../reject`, `PATCH .../status` |
 | Contracts    | `CLIENT` signs; both read                            | `POST/GET /contracts`, `GET /contracts/:id`, `GET /contracts/:id/pdf`, `GET /contracts/:id/license`          |
 | Rental terms | signed in reads; `ADMIN` updates                     | `GET/PATCH /rental-terms`                                                                                    |
@@ -163,7 +163,7 @@ Environment templates live in each app as `.env.example`. Do not commit real `.e
 `docker-compose.yml` builds two images from the root `Dockerfile`. The mobile app is not included.
 
 - `api` installs the workspace, builds `@rentflow/shared`, `@rentflow/database`, and `@rentflow/api`, then runs `node dist/server.js` on port 3001. The same stage also builds `@rentflow/client` before the web app. Compose passes `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET`, and `CORS_ORIGIN` from your shell. Seed locally with `pnpm db:seed`; Compose does not seed on start. The API image sets `MALLOC_ARENA_MAX=2` before Node starts.
-- `web` builds `@rentflow/web` with `VITE_API_URL=http://localhost:3001` and nginx 1.30.8 serves `apps/web/dist`. That is the stable release with the CVE-2026-132779 fix. Routes that are not files fall back to `index.html`, without `alias`. The browser calls the API on the host, so that URL stays `http://localhost:3001`.
+- `web` builds `@rentflow/web` with `VITE_API_URL=http://localhost:3001` and nginx 1.30.8 serves `apps/web/dist`. That is the stable release with the CVE-2026-132779 fix. Routes that are not files fall back to `index.html`, without `alias`. The browser calls the API on the host, so that URL stays `http://localhost:3001`. Nginx CSP allows that API origin for `connect-src` and `img-src`.
 
 ```sh
 docker compose up --build

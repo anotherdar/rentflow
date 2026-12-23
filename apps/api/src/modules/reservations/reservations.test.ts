@@ -352,6 +352,7 @@ it('sets the vehicle to INSPECTION when an active rental is completed', async ()
   const vehicle = await app.inject({
     method: 'GET',
     url: `/api/v1/vehicles/${vehicleId}`,
+    headers: bearer(adminToken),
   });
   expect(vehicle.json().status).toBe('INSPECTION');
 });
@@ -387,6 +388,7 @@ it('returns the vehicle to AVAILABLE when a signed rental is cancelled before ac
   const vehicle = await app.inject({
     method: 'GET',
     url: `/api/v1/vehicles/${vehicleId}`,
+    headers: bearer(adminToken),
   });
   expect(vehicle.json().status).toBe('AVAILABLE');
 });

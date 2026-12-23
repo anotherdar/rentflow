@@ -295,9 +295,9 @@ flowchart LR
   public["No token"] --> health["GET /health"]
   public --> docs["GET /docs when enabled"]
   public --> authn["POST /auth/register<br/>POST /auth/login"]
-  public --> fleetRead["GET /vehicles/:id<br/>GET /vehicles/:id/image"]
+  public --> fleetRead["GET /vehicles/:id image only<br/>GET /vehicles/:id/image"]
   admin --> fleetList["GET /vehicles"]
-  token["Any valid token"] --> me["GET and PATCH /users/me<br/>PATCH /users/me/password<br/>POST /users/me/document"]
+  token["Any valid token"] --> me["GET and PATCH /users/me<br/>PATCH /users/me/password"]
   client["CLIENT"] --> book["POST /reservations<br/>POST /contracts"]
   both["CLIENT or ADMIN"] --> readOwn["GET reservations and contracts<br/>client is scoped to self"]
   admin["ADMIN"] --> manage["Users, categories, fleet writes,<br/>approve, reject, status"]
@@ -632,24 +632,14 @@ flowchart TD
   query["GET /vehicles?status="] --> filter["AVAILABLE, RENTED, or MAINTENANCE<br/>omit status to return all"]
 ```
 
-`POST /users/me/document` (field `document`) sets `documentUrl` to `/api/v1/users/:id/document`. `GET /users/:id/document` returns the file to that user or an admin. Anyone else, or a user with no document, gets `404`.
+`GET /users/:id/document` returns the profile license copy to that user or an admin. Anyone else, or a user with no document, gets `404`. The copy is written when a contract is signed.
 
-Admin user create and update accept JSON or multipart. Multipart update treats a blank `password` as “keep the current hash”. JSON update omits `password` to keep it.
+Admin user create and update accept JSON. Update omits `password` to keep the current hash.
 
 ```mermaid
 flowchart TD
-  write["ADMIN POST or PATCH /users"] --> shape{"Content type"}
-  shape -->|JSON| json["CreateUser or UpdateUser schema"]
-  shape -->|multipart| form["fullName, email, password, phone, role<br/>optional document file"]
-  form --> blank{"PATCH and password blank?"}
-  blank -->|yes| keep["Keep the current hash"]
-  blank -->|no| hash["Argon2id the new password"]
+  write["ADMIN POST or PATCH /users"] --> json["CreateUser or UpdateUser schema"]
   json --> save["Save user"]
-  keep --> save
-  hash --> save
-  form --> file{"document file sent?"}
-  file -->|yes| store["Bucket documents, key = user id"]
-  store --> save
 ```
 
 ## Endpoints
@@ -674,6 +664,7 @@ flowchart TD
 flowchart LR
   register["POST /auth/register<br/>fullName, email, password, phone?, privacyAccepted"] --> created["201 accessToken, user"]
   login["POST /auth/login<br/>email, password"] --> session["200 accessToken, user"]
+  login -->|"5 failures"| locked["401 for 15 min"]
 ```
 
 ### Users
@@ -683,7 +674,6 @@ flowchart TD
   any["Any valid token"] --> me["GET /users/me → 200 PublicUser"]
   any --> patchMe["PATCH /users/me fullName → 200"]
   any --> password["PATCH /users/me/password → 204"]
-  any --> upload["POST /users/me/document → 200"]
   clientClose["CLIENT"] --> closeMe["DELETE /users/me → 204 or 409 ACCOUNT_IN_USE"]
   owner["Owner or ADMIN"] --> document["GET /users/:id/document → bytes or 404"]
   admin["ADMIN"] --> list["GET /users → 200 PublicUser array"]
@@ -693,7 +683,7 @@ flowchart TD
   admin --> remove["DELETE /users/:id → 204"]
 ```
 
-Admin create body: `{ fullName, email, password, phone?, role }` where `role` is `CLIENT` or `ADMIN`. `phone` may be a string or `null`. Admin patch fields are all optional. Multipart uses the same names plus optional `document`.
+Admin create body: `{ fullName, email, password, phone?, role }` where `role` is `CLIENT` or `ADMIN`. `phone` may be a string or `null`. Admin patch fields are all optional.
 
 ### Categories
 
@@ -711,7 +701,8 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  public["No token"] --> one["GET /vehicles/:id → 200"]
+  public["No token"] --> one["GET /vehicles/:id → 200 { id, brand, model, year, imageUrl }"]
+  token["Valid token"] --> full["GET /vehicles/:id → 200 full vehicle"]
   public --> image["GET /vehicles/:id/image → bytes or 404"]
   admin["ADMIN"] --> list["GET /vehicles → 200<br/>optional status"]
   admin --> create["POST /vehicles → 201"]

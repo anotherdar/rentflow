@@ -79,4 +79,12 @@ export const VehicleCatalogPageSchema = Type.Object({
   total: Type.Integer({ minimum: 0 }),
 });
 
+export const PublicVehicleSchema = Type.Object({
+  id: Type.String(),
+  brand: Type.String(),
+  model: Type.String(),
+  year: Type.Integer(),
+  imageUrl: Type.Union([Type.String(), Type.Null()]),
+});
+
 export { VehicleSchema };

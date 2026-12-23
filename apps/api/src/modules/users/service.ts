@@ -174,6 +174,9 @@ export async function updateManagedUser(
         passwordHash,
         documentUrl,
         ...(revoke ? { tokenVersion: sql`${users.tokenVersion} + 1` } : {}),
+        ...(patch.password !== undefined
+          ? { failedLoginCount: 0, lockedUntil: null }
+          : {}),
       })
       .where(eq(users.id, id))
       .returning();

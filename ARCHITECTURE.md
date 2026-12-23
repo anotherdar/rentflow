@@ -84,6 +84,9 @@ erDiagram
     text phone
     text document_url
     text privacy_accepted_at
+    int token_version
+    int failed_login_count
+    text locked_until
     text created_at
   }
 
@@ -178,6 +181,7 @@ flowchart TD
   Request["Request from the connection IP"] --> Route{"Route"}
   Route -->|"GET /health"| Skip["Not counted"]
   Route -->|"POST /auth/login or /auth/register"| Auth["10 per minute each"]
+  Auth -->|"5 failed logins"| Lock["account locked 15 min"]
   Route -->|other routes| Global["100 per minute, shared"]
   Auth -->|over cap| Limited["429 RATE_LIMITED"]
   Global -->|over cap| Limited
@@ -192,11 +196,15 @@ flowchart TD
   Path -->|"/docs, local only"| Docs["Swagger"]
   Path -->|"/api/v1"| Gate{"JWT required?"}
   Gate -->|no| Handler["Route handler"]
-  Gate -->|yes|   Verify["Verify bearer token"]
+  Gate -->|"GET /vehicles/:id"| Optional{"Authorization header?"}
+  Optional -->|no| Handler
+  Optional -->|yes| Verify["Verify bearer token"]
+  Gate -->|yes| Verify
   Verify -->|invalid| Denied["401"]
   Verify --> Live["Load user and tokenVersion"]
   Live -->|missing or stale| Denied
-  Live --> Role{"Role allowed?"}
+  Live -->|"optional get"| Handler
+  Live -->|required| Role{"Role allowed?"}
   Role -->|no| Forbidden["403"]
   Role -->|yes| Handler
   Handler --> Postgres["Postgres"]
@@ -208,12 +216,12 @@ flowchart TD
 
 ## Module pattern
 
-Each domain under `apps/api/src/modules/<name>/` uses `routes.ts` + `service.ts` + `schemas.ts`. Routes call `requireRoles`, validate with TypeBox, and delegate to the service. Lists use `readPage` / `listBody` from `apps/api/src/pagination.ts`.
+Each domain under `apps/api/src/modules/<name>/` uses `routes.ts` + `service.ts` + `schemas.ts`. Routes call `requireRoles` or `authenticateOptional`, validate with TypeBox, and delegate to the service. Lists use `readPage` / `listBody` from `apps/api/src/pagination.ts`.
 
 ```mermaid
 flowchart LR
   req[HTTP request] --> route[routes.ts]
-  route --> auth["requireRoles / JWT"]
+  route --> auth["requireRoles / optional JWT"]
   auth --> schema[TypeBox schema]
   schema --> service[service.ts]
   service --> db["@rentflow/database"]
@@ -229,14 +237,14 @@ flowchart LR
 | Area         | Paths (under `/api/v1`)                                                                           | Access                                            |
 | ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Auth         | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`                                    | Public login/register; logout signed in           |
-| Users        | `GET/PATCH /users/me`, `PATCH /users/me/password`, `POST /users/me/document`, admin CRUD `/users` | Signed in / `ADMIN`                               |
+| Users        | `GET/PATCH /users/me`, `PATCH /users/me/password`, `GET /users/:id/document`, admin CRUD `/users` | Signed in / `ADMIN`                               |
 | Categories   | `GET /vehicle-categories/active`, admin CRUD `/vehicle-categories`                                | Public active list; writes `ADMIN`                |
-| Vehicles     | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE`                     | List and writes `ADMIN`; catalog/get/image public |
+| Vehicles     | `GET /vehicles`, `/catalog`, `/:id`, `/:id/image`; writes `POST/PATCH/DELETE`                     | List and writes `ADMIN`; catalog/image public; get is `{ id, brand, model, year, imageUrl }` without a token |
 | Reservations | `POST /reservations`, list/get, `approve`, `reject`, `PATCH .../status`                           | `CLIENT` create; both read; `ADMIN` decide        |
 | Contracts    | `POST /contracts`, list/get, `GET .../pdf`                                                        | `CLIENT` sign; both read                          |
 | Rental terms | `GET /rental-terms`, `PATCH /rental-terms`                                                        | Signed in get; `ADMIN` patch                      |
 
-Public catalog reads do not need a token. Wrong role is `403`. A client reading another user's reservation or contract gets `404`. Production refuses blank or `*` `CORS_ORIGIN`.
+Public catalog reads do not need a token. Unauthenticated `GET /vehicles/:id` returns only `{ id, brand, model, year, imageUrl }`. Wrong role is `403`. A client reading another user's reservation or contract gets `404`. Production refuses blank or `*` `CORS_ORIGIN`.
 
 ## Auth
 
@@ -248,7 +256,11 @@ sequenceDiagram
 
   C->>A: POST /auth/login or /auth/register
   A->>DB: verify or create user
-  A-->>C: { accessToken, user }
+  alt 5 failed logins or lock still active
+    A-->>C: 401 INVALID_CREDENTIALS
+  else ok
+    A-->>C: { accessToken, user }
+  end
   C->>A: Authorization Bearer accessToken
   A->>A: JWT, live user, tokenVersion, requireRoles
   alt role ok
@@ -307,7 +319,7 @@ Held license: `GET /contracts/:id/license` streams `licenses/{contractId}` to th
 
 ## Stored files
 
-Uploads stay capped at 10MB. The API detects type from the bytes. Vehicle photos become WebP, long side 1280. License images become JPEG, long side 1600. Signatures stay PNG or JPEG and shrink to the PDF box. `DELETE /vehicles/:id` also removes the `vehicles` object.
+Uploads stay capped at 10MB. The API detects type from the bytes. Vehicle photos become WebP, long side 1280. License images become JPEG, long side 1600. Signatures stay PNG or JPEG and shrink to the PDF box. Sign also stores the compressed license in `documents` keyed by user id while reuse needs it. `DELETE /vehicles/:id` also removes the `vehicles` object.
 
 ```mermaid
 flowchart TD
@@ -315,7 +327,6 @@ flowchart TD
   cap -->|no| tooBig["413 FILE_TOO_LARGE"]
   cap -->|yes| kind{"Field"}
   kind -->|vehicle image| vehicle["WebP 1280<br/>bucket vehicles"]
-  kind -->|profile document| document["JPEG 1600<br/>bucket documents"]
   kind -->|driverLicense| license{"PDF?"}
   license -->|yes| pdfLic["store as-is<br/>bucket licenses"]
   license -->|no| jpegLic["JPEG 1600<br/>bucket licenses"]
@@ -540,8 +551,6 @@ sequenceDiagram
 flowchart LR
   profile[Profile tab] --> me[GET /users/me]
   me --> name[PATCH /users/me]
-  me --> pick[HEIC to JPEG, long side 1600]
-  pick --> license[POST /users/me/document]
 ```
 
 ## Settings

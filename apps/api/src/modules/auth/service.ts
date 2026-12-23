@@ -5,7 +5,14 @@ import { eq, sql } from 'drizzle-orm';
 import { AppError, isUniqueViolation } from '../../errors.js';
 import { hashPassword, verifyPassword } from '../../security/password.js';
 
+const maxFailedLogins = 5;
+const loginLockMs = 15 * 60 * 1000;
+
 let dummyPasswordHash: Promise<string> | undefined;
+
+function loginLocked(lockedUntil: string | null, now: string): boolean {
+  return lockedUntil !== null && lockedUntil > now;
+}
 
 function missingUserHash(): Promise<string> {
   dummyPasswordHash ??= hashPassword('rentflow-missing-user');
@@ -84,9 +91,33 @@ export async function loginUser(
   const valid = user
     ? await verifyPassword(user.passwordHash, input.password)
     : await verifyPassword(await missingUserHash(), input.password);
+  const now = new Date().toISOString();
 
-  if (!user || !valid) {
+  if (!user || !valid || loginLocked(user.lockedUntil, now)) {
+    if (user && !loginLocked(user.lockedUntil, now)) {
+      const failedLoginCount =
+        user.lockedUntil !== null && user.lockedUntil <= now
+          ? 1
+          : user.failedLoginCount + 1;
+      await db
+        .update(users)
+        .set({
+          failedLoginCount,
+          lockedUntil:
+            failedLoginCount >= maxFailedLogins
+              ? new Date(Date.now() + loginLockMs).toISOString()
+              : null,
+        })
+        .where(eq(users.id, user.id));
+    }
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password');
+  }
+
+  if (user.failedLoginCount !== 0 || user.lockedUntil !== null) {
+    await db
+      .update(users)
+      .set({ failedLoginCount: 0, lockedUntil: null })
+      .where(eq(users.id, user.id));
   }
 
   return toPublicUser(user);
@@ -138,6 +169,8 @@ export async function changePassword(
     .set({
       passwordHash: await hashPassword(input.newPassword),
       tokenVersion: sql`${users.tokenVersion} + 1`,
+      failedLoginCount: 0,
+      lockedUntil: null,
     })
     .where(eq(users.id, userId))
     .returning({

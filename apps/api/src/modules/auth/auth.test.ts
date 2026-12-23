@@ -210,6 +210,43 @@ it('updates the signed-in profile and password', async () => {
   expect(me.statusCode).toBe(200);
 });
 
+it('locks the account after five failed logins', async () => {
+  await insertUser(app, {
+    email: 'ada@rentflow.local',
+    password: 'password123',
+    role: 'CLIENT',
+  });
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const failed = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { email: 'ada@rentflow.local', password: 'wrong-password' },
+    });
+    expect(failed.statusCode).toBe(401);
+  }
+
+  const locked = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/login',
+    payload: { email: 'ada@rentflow.local', password: 'password123' },
+  });
+  expect(locked.statusCode).toBe(401);
+  expect(locked.json().error.code).toBe('INVALID_CREDENTIALS');
+
+  await app.db
+    .update(users)
+    .set({ lockedUntil: '2000-01-01T00:00:00.000Z' })
+    .where(eq(users.email, 'ada@rentflow.local'));
+
+  const unlocked = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/login',
+    payload: { email: 'ada@rentflow.local', password: 'password123' },
+  });
+  expect(unlocked.statusCode).toBe(200);
+});
+
 it('revokes the access token on logout', async () => {
   await insertUser(app, {
     email: 'client@rentflow.local',

@@ -25,7 +25,10 @@ RUN pnpm install --frozen-lockfile \
 
 FROM nginx:1.30.8-alpine AS web
 
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+ARG VITE_API_URL=http://localhost:3001
+ENV API_ORIGIN=${VITE_API_URL}
+ENV NGINX_ENVSUBST_FILTER=API_ORIGIN
+COPY apps/web/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 
 EXPOSE 80
