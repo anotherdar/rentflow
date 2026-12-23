@@ -4,7 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { LanguageMenu } from '@/components/language-switch.js';
 
 const pages = {
-  terms: ['who', 'account', 'rental', 'rules', 'use', 'changes', 'contact'],
+  terms: [
+    'who',
+    'account',
+    'rental',
+    'rules',
+    'liability',
+    'use',
+    'changes',
+    'contact',
+  ],
   privacy: ['collect', 'why', 'host', 'license', 'rights', 'close', 'contact'],
 } as const;
 
