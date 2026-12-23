@@ -480,7 +480,9 @@
   },
   "privacy": {
     "title": "Aviso de privacidad",
-    "updated": "Última actualización: 22 de diciembre de 2026.",
+    "updated": "Última actualización: 23 de diciembre de 2026.",
+    "lawTitle": "Ley aplicable",
+    "lawBody": "Tratamos tus datos personales conforme a las leyes de República Dominicana, incluida la Ley núm. 172-13 sobre protección de datos personales. Esa ley te da derecho a acceder a tus datos, corregirlos, pedir que se eliminen y oponerte a su uso, con las excepciones que establece. Para ejercer estos derechos, escribe a legal@rentflow.local.",
     "collectTitle": "Qué recopilamos",
     "collectBody": "Nombre, correo, teléfono, contraseña, aceptación de privacidad, licencia de conducir, firma, reservas y PDF del contrato firmado.",
     "whyTitle": "Para qué lo usamos",

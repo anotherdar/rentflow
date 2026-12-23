@@ -14,7 +14,16 @@ const pages = {
     'changes',
     'contact',
   ],
-  privacy: ['collect', 'why', 'host', 'license', 'rights', 'close', 'contact'],
+  privacy: [
+    'law',
+    'collect',
+    'why',
+    'host',
+    'license',
+    'rights',
+    'close',
+    'contact',
+  ],
 } as const;
 
 export function LegalPage({

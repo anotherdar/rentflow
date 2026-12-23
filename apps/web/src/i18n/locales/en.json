@@ -480,7 +480,9 @@
   },
   "privacy": {
     "title": "Privacy notice",
-    "updated": "Last updated December 22, 2026.",
+    "updated": "Last updated December 23, 2026.",
+    "lawTitle": "Applicable law",
+    "lawBody": "We handle your personal data under the laws of the Dominican Republic, including Law No. 172-13 on personal data protection. That law gives you the right to access your data, correct it, ask for its deletion, and object to its use, with the exceptions it sets. To use these rights, email legal@rentflow.local.",
     "collectTitle": "What we collect",
     "collectBody": "Name, email, phone, password, privacy acceptance, driver license, signature, reservations, and signed contract PDFs.",
     "whyTitle": "Why we collect it",
