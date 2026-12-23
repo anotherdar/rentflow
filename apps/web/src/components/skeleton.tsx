@@ -108,7 +108,10 @@ export function ListSkeleton({
 export function ProfileSkeleton() {
   const { t } = useTranslation();
   return (
-    <SkeletonRegion label={t('profile.loading')} className="mx-auto max-w-2xl">
+    <SkeletonRegion
+      label={t('profile.loading')}
+      className="mx-auto w-full max-w-2xl"
+    >
       <Bone className="h-7 w-48" />
       <Bone className="h-4 w-72 max-w-full" />
       <div className="flex flex-col gap-gutter-md rounded-md border border-surface-container-high bg-surface-container p-gutter-lg">
