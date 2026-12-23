@@ -789,7 +789,7 @@ flowchart TD
   defaults --> swagger["ENABLE_SWAGGER on outside production<br/>always off in production"]
 ```
 
-`pnpm db:seed` and `SEED_ON_START` create `admin@rentflow.local` / `Admin123!`, an active Sedan category, and sample vehicles.
+`pnpm db:seed` and `SEED_ON_START` create `admin@rentflow.local` / `Admin123!`, `client@rentflow.local` / `Client123!`, an active Sedan category, and sample vehicles.
 
 ## Out of scope
 

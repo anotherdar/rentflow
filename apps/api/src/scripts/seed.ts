@@ -15,6 +15,12 @@ export const seedAdmin = {
   fullName: 'RentFlow Admin',
 };
 
+export const seedClient = {
+  email: 'client@rentflow.local',
+  password: 'Client123!',
+  fullName: 'RentFlow Client',
+};
+
 const fleet = [
   {
     licensePlate: 'ABC123',
@@ -61,6 +67,26 @@ export async function seedDatabase(db: RentFlowDatabase): Promise<void> {
       role: 'ADMIN',
       phone: null,
       createdAt: new Date().toISOString(),
+    });
+  }
+
+  const [existingClient] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, seedClient.email))
+    .limit(1);
+
+  if (!existingClient) {
+    const createdAt = new Date().toISOString();
+    await db.insert(users).values({
+      id: randomUUID(),
+      fullName: seedClient.fullName,
+      email: seedClient.email,
+      passwordHash: await hashPassword(seedClient.password),
+      role: 'CLIENT',
+      phone: null,
+      privacyAcceptedAt: createdAt,
+      createdAt,
     });
   }
 

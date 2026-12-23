@@ -70,7 +70,7 @@ Run from the repo root. Node is pinned in `mise.toml` (`24.22.1`). `engines` all
 
 API: http://localhost:3001/health. Docs: http://localhost:3001/docs. Web: http://localhost:5173. Expo: port 8081.
 
-`pnpm db:seed` creates `admin@rentflow.local` / `Admin123!`, an active Sedan category, and sample vehicles.
+`pnpm db:seed` creates `admin@rentflow.local` / `Admin123!`, `client@rentflow.local` / `Client123!`, an active Sedan category, and sample vehicles.
 
 ## Code
 

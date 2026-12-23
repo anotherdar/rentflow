@@ -128,7 +128,7 @@ Run these from the repository root.
 - `pnpm format` formats with Prettier
 - `pnpm format:check` checks formatting
 - `pnpm db:migrate` applies Postgres migrations
-- `pnpm db:seed` creates the dev admin and sample vehicles
+- `pnpm db:seed` creates the dev admin, a client, and sample vehicles
 
 Start one application through Turborepo so its package dependencies build first:
 
@@ -154,7 +154,7 @@ pnpm --filter @rentflow/shared build
 
 Copy `apps/api/.env.example` to `apps/api/.env` before running the API outside Docker. Set `CORS_ORIGIN` to the web origin before production. `DATABASE_URL` is the Supabase Postgres connection. Vehicle images, license documents, and contract files live in private Supabase Storage buckets. Money is integer cents in `DOP` or `USD`. A reservation copies the vehicle currency. Rental length is the number of UTC calendar days from `startDate` until `endDate`.
 
-`pnpm db:seed` creates `admin@rentflow.local` / `Admin123!` plus sample vehicles.
+`pnpm db:seed` creates `admin@rentflow.local` / `Admin123!`, `client@rentflow.local` / `Client123!`, plus sample vehicles.
 
 Environment templates live in each app as `.env.example`. Do not commit real `.env` files.
 
