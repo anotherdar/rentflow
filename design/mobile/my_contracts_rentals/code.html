@@ -96,16 +96,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Top Header + Segmented Toggle -->
     <header class="flex flex-col gap-gutter-lg">
       <div class="flex items-center justify-between gap-gutter-md">
-        <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">My Contracts</h1>
-        <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">2 Active</span>
+        <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">My contracts</h1>
+        <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">3 active</span>
       </div>
 
       <!-- Segmented Toggle: Active / History -->
       <div role="tablist" aria-label="Contract status filter" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs bg-surface-container border border-surface-container-high rounded-md">
-        <button id="tab-active" role="tab" aria-selected="true" type="button" class="py-gutter-sm px-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change">
+        <button id="tab-active" role="tab" aria-selected="true" type="button" class="py-gutter-sm px-gutter-md rounded bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change">
           <span data-design-text-token="label-md">Active</span>
         </button>
-        <button id="tab-history" role="tab" aria-selected="false" type="button" class="py-gutter-sm px-gutter-md rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change">
+        <button id="tab-history" role="tab" aria-selected="false" type="button" class="py-gutter-sm px-gutter-md rounded bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change">
           <span data-design-text-token="label-md">History</span>
         </button>
       </div>
@@ -113,6 +113,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Active Contracts Panel -->
     <main id="panel-active" role="tabpanel" aria-labelledby="tab-active" class="flex flex-col gap-gutter-lg">
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">BMW 330i</h2>
+            <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 5KD-7716</p>
+          </div>
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs bg-surface-container-high text-on-surface-variant px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
+            <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Pending</span>
+          </span>
+        </header>
+
+        <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 20, 2026 – Dec 23, 2026</span>
+        </div>
+
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Waiting for admin approval.</p>
+      </article>
+
       <!-- Contract 1: Active Signed Contract -->
       <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
         <header class="flex items-start justify-between gap-gutter-sm">
@@ -121,25 +140,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 7RF-9421</p>
           </div>
           <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
-            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
-            <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Active Contract</span>
+            <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Active contract</span>
           </span>
         </header>
 
         <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
-          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 04 – Dec 07, 2026</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 04, 2026 – Dec 07, 2026</span>
         </div>
 
         <footer class="grid grid-cols-1 gap-gutter-sm">
-          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
             <span data-design-text-token="label-lg">View PDF</span>
           </button>
         </footer>
       </article>
 
-      <!-- Contract 2: Pending Approved Booking requiring Signature -->
+      <!-- Contract 2: Approved Booking requiring Signature -->
       <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
         <header class="flex items-start justify-between gap-gutter-sm">
           <div class="flex flex-col gap-gutter-xs">
@@ -147,22 +165,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 8EV-3104</p>
           </div>
           <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
-            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">draw</span>
             <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Approved</span>
           </span>
         </header>
 
         <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
-          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 12 – Dec 15, 2026</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Dec 12, 2026 – Dec 15, 2026</span>
         </div>
 
-        <footer class="grid grid-cols-2 gap-gutter-sm">
-          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-md py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
-            <span data-design-text-token="label-lg">View PDF</span>
-          </button>
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-md py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
-            <span data-design-text-token="label-lg">Sign Contract</span>
+        <footer class="grid grid-cols-1 gap-gutter-sm">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+            <span data-design-text-token="label-lg">Sign contract</span>
           </button>
         </footer>
       </article>
@@ -176,18 +191,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">MINI Cooper SE</h2>
             <p class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Plate: 6MC-2088</p>
           </div>
-          <span class="inline-flex items-center bg-surface-container-high text-on-surface-variant px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
             <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Completed</span>
           </span>
         </header>
 
         <div class="flex items-center gap-gutter-sm text-on-surface-variant border-t border-surface-container-high pt-gutter-md">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_today</span>
-          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Nov 14 – Nov 16, 2026</span>
+          <span class="font-body text-body-md tabular-nums" data-design-text-token="body-md">Nov 14, 2026 – Nov 16, 2026</span>
         </div>
 
         <footer class="grid grid-cols-1 gap-gutter-sm">
-          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
             <span data-design-text-token="label-lg">View PDF</span>
           </button>
@@ -230,15 +245,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         tabHistory.setAttribute('aria-selected', showActive ? 'false' : 'true');
 
         if (showActive) {
-          tabActive.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change';
-          tabHistory.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          tabActive.className = 'py-gutter-sm px-gutter-md rounded bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          tabHistory.className = 'py-gutter-sm px-gutter-md rounded bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change';
           panelActive.classList.remove('hidden');
           panelActive.classList.add('flex');
           panelHistory.classList.add('hidden');
           panelHistory.classList.remove('flex');
         } else {
-          tabHistory.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change';
-          tabActive.className = 'py-gutter-sm px-gutter-md rounded-DEFAULT bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          tabHistory.className = 'py-gutter-sm px-gutter-md rounded bg-primary text-on-primary font-headline text-label-md shadow-none transition-colors duration-state-change ease-state-change';
+          tabActive.className = 'py-gutter-sm px-gutter-md rounded bg-surface-container text-on-surface-variant hover:text-on-surface font-label text-label-md shadow-none transition-colors duration-state-change ease-state-change';
           panelHistory.classList.remove('hidden');
           panelHistory.classList.add('flex');
           panelActive.classList.add('hidden');

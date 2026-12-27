@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page Not Found — RentFlow</title>
+  <title>Route not found — RentFlow</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -110,7 +110,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex flex-col items-center gap-gutter-sm">
         <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">ERROR 404</span>
         <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
-          Route Not Found
+          Route not found
         </h1>
         <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-xs" data-design-text-token="body-md">
           The vehicle or page you&#39;re looking for isn&#39;t parked here anymore.
@@ -120,8 +120,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Bottom Action Stack -->
     <footer class="flex flex-col gap-gutter-md">
-      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
-        <span data-design-text-token="label-lg">Back to Explore</span>
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions_car</span>
+        <span data-design-text-token="label-lg">Back to explore</span>
       </button>
     </footer>
   </main>

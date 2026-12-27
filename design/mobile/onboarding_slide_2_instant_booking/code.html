@@ -102,9 +102,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Flat Illustration Card + Copy -->
     <section class="flex flex-col gap-gutter-xl my-auto py-gutter-xl">
-      <div data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full aspect-square max-h-72 bg-surface-container border border-surface-container-high rounded-md shadow-none flex items-center justify-center p-gutter-xl">
+      <div data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full aspect-square max-w-72 self-center bg-surface-container border border-surface-container-high rounded-md shadow-none flex items-center justify-center p-gutter-xl">
         <!-- Minimalist flat illustration of a calendar and car key -->
-        <svg viewBox="0 0 260 160" class="w-full max-w-xs h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimalist calendar and car key illustration">
+        <svg viewBox="0 0 260 160" class="w-full max-w-xs h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Book without delays">
           <!-- Calendar card -->
           <rect x="44" y="28" width="116" height="106" rx="10" fill="#121212" stroke="#2A2A2A" stroke-width="3"></rect>
           <!-- Calendar top bar -->
@@ -136,10 +136,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <div class="flex flex-col gap-gutter-md">
         <h1 class="font-display text-display-lg-mobile text-on-surface text-balance" data-design-text-token="display-lg-mobile">
-          Book Without Delays
+          Book without delays
         </h1>
         <p class="font-body text-body-lg text-on-surface-variant text-pretty" data-design-text-token="body-lg">
-          Pick your dates, get instant cost calculation, and reserve directly from your phone.
+          Pick your dates, see the cost, and reserve from your phone.
         </p>
       </div>
     </section>
@@ -152,7 +152,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="w-2 h-2 rounded-full bg-surface-container-high" aria-label="Step 3 of 3"></span>
       </div>
 
-      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
         <span data-design-text-token="label-lg">Next</span>
       </button>
     </footer>

@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Toast Notifications — RentFlow Back Office</title>
+  <title>Toast Notifications — RentFlow Back office</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -94,73 +94,164 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-surface text-on-surface font-body antialiased relative">
   <!-- Background Fleet Management Screen (Visually dimmed by scrim) -->
   <div class="min-h-[1024px] w-full flex pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <aside class="w-60 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
       <div class="flex flex-col gap-gutter-xl">
-        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+        <div class="flex items-center gap-gutter-md">
           <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0">
-            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOVnQx6mN20Q1Gu5hcuJ4BdUhHnuo5e0Rb_GrLrLwRdXHbqAmZJEqi1jjXRXOSXtd2HlqZ9PebXKY0085s6pVqWxhUTs7On_Tp87fpqaEy18lM75nxbmT8rRrrLDPKAJYSGQ2UAK6GaFHcafVR69M3qdORdJBDcbxt_regNs7kBz9xViXHJOZ3iPT9rEcJc57aGfGKl9O55nHsLZBjZvSbq2GMUA_BYaJiXiwoAv54PCmIsUU87OkwnQ" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+            <img src="data:image/png;base64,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" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
           </div>
-          <span class="font-display text-title-md text-on-surface">RentFlow</span>
+          <div class="flex flex-col">
+            <span class="font-display text-title-md text-on-surface">RentFlow</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Back office</span>
+          </div>
         </div>
         <div class="flex flex-col gap-gutter-xs">
-          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Dashboard</div>
-          <div class="px-gutter-md py-gutter-md rounded bg-surface-container-high text-on-surface font-headline text-label-lg">Fleet</div>
-          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Categories</div>
-          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Reservations</div>
-          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Contracts</div>
-          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Users</div>
-          <div class="px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">Profile &amp; Settings</div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">dashboard</span>
+            <span>Dashboard</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg">
+            <span class="material-symbols-outlined text-headline-md">directions_car</span>
+            <span>Fleet</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">sell</span>
+            <span>Categories</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">calendar_clock</span>
+            <span>Reservations</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">description</span>
+            <span>Contracts</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">group</span>
+            <span>Clients</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">shield</span>
+            <span>Users</span>
+          </div>
+          <div class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-headline-md">settings</span>
+            <span>Settings</span>
+          </div>
         </div>
+      </div>
+      <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-headline text-label-md text-on-surface">Elena Vance</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Administrator</span>
+        </div>
+        <span class="material-symbols-outlined text-on-surface-variant text-headline-md">logout</span>
       </div>
     </aside>
 
-    <div class="flex-1 p-section flex flex-col gap-gutter-xl">
+    <div class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
       <div class="flex items-center justify-between">
-        <div class="flex flex-col gap-gutter-xs">
-          <div class="font-display text-headline-lg text-on-surface">Fleet Management</div>
-          <div class="font-body text-body-md text-on-surface-variant">Manage active vehicles, availability, and daily pricing</div>
+        <div>
+          <div class="font-display text-headline-lg text-on-surface">Fleet</div>
+          <div class="font-body text-body-md text-on-surface-variant">Add, edit, and monitor vehicle availability.</div>
         </div>
-        <div class="bg-surface-container-high text-on-surface font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md">+ Add Vehicle</div>
+        <div class="bg-primary text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md">Add vehicle</div>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-lg">
+        <div class="w-80 flex items-center gap-gutter-sm bg-surface-container border border-surface-container-high rounded-md px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
+          <span class="material-symbols-outlined text-title-md">search</span>
+          <span>Plate, brand, or model</span>
+        </div>
+        <div class="flex gap-gutter-sm">
+          <span class="rounded-full border border-transparent bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-sm">All</span>
+          <span class="rounded-full border border-surface-container-high bg-surface-container text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm">Available</span>
+          <span class="rounded-full border border-surface-container-high bg-surface-container text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm">Rented</span>
+          <span class="rounded-full border border-surface-container-high bg-surface-container text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm">Inspection</span>
+          <span class="rounded-full border border-surface-container-high bg-surface-container text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm">Cleaning</span>
+          <span class="rounded-full border border-surface-container-high bg-surface-container text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-sm">Maintenance</span>
+        </div>
       </div>
 
       <div class="bg-surface-container border border-surface-container-high rounded-md overflow-hidden">
-        <div class="px-gutter-lg py-gutter-md border-b border-surface-container-high grid grid-cols-5 gap-gutter-md font-label text-label-sm text-on-surface-variant uppercase">
-          <span>Vehicle</span>
-          <span>Plate</span>
-          <span>Category</span>
-          <span>Rate</span>
-          <span>Status</span>
-        </div>
-        <div class="divide-y divide-surface-container-high">
-          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
-            <span>Toyota Corolla</span>
-            <span class="font-mono text-mono-md">A849201</span>
-            <span>Sedan</span>
-            <span class="font-mono text-mono-md">$64/day</span>
-            <span>Available</span>
-          </div>
-          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
-            <span>BMW 3 Series</span>
-            <span class="font-mono text-mono-md">B310482</span>
-            <span>Executive</span>
-            <span class="font-mono text-mono-md">$128/day</span>
-            <span>Rented</span>
-          </div>
-          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
-            <span>Polestar 2</span>
-            <span class="font-mono text-mono-md">E992104</span>
-            <span>Electric</span>
-            <span class="font-mono text-mono-md">$110/day</span>
-            <span>Available</span>
-          </div>
-          <div class="px-gutter-lg py-gutter-md grid grid-cols-5 gap-gutter-md font-body text-body-md text-on-surface">
-            <span>Rivian R1S</span>
-            <span class="font-mono text-mono-md">R408211</span>
-            <span>SUV</span>
-            <span class="font-mono text-mono-md">$165/day</span>
-            <span>Maintenance</span>
-          </div>
-        </div>
+        <ul class="flex flex-col divide-y divide-surface-container-high">
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start gap-gutter-md">
+              <div class="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
+                <span class="material-symbols-outlined text-title-md text-on-surface-variant">directions_car</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-headline text-title-md text-on-surface">Toyota Corolla</p>
+                <p class="font-mono text-mono-md text-on-surface-variant">A849201</p>
+              </div>
+              <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase">Available</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">2024 · $64.00/day</p>
+              <div class="inline-flex gap-gutter-xs">
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface"><span class="material-symbols-outlined text-title-md">edit</span></span>
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-error text-on-error"><span class="material-symbols-outlined text-title-md">delete</span></span>
+              </div>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start gap-gutter-md">
+              <div class="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
+                <span class="material-symbols-outlined text-title-md text-on-surface-variant">directions_car</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-headline text-title-md text-on-surface">BMW 3 Series</p>
+                <p class="font-mono text-mono-md text-on-surface-variant">B310482</p>
+              </div>
+              <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase">Rented</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">2025 · $128.00/day</p>
+              <div class="inline-flex gap-gutter-xs">
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface"><span class="material-symbols-outlined text-title-md">edit</span></span>
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-error text-on-error"><span class="material-symbols-outlined text-title-md">delete</span></span>
+              </div>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start gap-gutter-md">
+              <div class="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
+                <span class="material-symbols-outlined text-title-md text-on-surface-variant">directions_car</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-headline text-title-md text-on-surface">Polestar 2</p>
+                <p class="font-mono text-mono-md text-on-surface-variant">E992104</p>
+              </div>
+              <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase">Available</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">2025 · $110.00/day</p>
+              <div class="inline-flex gap-gutter-xs">
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface"><span class="material-symbols-outlined text-title-md">edit</span></span>
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-error text-on-error"><span class="material-symbols-outlined text-title-md">delete</span></span>
+              </div>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start gap-gutter-md">
+              <div class="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm bg-surface-container-high">
+                <span class="material-symbols-outlined text-title-md text-on-surface-variant">directions_car</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-headline text-title-md text-on-surface">Rivian R1S</p>
+                <p class="font-mono text-mono-md text-on-surface-variant">R408211</p>
+              </div>
+              <span class="inline-flex items-center bg-error/20 text-error px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase">Maintenance</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums">2024 · $165.00/day</p>
+              <div class="inline-flex gap-gutter-xs">
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface"><span class="material-symbols-outlined text-title-md">edit</span></span>
+                <span class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-error text-on-error"><span class="material-symbols-outlined text-title-md">delete</span></span>
+              </div>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
   </div>
@@ -177,12 +268,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="material-symbols-outlined text-title-md shrink-0 mt-gutter-xs" style="color: #3B82F6;" aria-hidden="true">info</span>
         <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between gap-gutter-sm">
-            <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">New Reservation Request</h2>
+            <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">New reservation request</h2>
             <a href="#reservations" class="font-headline text-label-sm text-primary hover:underline shrink-0" data-design-text-token="label-sm">View</a>
           </div>
-          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">Carlos Mendez just requested a Toyota Corolla for Dec 10–13.</p>
+          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">Carlos Mendez just requested a Toyota Corolla for Dec 10, 2026 – Dec 13, 2026.</p>
         </div>
-        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+        <button type="button" aria-label="Close" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
         </button>
       </div>
@@ -194,10 +285,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex-1 px-gutter-md py-gutter-md flex items-center gap-gutter-md min-w-0">
         <span class="material-symbols-outlined text-title-md text-primary shrink-0 mt-gutter-xs" aria-hidden="true">warning</span>
         <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-          <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Driver&#39;s License Missing</h2>
+          <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Driver&#39;s license missing</h2>
           <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">This client hasn&#39;t uploaded a driver&#39;s license photo yet.</p>
         </div>
-        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+        <button type="button" aria-label="Close" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
         </button>
       </div>
@@ -210,12 +301,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="material-symbols-outlined text-title-md shrink-0 mt-gutter-xs" style="color: #EF4444;" aria-hidden="true">cancel</span>
         <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between gap-gutter-sm">
-            <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Couldn&#39;t Save Changes</h2>
-            <button type="button" class="font-label text-label-sm text-on-surface underline hover:text-primary shrink-0" data-design-text-token="label-sm">Retry</button>
+            <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Couldn&#39;t save changes</h2>
           </div>
-          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">We lost connection for a moment. Please try again.</p>
+          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">That license plate is already registered.</p>
         </div>
-        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+        <button type="button" aria-label="Close" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
         </button>
       </div>
@@ -227,10 +317,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex-1 px-gutter-md py-gutter-md flex items-center gap-gutter-md min-w-0">
         <span class="material-symbols-outlined text-title-md shrink-0 mt-gutter-xs" style="color: #22C55E;" aria-hidden="true">check_circle</span>
         <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-          <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Vehicle Updated</h2>
-          <p class="font-body text-body-sm text-on-surface-variant text-balance" data-design-text-token="body-sm">Toyota Corolla (A849201) is now marked as Available.</p>
+          <h2 class="font-headline text-label-lg text-on-surface" data-design-text-token="label-lg">Vehicle updated</h2>
         </div>
-        <button type="button" aria-label="Dismiss notification" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+        <button type="button" aria-label="Close" class="toast-close shrink-0 w-6 h-6 inline-flex items-center justify-center rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
         </button>
       </div>

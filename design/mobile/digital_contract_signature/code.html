@@ -97,49 +97,48 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Contextual Header + Approved Status Badge -->
       <header class="flex items-center justify-between gap-gutter-md">
         <div class="flex items-center gap-gutter-md">
-          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to reservation" class="inline-flex items-center justify-center w-10 h-10 bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant rounded-DEFAULT shadow-none transition-colors duration-state-change ease-state-change">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to contracts" class="inline-flex items-center justify-center w-10 h-10 bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant rounded shadow-none transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
           </button>
           <div>
-            <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Digital Contract</h1>
-            <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">#RF-8492 · Polestar 2</p>
+            <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Digital contract</h1>
+            <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">#8F3A92C1 · Polestar 2</p>
           </div>
         </div>
 
         <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full shadow-none shrink-0">
-          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
           <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Approved</span>
         </span>
       </header>
 
       <!-- Brief Rental Terms Box -->
       <section aria-labelledby="terms-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="terms-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Rental Terms</h2>
+        <h2 id="terms-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Rental terms</h2>
         <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-outline-variant shadow-none flex flex-col gap-gutter-sm">
           <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
-            Includes unlimited mileage, basic collision coverage ($500 deductible), and 24/7 roadside assistance for Dec 04 – Dec 07, 2026.
+            Includes unlimited mileage, basic coverage ($500 deductible), and roadside assistance for Dec 04, 2026 – Dec 07, 2026.
           </p>
-          <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
-            Return vehicle with at least 20% battery charge to avoid a $25 recharge fee.
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Return the vehicle with at least 20% battery to avoid a $25 charge.
           </p>
         </article>
       </section>
 
       <!-- Upload / Capture Driver's License Photo -->
       <section aria-labelledby="license-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="license-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Driver Verification</h2>
-        <label data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container hover:bg-surface-container-high text-on-surface border border-outline-variant font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none cursor-pointer transition-colors duration-state-change ease-state-change">
-          <span class="material-symbols-outlined text-primary" aria-hidden="true">photo_camera</span>
-          <span id="license-btn-text" data-design-text-token="label-lg">Upload / Capture Driver&#39;s License</span>
-          <input id="contract-license-input" type="file" accept="image/*" capture="environment" class="sr-only">
-        </label>
+        <h2 id="license-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Driver verification</h2>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-sheet-open="license-sheet" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+          <span id="license-btn-text" data-design-text-token="label-lg">Upload or capture driver&#39;s license</span>
+        </button>
       </section>
 
       <!-- Crisp White Rectangular Touch Canvas for Handwritten Signature -->
       <section aria-labelledby="signature-heading" class="flex flex-col gap-gutter-sm">
         <div class="flex items-center justify-between gap-gutter-sm">
           <h2 id="signature-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Signature</h2>
-          <button id="clear-signature-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface border border-outline-variant font-headline text-label-md px-gutter-md py-gutter-xs rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <button id="clear-signature-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface font-headline text-label-md px-gutter-md py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
             <span data-design-text-token="label-md">Clear</span>
           </button>
         </div>
@@ -155,10 +154,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Primary Sign & Accept Contract Button -->
     <footer class="pb-gutter-md">
-      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
-        <span data-design-text-token="label-lg">Sign &amp; Accept Contract</span>
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+        <span data-design-text-token="label-lg">Sign and accept contract</span>
       </button>
     </footer>
+  </div>
+
+  <div id="license-sheet" role="dialog" aria-modal="true" aria-labelledby="license-sheet-title" class="hidden fixed inset-0 z-10 flex-col justify-end">
+    <button type="button" data-sheet-close tabindex="-1" aria-label="Close" class="absolute inset-0 bg-surface/70"></button>
+    <div class="relative w-full max-w-md mx-auto bg-surface-container rounded-t-lg px-page-margin pt-gutter-sm pb-section flex flex-col gap-gutter-sm shadow-none">
+      <span class="self-center w-8 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+      <h2 id="license-sheet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Driver verification</h2>
+      <label data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none cursor-pointer transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
+        <span data-design-text-token="label-lg">Camera</span>
+        <input type="file" accept="image/*" capture="environment" class="license-input sr-only">
+      </label>
+      <label data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none cursor-pointer transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_library</span>
+        <span data-design-text-token="label-lg">Photo library</span>
+        <input type="file" accept="image/*" class="license-input sr-only">
+      </label>
+    </div>
   </div>
 
   <script>
@@ -166,16 +184,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var canvas = document.getElementById('signature-canvas');
       var clearBtn = document.getElementById('clear-signature-btn');
       var placeholder = document.getElementById('signature-placeholder');
-      var licenseInput = document.getElementById('contract-license-input');
       var licenseBtnText = document.getElementById('license-btn-text');
 
-      if (licenseInput && licenseBtnText) {
-        licenseInput.addEventListener('change', function () {
-          if (licenseInput.files && licenseInput.files[0]) {
-            licenseBtnText.textContent = 'License Attached: ' + licenseInput.files[0].name;
-          }
-        });
+      function toggleSheet(sheet, open) {
+        sheet.classList.toggle('hidden', !open);
+        sheet.classList.toggle('flex', open);
       }
+
+      document.querySelectorAll('[data-sheet-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleSheet(document.getElementById(btn.getAttribute('data-sheet-open')), true);
+        });
+      });
+
+      document.querySelectorAll('[data-sheet-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleSheet(btn.closest('[role="dialog"]'), false);
+        });
+      });
+
+      document.querySelectorAll('.license-input').forEach(function (input) {
+        input.addEventListener('change', function () {
+          if (!input.files || !input.files[0]) return;
+          licenseBtnText.textContent = 'License attached: license.jpg';
+          toggleSheet(input.closest('[role="dialog"]'), false);
+        });
+      });
 
       if (!canvas) return;
       var ctx = canvas.getContext('2d');

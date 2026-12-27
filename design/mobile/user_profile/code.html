@@ -94,73 +94,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
     <main class="px-page-margin pt-gutter-xl pb-gutter-xl flex flex-col gap-gutter-xl">
-      <!-- Centered Geometric Avatar Badge + Name + Email + Verified Driver Badge -->
+      <!-- Centered Avatar + Name + Email -->
       <header class="flex flex-col items-center text-center gap-gutter-md pt-gutter-sm">
         <div class="w-20 h-20 rounded-full bg-surface-container border border-surface-container-high flex items-center justify-center shadow-none" aria-hidden="true">
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="18" cy="13" r="6" fill="#FFAA00"></circle>
-            <path d="M7 30C7 24.4772 11.4772 20 17 20H19C24.5228 20 29 24.4772 29 30" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path>
-          </svg>
+          <span class="material-symbols-outlined text-primary text-[36px]" style="font-variation-settings: &#39;FILL&#39; 1;">person</span>
         </div>
 
         <div class="flex flex-col items-center gap-gutter-xs">
           <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Alex Mercer</h1>
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">alex.mercer@rentflow.io</p>
         </div>
-
-        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs bg-success-container text-on-success-container px-gutter-md py-gutter-xs rounded-full shadow-none">
-          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified</span>
-          <span class="font-label text-label-sm uppercase" data-design-text-token="label-sm">Verified Driver</span>
-        </span>
       </header>
 
       <!-- Personal Details Card -->
       <section aria-labelledby="personal-details-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="personal-details-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Personal Details</h2>
+        <h2 id="personal-details-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Personal details</h2>
         <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full bg-surface-container text-on-surface-container rounded-md border border-surface-container-high shadow-none divide-y divide-surface-container-high">
           <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
-            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Full Name</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Full name</span>
             <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Alex Mercer</span>
           </div>
           <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
             <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Email</span>
-            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">alex.mercer@rentflow.io</span>
+            <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">alex.mercer@rentflow.io</span>
           </div>
           <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
-            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Phone Number</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Phone number</span>
             <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">+1 (415) 555-0194</span>
           </div>
         </article>
       </section>
 
-      <!-- Uploaded Driver's License Preview Card -->
-      <section aria-labelledby="license-preview-heading" class="flex flex-col gap-gutter-sm">
-        <h2 id="license-preview-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Driver&#39;s License Document</h2>
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-surface-container-high shadow-none flex flex-col gap-gutter-md">
-          <div class="w-full bg-surface rounded-DEFAULT border border-surface-container-high p-gutter-md flex items-center justify-between gap-gutter-md">
-            <div class="flex items-center gap-gutter-md">
-              <div class="w-12 h-9 rounded-sm bg-surface-container-high flex items-center justify-center shrink-0" aria-hidden="true">
-                <span class="material-symbols-outlined text-primary text-headline-md">badge</span>
-              </div>
-              <div class="flex flex-col gap-gutter-xs">
-                <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">DL-9482-CA</span>
-                <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Expires 08/2029</span>
-              </div>
-            </div>
-            <span class="material-symbols-outlined text-success text-headline-md" aria-hidden="true">check_circle</span>
-          </div>
-
-          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-lg py-gutter-md rounded-md shadow-none transition-colors duration-state-change ease-state-change">
-            <span class="material-symbols-outlined text-title-md" aria-hidden="true">photo_camera</span>
-            <span data-design-text-token="label-lg">Replace Photo</span>
-          </button>
-        </article>
-      </section>
-
       <!-- Flat #FFAA00 Edit Profile Button -->
       <div>
-        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
-          <span data-design-text-token="label-lg">Edit Profile</span>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-sheet-open="edit-profile-sheet" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+          <span data-design-text-token="label-lg">Edit profile</span>
         </button>
       </div>
     </main>
@@ -187,6 +156,49 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </nav>
   </div>
+
+  <div id="edit-profile-sheet" role="dialog" aria-modal="true" aria-labelledby="edit-profile-sheet-title" class="hidden fixed inset-0 z-10 flex-col justify-end">
+    <button type="button" data-sheet-close tabindex="-1" aria-label="Close" class="absolute inset-0 bg-surface/70"></button>
+    <div class="relative w-full max-w-md mx-auto bg-surface-container rounded-t-lg px-page-margin pt-gutter-sm pb-section flex flex-col gap-gutter-lg shadow-none">
+      <span class="self-center w-8 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+      <h2 id="edit-profile-sheet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Edit profile</h2>
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Full name</span>
+        <input type="text" value="Alex Mercer" placeholder="Your full name" autocomplete="name" class="w-full h-12 bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg px-gutter-lg rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+      </label>
+      <div class="flex flex-col gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-sheet-close class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg">Save</span>
+        </button>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-sheet-close class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function toggleSheet(sheet, open) {
+        sheet.classList.toggle('hidden', !open);
+        sheet.classList.toggle('flex', open);
+      }
+
+      document.querySelectorAll('[data-sheet-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleSheet(document.getElementById(btn.getAttribute('data-sheet-open')), true);
+        });
+      });
+
+      document.querySelectorAll('[data-sheet-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleSheet(btn.closest('[role="dialog"]'), false);
+        });
+      });
+    })();
+  </script>
 
 
 </body></html>

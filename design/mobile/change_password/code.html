@@ -96,19 +96,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex flex-col gap-gutter-xl">
       <!-- Top-left Back Arrow + Title -->
       <header class="flex items-center gap-gutter-md">
-        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to settings" class="inline-flex items-center justify-center w-10 h-10 bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high rounded-DEFAULT shadow-none transition-colors duration-state-change ease-state-change">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to settings" class="inline-flex items-center justify-center w-10 h-10 bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high rounded shadow-none transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-headline-md" aria-hidden="true">arrow_back</span>
         </button>
-        <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Change Password</h1>
+        <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Change password</h1>
       </header>
 
       <!-- Security Form -->
       <form class="flex flex-col gap-gutter-lg" onsubmit="return false;">
         <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Current Password</span>
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Current password</span>
           <div class="relative flex items-center">
-            <input id="current-password" type="password" placeholder="Enter current password" autocomplete="current-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
-            <button type="button" data-toggle-target="current-password" aria-label="Show current password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+            <input id="current-password" type="password" placeholder="Enter current password" autocomplete="current-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            <button type="button" data-toggle-target="current-password" aria-label="Show password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
               <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
             </button>
           </div>
@@ -116,10 +116,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex flex-col gap-gutter-xs">
           <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
-            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">New Password</span>
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">New password</span>
             <div class="relative flex items-center">
-              <input id="new-password" type="password" placeholder="Enter new password" autocomplete="new-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
-              <button type="button" data-toggle-target="new-password" aria-label="Show new password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+              <input id="new-password" type="password" placeholder="Enter new password" autocomplete="new-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              <button type="button" data-toggle-target="new-password" aria-label="Show password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
                 <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
               </button>
             </div>
@@ -128,10 +128,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
 
         <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
-          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Confirm New Password</span>
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Confirm new password</span>
           <div class="relative flex items-center">
-            <input id="confirm-password" type="password" placeholder="Re-enter new password" autocomplete="new-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded-DEFAULT border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
-            <button type="button" data-toggle-target="confirm-password" aria-label="Show confirm new password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+            <input id="confirm-password" type="password" placeholder="Re-enter new password" autocomplete="new-password" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-lg pl-gutter-lg pr-12 py-gutter-md rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            <button type="button" data-toggle-target="confirm-password" aria-label="Show password" class="toggle-pw absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
               <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
             </button>
           </div>
@@ -141,8 +141,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Full-Width #FFAA00 Update Password CTA -->
     <footer class="pb-gutter-md">
-      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
-        <span data-design-text-token="label-lg">Update Password</span>
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+        <span data-design-text-token="label-lg">Update password</span>
       </button>
     </footer>
   </div>

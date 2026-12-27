@@ -100,14 +100,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Settings</h1>
         </header>
 
-        <!-- Account & Security -->
+        <!-- Account and Security -->
         <section aria-labelledby="security-heading" class="flex flex-col gap-gutter-sm">
-          <h2 id="security-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Account &amp; Security</h2>
+          <h2 id="security-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Account and security</h2>
           <div class="bg-surface-container border border-surface-container-high rounded-md shadow-none divide-y divide-surface-container-high overflow-hidden">
             <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
               <div class="flex items-center gap-gutter-md">
                 <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">lock</span>
-                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Change Password</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Change password</span>
               </div>
               <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
             </button>
@@ -118,17 +118,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section aria-labelledby="preferences-heading" class="flex flex-col gap-gutter-sm">
           <h2 id="preferences-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Preferences</h2>
           <div class="bg-surface-container border border-surface-container-high rounded-md shadow-none divide-y divide-surface-container-high overflow-hidden">
-            <div class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
-              <div class="flex items-center gap-gutter-md">
-                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">notifications</span>
-                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Push Notifications</span>
-              </div>
-              <button id="notif-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle push notifications" class="w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change shadow-none">
-                <span class="w-5 h-5 rounded-full bg-on-primary block"></span>
-              </button>
-            </div>
-
-            <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
+            <button type="button" data-sheet-open="language-sheet" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
               <div class="flex items-center gap-gutter-md">
                 <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">language</span>
                 <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Language: English</span>
@@ -145,7 +135,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
               <div class="flex items-center gap-gutter-md">
                 <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">gavel</span>
-                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Rental Terms &amp; Conditions</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Terms of use</span>
               </div>
               <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
             </button>
@@ -153,7 +143,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <button type="button" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
               <div class="flex items-center gap-gutter-md">
                 <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">shield</span>
-                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Privacy Policy</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Privacy policy</span>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="account-heading" class="flex flex-col gap-gutter-sm">
+          <h2 id="account-heading" class="font-label text-label-md text-on-surface-variant px-gutter-xs" data-design-text-token="label-md">Account</h2>
+          <div class="bg-surface-container border border-surface-container-high rounded-md shadow-none divide-y divide-surface-container-high overflow-hidden">
+            <button type="button" data-sheet-open="close-account-sheet" class="w-full px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-surface-container-high transition-colors duration-state-change ease-state-change text-left">
+              <div class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">person_off</span>
+                <span class="font-body text-body-lg text-on-surface" data-design-text-token="body-lg">Close account</span>
               </div>
               <span class="material-symbols-outlined text-on-surface-variant text-title-md" aria-hidden="true">chevron_right</span>
             </button>
@@ -163,9 +166,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Full-Width Muted Red Log Out Button -->
       <div class="pt-gutter-md">
-        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container hover:bg-surface-container-high text-error border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" data-sheet-open="logout-sheet" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container hover:bg-surface-container-high text-error border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
-          <span data-design-text-token="label-lg">Log Out</span>
+          <span data-design-text-token="label-lg">Log out</span>
         </button>
       </div>
     </main>
@@ -193,23 +196,80 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </nav>
   </div>
 
+  <div id="language-sheet" role="dialog" aria-modal="true" aria-labelledby="language-sheet-title" class="hidden fixed inset-0 z-10 flex-col justify-end">
+    <button type="button" data-sheet-close tabindex="-1" aria-label="Close" class="absolute inset-0 bg-surface/70"></button>
+    <div class="relative w-full max-w-md mx-auto bg-surface-container rounded-t-lg px-page-margin pt-gutter-sm pb-section flex flex-col gap-gutter-sm shadow-none">
+      <span class="self-center w-8 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+      <h2 id="language-sheet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Language</h2>
+      <button type="button" data-sheet-close aria-pressed="false" class="w-full text-left bg-surface-container-high text-on-surface font-body text-body-lg px-gutter-lg py-gutter-lg rounded-md shadow-none">
+        <span data-design-text-token="body-lg">Español</span>
+      </button>
+      <button type="button" data-sheet-close aria-pressed="true" class="w-full text-left bg-primary text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-lg rounded-md shadow-none">
+        <span data-design-text-token="label-lg">English</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="close-account-sheet" role="dialog" aria-modal="true" aria-labelledby="close-account-sheet-title" class="hidden fixed inset-0 z-10 flex-col justify-end">
+    <button type="button" data-sheet-close tabindex="-1" aria-label="Close" class="absolute inset-0 bg-surface/70"></button>
+    <div class="relative w-full max-w-md mx-auto bg-surface-container rounded-t-lg px-page-margin pt-gutter-sm pb-section flex flex-col gap-gutter-lg shadow-none">
+      <span class="self-center w-8 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 id="close-account-sheet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Close account?</h2>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Your name, email, and phone are removed. Signed contracts and rental history stay.</p>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-sheet-close class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg">Close account</span>
+        </button>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-sheet-close class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="logout-sheet" role="dialog" aria-modal="true" aria-labelledby="logout-sheet-title" class="hidden fixed inset-0 z-10 flex-col justify-end">
+    <button type="button" data-sheet-close tabindex="-1" aria-label="Close" class="absolute inset-0 bg-surface/70"></button>
+    <div class="relative w-full max-w-md mx-auto bg-surface-container rounded-t-lg px-page-margin pt-gutter-sm pb-section flex flex-col gap-gutter-lg shadow-none">
+      <span class="self-center w-8 h-1 rounded-full bg-outline" aria-hidden="true"></span>
+      <div class="flex flex-col gap-gutter-sm">
+        <h2 id="logout-sheet-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Log out?</h2>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">You will leave your account on this device.</p>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" data-sheet-close class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg">Log out</span>
+        </button>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" data-sheet-close class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high hover:bg-outline-variant text-on-surface border border-surface-container-high font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          <span data-design-text-token="label-lg">Cancel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
-      var toggle = document.getElementById('notif-toggle');
-      if (toggle) {
-        toggle.addEventListener('click', function () {
-          var checked = toggle.getAttribute('aria-checked') === 'true';
-          var next = !checked;
-          toggle.setAttribute('aria-checked', next ? 'true' : 'false');
-          if (next) {
-            toggle.className = 'w-12 h-7 rounded-full bg-primary p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change shadow-none';
-            toggle.firstElementChild.className = 'w-5 h-5 rounded-full bg-on-primary block';
-          } else {
-            toggle.className = 'w-12 h-7 rounded-full bg-surface-container-high p-1 flex items-center justify-start transition-colors duration-state-change ease-state-change shadow-none';
-            toggle.firstElementChild.className = 'w-5 h-5 rounded-full bg-on-surface-variant block';
-          }
-        });
+      function toggleSheet(sheet, open) {
+        sheet.classList.toggle('hidden', !open);
+        sheet.classList.toggle('flex', open);
       }
+
+      document.querySelectorAll('[data-sheet-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleSheet(document.getElementById(btn.getAttribute('data-sheet-open')), true);
+        });
+      });
+
+      document.querySelectorAll('[data-sheet-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          toggleSheet(btn.closest('[role="dialog"]'), false);
+        });
+      });
     })();
   </script>
 
