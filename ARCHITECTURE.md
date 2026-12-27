@@ -459,12 +459,12 @@ sequenceDiagram
 
 ## Responsive shell
 
-Compact is `max-width: 1023px` (`useCompact`). At `lg+`: sidebar, table lists (`ResponsiveRecords`), form/detail drawers. Below `lg`: top bar + slide-over nav + bottom bar, stacked cards, bottom sheets only. Alerts use `ConfirmDialog` / sheets; multi-field panels are never centered modals on desktop.
+Compact is `max-width: 1023px`. Lists are stacked cards at every width (`ResponsiveRecords`). At `lg+`: sidebar, form/detail drawers. Below `lg`: top bar + slide-over nav + bottom bar, bottom sheets only. Contract detail is an inline panel, not a dialog. Alerts use `ConfirmDialog` / sheets; multi-field panels are never centered modals on desktop.
 
 ```mermaid
 flowchart TB
   width{viewport}
-  width -->|lg+| desk[sidebar + table + drawer Dialog]
+  width -->|lg+| desk[sidebar + cards + drawer Dialog]
   width -->|compact| mob[top bar + cards + bottom sheets]
 ```
 

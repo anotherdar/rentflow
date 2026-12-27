@@ -50,12 +50,13 @@ User-facing copy is Spanish by default, with English. The locale is stored as `r
 
 ## Responsive
 
-Web app only. Compact is `max-width: 1023px` (`useCompact`). `lg` (1024px) and up is desktop.
+Web app only. Compact is `max-width: 1023px`. `lg` (1024px) and up is desktop. Layouts switch with Tailwind breakpoints.
 
 - Shell: sidebar at `lg+` (collapse stored as `rentflow.sidebar-collapsed`). Below `lg`, top bar, slide-over nav, and bottom bar.
-- Lists: `ResponsiveRecords`. Table at `lg+`, stacked cards when compact.
-- At `lg+`, a design file that shows a centered modal is still a drawer. Create, edit, detail, and any multi-field panel use `Dialog` with `layout="drawer"`. Modals are only for alerts (`ConfirmDialog`).
-- Below `lg`, sheets only. Forms, detail, and alerts are bottom sheets. No side drawer and no centered modal.
+- Lists: `ResponsiveRecords`. Stacked cards at every width. Its table needs 1024px of space, and the shell caps page content at `max-w-5xl` (960px after padding), so the table never shows.
+- At `lg+`, create, edit, detail, and any multi-field panel use `Dialog` with `layout="drawer"`. Centered modals are only for alerts (`ConfirmDialog`) and the vehicle photo preview.
+- Contract detail is not a dialog. It is an inline panel beside the list at `xl` and below the list on smaller widths.
+- Below `lg`, forms, dialog detail, alerts, and the photo preview are bottom sheets. No side drawer and no centered modal.
 
 ## Commands
 
