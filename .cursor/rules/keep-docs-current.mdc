@@ -1,14 +1,16 @@
 ---
 description: >-
-  After a change, update AGENTS.md and README.md in the same change when the
+  After a change, update AGENTS.md and README.md in the same change when
   documented setup, commands, layout, domain, or runtime requirements would
-  otherwise be wrong. Update ARCHITECTURE.md only when architecture changes.
+  otherwise be wrong. Update design/README.md when layout or HTML refs change.
+  Design.md is the token source and must not be edited. Update
+  ARCHITECTURE.md only when architecture changes.
 alwaysApply: true
 ---
 
 # Keep docs current
 
-`AGENTS.md` and `README.md` go stale the moment the repo changes and the docs do not. Update them in the same change that makes them wrong. `ARCHITECTURE.md` is the single source for flow and schema diagrams — update it only when architecture changes.
+`AGENTS.md` and `README.md` go stale the moment the repo changes and the docs do not. Update them in the same change that makes them wrong. `design/README.md` documents HTML refs and web layout — update it in the same change that makes it wrong. `Design.md` holds tokens, type, color, and motion; do not edit it. `ARCHITECTURE.md` is the single source for flow and schema diagrams — update it only when architecture changes.
 
 ## When to update README / AGENTS
 
@@ -19,7 +21,16 @@ Update when the change alters any of these:
 - Layout, package responsibilities, or domain rules
 - Routes, roles, or API behavior described in either file
 
-A fact that appears in both files must be updated in both. A pure refactor that does not change documented behavior does not need a docs edit.
+A fact that appears in both files must be updated in both. A pure refactor that does not change documented behavior does not need a docs edit. Do not put design facts in these files.
+
+## When to update design/README.md
+
+Update when the change alters any of these:
+
+- Web layout described in `design/README.md`
+- HTML visual references in `design/`
+
+Do not edit `Design.md`. Other docs may link to `Design.md` and `design/README.md`; they do not copy tokens, type, color, motion, or layout.
 
 ## When to update ARCHITECTURE.md
 
@@ -37,7 +48,9 @@ Do not touch `ARCHITECTURE.md` for setup, commands, copy, or behavior already co
 - `README.md` — how a person sets up and runs the repo (no Mermaid; link to `ARCHITECTURE.md` for diagrams)
 - `AGENTS.md` — facts an agent needs to avoid inventing behavior
 - `ARCHITECTURE.md` — diagrams and architecture flows only
+- `Design.md` — tokens, type, color, motion. Do not edit.
+- `design/README.md` — HTML refs, web layout, and the responsive diagram. HTML in `design/` is visual source, not behavior
 
 ## Example
 
-`mise.toml` pins `java = "zulu-17"` because the Expo Android build needs it. That pin belongs in the README prerequisites and in the AGENTS.md commands section. Shipping the pin without those lines leaves the docs stale. Adding a new API module with a new request path also needs an `ARCHITECTURE.md` diagram update.
+`mise.toml` pins `java = "zulu-17"` because the Expo Android build needs it. That pin belongs in the README prerequisites and in the AGENTS.md commands section. Shipping the pin without those lines leaves the docs stale. A web layout rule change updates `design/README.md`. Do not edit `Design.md`. Adding a new API module with a new request path also needs an `ARCHITECTURE.md` diagram update.

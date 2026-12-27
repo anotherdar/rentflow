@@ -457,17 +457,6 @@ sequenceDiagram
 
 `/profile` edits the admin profile and `PATCH /rental-terms`, and links to `/terms` and `/privacy`. Fleet writes go through vehicle and category mutations in `@rentflow/client`.
 
-## Responsive shell
-
-Compact is `max-width: 1023px`. Lists are stacked cards at every width (`ResponsiveRecords`). At `lg+`: sidebar, form/detail drawers. Below `lg`: top bar + slide-over nav + bottom bar, bottom sheets only. Contract detail is an inline panel, not a dialog. Alerts use `ConfirmDialog` / sheets; multi-field panels are never centered modals on desktop.
-
-```mermaid
-flowchart TB
-  width{viewport}
-  width -->|lg+| desk[sidebar + cards + drawer Dialog]
-  width -->|compact| mob[top bar + cards + bottom sheets]
-```
-
 ---
 
 ## Mobile session gate

@@ -45,7 +45,7 @@ Private buckets: `vehicles`, `documents`, `licenses`, `signatures`, `contracts`.
 
 ## Design
 
-Screen references live in `design/` and publish to [GitHub Pages](https://anotherdar.github.io/rentflow/). Open [`design/index.html`](design/index.html) for the back office and client app screens.
+Tokens, type, and color live in [`Design.md`](Design.md). Web layout lives in [`design/README.md`](design/README.md). Screen references live in `design/` and publish to [GitHub Pages](https://anotherdar.github.io/rentflow/). Open [`design/index.html`](design/index.html) for the back office and client app screens.
 
 ## Database
 
