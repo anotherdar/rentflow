@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users — RentFlow Back office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
+            <img src="data:image/png;base64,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" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Back office</span>
+          </div>
+        </div>
+          <button type="button" aria-label="Collapse sidebar" aria-expanded="true" class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Sidebar navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="#fleet" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md">Fleet</span>
+          </a>
+          <a href="#categories" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sell</span>
+            <span data-design-text-token="label-md">Categories</span>
+          </a>
+          <a href="#reservations" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_clock</span>
+            <span data-design-text-token="label-md">Reservations</span>
+          </a>
+          <a href="#contracts" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Contracts</span>
+          </a>
+          <a href="#clients" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Clients</span>
+          </a>
+          <a href="#users" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-lg">Users</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-headline text-label-md text-on-surface" data-design-text-token="label-md">Elena Vance</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Administrator</span>
+        </div>
+        <button type="button" aria-label="Sign out">
+          <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div class="min-w-0">
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Users</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage client accounts, administrators, and driver&#x27;s license verification.</p>
+        </div>
+        <button id="new-user" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary hover:bg-primary-hover"><span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span><span data-design-text-token="label-lg">New user</span></button>
+      </header>
+
+      <div class="flex items-center justify-between gap-gutter-lg">
+        <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="w-80 relative flex items-center">
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+          <input id="user-search" type="search" placeholder="Name, email, or phone" aria-label="Search users" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter users by role">
+          <button type="button" data-filter="ALL" aria-pressed="true" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary border-transparent" data-design-text-token="label-sm">All</button>
+          <button type="button" data-filter="CLIENT" aria-pressed="false" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Clients</button>
+          <button type="button" data-filter="ADMIN" aria-pressed="false" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Admins</button>
+        </div>
+      </div>
+
+      <section class="min-w-0 bg-surface-container border border-surface-container-high rounded-md shadow-none overflow-hidden">
+        <ul class="flex flex-col divide-y divide-surface-container-high">
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Alex Mercer" data-email="alex.mercer@rentflow.io" data-phone="+1 (415) 555-0194" data-role="CLIENT" data-license="VERIFIED">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">AM</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Alex Mercer</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">alex.mercer@rentflow.io</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
+            </div>
+            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0194 · Nov 04, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">Verified</span>
+            <div class="w-full inline-flex items-center gap-gutter-xs">
+              <button type="button" aria-label="View Alex Mercer license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+              <button type="button" aria-label="Edit Alex Mercer" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+              <button type="button" aria-label="Delete Alex Mercer" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+            </div>
+          </li>
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Jordan Cole" data-email="jordan.cole@gmail.com" data-phone="+1 (415) 555-0138" data-role="CLIENT" data-license="MISSING">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">JC</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Jordan Cole</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">jordan.cole@gmail.com</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
+            </div>
+            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0138 · Nov 18, 2026</p>
+            <span class="w-fit inline-flex items-center bg-surface-container-high text-on-surface-variant px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">No license</span>
+            <div class="w-full inline-flex items-center gap-gutter-xs">
+              <button type="button" aria-label="View Jordan Cole license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+              <button type="button" aria-label="Edit Jordan Cole" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+              <button type="button" aria-label="Delete Jordan Cole" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+            </div>
+          </li>
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Maya Lin" data-email="maya.lin@studio.co" data-phone="+1 (650) 555-0172" data-role="CLIENT" data-license="VERIFIED">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">ML</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">maya.lin@studio.co</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
+            </div>
+            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (650) 555-0172 · Nov 21, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">Verified</span>
+            <div class="w-full inline-flex items-center gap-gutter-xs">
+              <button type="button" aria-label="View Maya Lin license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+              <button type="button" aria-label="Edit Maya Lin" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+              <button type="button" aria-label="Delete Maya Lin" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+            </div>
+          </li>
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Sofia Patel" data-email="sofia.patel@oak.io" data-phone="+1 (510) 555-0119" data-role="CLIENT" data-license="VERIFIED">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">SP</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Sofia Patel</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">sofia.patel@oak.io</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
+            </div>
+            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (510) 555-0119 · Nov 16, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">Verified</span>
+            <div class="w-full inline-flex items-center gap-gutter-xs">
+              <button type="button" aria-label="View Sofia Patel license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+              <button type="button" aria-label="Edit Sofia Patel" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+              <button type="button" aria-label="Delete Sofia Patel" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+            </div>
+          </li>
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Elena Vance" data-email="ops.lead@rentflow.io" data-phone="+1 (415) 555-0101" data-role="ADMIN" data-license="NA">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-primary bg-primary-container text-on-primary-container font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">EV</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Elena Vance</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">ops.lead@rentflow.io</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Admin</span>
+            </div>
+            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0101 · Oct 27, 2026</p>
+            <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">N/A</span>
+            <div class="w-full inline-flex items-center gap-gutter-xs">
+              <button type="button" aria-label="View Elena Vance license" data-view disabled class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant disabled:opacity-50 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+              <button type="button" aria-label="Edit Elena Vance" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+              <button type="button" aria-label="Delete Elena Vance" data-delete disabled class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 disabled:opacity-50 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+            </div>
+          </li>
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Marcus Reed" data-email="marcus.reed@rentflow.io" data-phone="+1 (415) 555-0126" data-role="ADMIN" data-license="NA">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-primary bg-primary-container text-on-primary-container font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">MR</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Marcus Reed</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">marcus.reed@rentflow.io</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Admin</span>
+            </div>
+            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0126 · Nov 02, 2026</p>
+            <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">N/A</span>
+            <div class="w-full inline-flex items-center gap-gutter-xs">
+              <button type="button" aria-label="View Marcus Reed license" data-view disabled class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant disabled:opacity-50 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+              <button type="button" aria-label="Edit Marcus Reed" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
+              <button type="button" aria-label="Delete Marcus Reed" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <div id="user-drawer" hidden>
+    <div class="drawer-close fixed inset-0 z-20 bg-surface/80" aria-hidden="true"></div>
+    <section role="dialog" aria-modal="true" aria-labelledby="user-drawer-title" class="fixed inset-y-gutter-sm right-0 z-30 w-[min(36rem,calc(100%-0.5rem))] bg-surface-container border border-r-0 border-surface-container-high rounded-l-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+      <header class="shrink-0 flex items-start justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 id="user-drawer-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Add user</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Name, role, and a temporary password.</p>
+        </div>
+        <button type="button" aria-label="Close" class="drawer-close w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span></button>
+      </header>
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        <form id="user-form" class="flex flex-col gap-gutter-md" onsubmit="return false;">
+          <label class="flex flex-col gap-gutter-xs"><span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Full name</span><input id="user-name" type="text" placeholder="e.g. Alex Mercer" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none"></label>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs"><span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Email</span><input id="user-email" type="email" placeholder="user@rentflow.io" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none"></label>
+            <label class="flex flex-col gap-gutter-xs"><span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Phone</span><input id="user-phone" type="tel" placeholder="+1 (415) 555-0100" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-mono text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none"></label>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Role</span>
+            <div role="group" aria-label="User role" class="w-full grid grid-cols-2 gap-gutter-xs bg-surface border border-surface-container-high rounded p-gutter-xs">
+              <button type="button" data-role-choice="CLIENT" aria-pressed="true" class="role-choice rounded px-gutter-md py-gutter-xs text-label-md transition-colors duration-state-change ease-state-change bg-primary text-on-primary font-headline">Client</button>
+              <button type="button" data-role-choice="ADMIN" aria-pressed="false" class="role-choice rounded px-gutter-md py-gutter-xs text-label-md transition-colors duration-state-change ease-state-change text-on-surface-variant hover:text-on-surface font-body">Admin</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="user-password" class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Temporary password</label>
+            <div class="relative">
+              <input id="user-password" type="password" autocomplete="new-password" placeholder="Temporary password" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none pr-10">
+              <button type="button" id="toggle-user-password" aria-label="Show password" class="absolute top-1/2 right-2 -translate-y-1/2 inline-flex text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
+            </div>
+          </div>
+          <p id="keep-password" hidden class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Leave blank when editing to keep the current password.</p>
+        </form>
+      </div>
+      <footer class="shrink-0 flex items-center justify-between gap-gutter-md border-t border-surface-container-high pt-gutter-md">
+        <span>
+          <button type="button" id="user-form-delete" hidden class="inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-error text-on-error hover:opacity-90"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span><span data-design-text-token="label-lg">Delete user</span></button>
+        </span>
+        <div class="min-w-72 grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="drawer-close w-full inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant" data-design-text-token="label-lg">Cancel</button>
+          <button type="submit" form="user-form" class="w-full inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary hover:bg-primary-hover" data-design-text-token="label-lg">Save user</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <div id="license-drawer" hidden>
+    <div class="drawer-close fixed inset-0 z-20 bg-surface/80" aria-hidden="true"></div>
+    <section role="dialog" aria-modal="true" aria-labelledby="license-drawer-title" class="fixed inset-y-gutter-sm right-0 z-30 w-[min(36rem,calc(100%-0.5rem))] bg-surface-container border border-r-0 border-surface-container-high rounded-l-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+      <header class="shrink-0 flex items-start justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 id="license-drawer-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">License</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Uploaded driver&#x27;s license.</p>
+        </div>
+        <button type="button" aria-label="Close" class="drawer-close w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span></button>
+      </header>
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        <div id="license-image" role="img" aria-label="Driver license" class="w-full h-80 bg-surface border border-surface-container-high rounded flex items-center justify-center"><span class="material-symbols-outlined text-display-lg text-on-surface-variant" aria-hidden="true">badge</span></div>
+        <p id="license-missing" hidden class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No driver license has been submitted.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="user-delete" hidden>
+    <div class="fixed inset-0 z-40 bg-surface/80" aria-hidden="true"></div>
+    <section role="alertdialog" aria-modal="true" aria-labelledby="user-delete-title" aria-describedby="user-delete-description" class="fixed top-1/2 left-1/2 z-50 w-[calc(100%-48px)] max-w-xl -translate-x-1/2 -translate-y-1/2 bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+      <header class="flex flex-col gap-gutter-xs">
+        <h2 id="user-delete-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Delete user</h2>
+        <p id="user-delete-description" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Alex Mercer will lose access. This cannot be undone.</p>
+      </header>
+      <footer class="flex justify-end gap-gutter-sm">
+        <button type="button" class="drawer-close inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant" data-design-text-token="label-lg">Cancel</button>
+        <button type="button" class="drawer-close inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-error text-on-error hover:opacity-90" data-design-text-token="label-lg">Delete user</button>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var rows = document.querySelectorAll('.user-row');
+      var tabs = document.querySelectorAll('.role-tab');
+      var choices = document.querySelectorAll('.role-choice');
+      var search = document.getElementById('user-search');
+      var form = document.getElementById('user-drawer');
+      var license = document.getElementById('license-drawer');
+      var alertBox = document.getElementById('user-delete');
+      var password = document.getElementById('user-password');
+      var toggle = document.getElementById('toggle-user-password');
+      var role = 'ALL';
+      var current = null;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function filter() {
+        var q = search.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+          var text = [row.dataset.name, row.dataset.email, row.dataset.phone].join(' ').toLowerCase();
+          var match = (role === 'ALL' || row.dataset.role === role) && text.indexOf(q) !== -1;
+          row.hidden = !match;
+          row.style.display = match ? '' : 'none';
+        });
+      }
+
+      function choose(value) {
+        choices.forEach(function (button) {
+          var on = button.dataset.roleChoice === value;
+          button.setAttribute('aria-pressed', String(on));
+          ['bg-primary', 'text-on-primary', 'font-headline'].forEach(function (c) { button.classList.toggle(c, on); });
+          ['text-on-surface-variant', 'hover:text-on-surface', 'font-body'].forEach(function (c) { button.classList.toggle(c, !on); });
+        });
+      }
+
+      function openForm(row) {
+        current = row;
+        byId('user-drawer-title').textContent = row ? 'Edit user' : 'Add user';
+        byId('user-name').value = row ? row.dataset.name : '';
+        byId('user-email').value = row ? row.dataset.email : '';
+        byId('user-phone').value = row ? row.dataset.phone : '';
+        password.value = '';
+        byId('keep-password').hidden = !row;
+        byId('user-form-delete').style.display = row && !row.querySelector('[data-delete]').disabled ? '' : 'none';
+        byId('user-form-delete').hidden = false;
+        choose(row ? row.dataset.role : 'CLIENT');
+        form.hidden = false;
+      }
+
+      function openDelete(row) {
+        byId('user-delete-description').textContent = '{{name}} will lose access. This cannot be undone.'.replace('{{name}}', row.dataset.name);
+        form.hidden = true;
+        alertBox.hidden = false;
+      }
+
+      search.addEventListener('input', filter);
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          role = tab.dataset.filter;
+          tabs.forEach(function (item) {
+            var on = item === tab;
+            item.setAttribute('aria-pressed', String(on));
+            'bg-primary text-on-primary border-transparent'.split(' ').forEach(function (c) { item.classList.toggle(c, on); });
+            'bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high'.split(' ').forEach(function (c) { item.classList.toggle(c, !on); });
+          });
+          filter();
+        });
+      });
+      choices.forEach(function (button) {
+        button.addEventListener('click', function () { choose(button.dataset.roleChoice); });
+      });
+      rows.forEach(function (row) {
+        row.querySelector('[data-edit]').addEventListener('click', function () { openForm(row); });
+        row.querySelector('[data-delete]').addEventListener('click', function () { openDelete(row); });
+        row.querySelector('[data-view]').addEventListener('click', function () {
+          var has = row.dataset.license === 'VERIFIED';
+          byId('license-drawer-title').textContent = row.dataset.name;
+          byId('license-image').style.display = has ? '' : 'none';
+          byId('license-missing').hidden = has;
+          license.hidden = false;
+        });
+      });
+      byId('new-user').addEventListener('click', function () { openForm(null); });
+      byId('user-form-delete').addEventListener('click', function () { openDelete(current); });
+      toggle.addEventListener('click', function () {
+        var show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        toggle.querySelector('span').textContent = show ? 'visibility_off' : 'visibility';
+        toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+      document.querySelectorAll('.drawer-close').forEach(function (button) {
+        button.addEventListener('click', function () {
+          form.hidden = true;
+          license.hidden = true;
+          alertBox.hidden = true;
+        });
+      });
+    })();
+  </script>
+</body></html>
