@@ -5,6 +5,7 @@ HTML references for the RentFlow app. Visual source only — these files do not 
 Tokens, type, color, and motion live in [`../Design.md`](../Design.md). Do not edit that file.
 
 - `backoffice/` — admin back office screens, including platform owner screens.
+- `backoffice/public_plans/` — public `/plans` page. No login. Free, Fleet, and Plus with no prices. Links to agency signup.
 - `backoffice/agency_plan/`, `backoffice/agency_deals/`, `backoffice/agency_campaigns/` — agency office plan, deals, and campaigns. Office nav adds Deals and Campaigns. Plan is opened from Settings with See plans. Campaigns stay visible on the campaigns screen.
 - `mobile/` — client app screens.
 
