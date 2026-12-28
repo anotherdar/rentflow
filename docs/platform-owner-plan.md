@@ -107,6 +107,7 @@ flowchart LR
 - An owner does not impersonate, does not read a license or a profile document, and does not anonymize an account. Account close stays `DELETE /users/me`.
 - Suspend is the owner action. A suspended user cannot log in. A suspended agency leaves the public catalog and rejects new bookings. Rentals already `ACTIVE` keep going so a car is not stranded.
 - Money stays integer cents. `DOP` and `USD` stay separate. Revenue is `ACTIVE` and `COMPLETED` only, same as the agency dashboard.
+- RentFlow stays a medium. Owner staff run the platform. They do not become the rental company.
 
 ## Data
 
@@ -188,6 +189,21 @@ Mobile stays `CLIENT` only. `OWNER`, owner `STAFF`, `AGENCY`, and agency `STAFF`
 
 To rent a car, that person creates a separate `CLIENT` account. Email stays globally unique, so that client account needs a different email. Owner and agency work stay on the web app.
 
+## Terms and privacy
+
+This cut updates `/terms` and `/privacy` again, Spanish and English. This is a product plan, not legal advice.
+
+App terms must say:
+
+- RentFlow may suspend an account or an agency. A suspended agency leaves the catalog. An active rental keeps going.
+- Owner staff do not rent cars and do not take over an agency office.
+
+Privacy must say:
+
+- RentFlow owner staff can see account and rental summaries across agencies.
+- Owner staff do not read a license or a profile document.
+- Suspend and restore are RentFlow actions on the account or the agency.
+
 ## Out of scope
 
 A separate owner app, impersonation, agency approval, payouts, invoices, platform fees, moving staff to another agency, editing fleet or rental rows, reading licenses, anonymizing users, email alerts, and CSV export.
@@ -202,4 +218,4 @@ Mobile: owner or agency staff sessions stay on the blocked screen and cannot rea
 
 ## Docs after the change
 
-Update `README.md` and `AGENTS.md` for `OWNER`, owner `STAFF`, owner routes, suspend, and the seed owner. Update `ARCHITECTURE.md` for the role check and the web route map. Do not edit `Design.md`. Update `design/README.md` only if the office shell layout changes.
+Update `README.md` and `AGENTS.md` for `OWNER`, owner `STAFF`, owner routes, suspend, the seed owner, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the role check and the web route map. Do not edit `Design.md`. Update `design/README.md` only if the office shell layout changes.

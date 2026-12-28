@@ -156,6 +156,7 @@ sequenceDiagram
 - An agency never creates, edits, or deletes a `CLIENT`. Clients sign up on mobile. Agency staff accounts created in the office are `STAFF` only.
 - An agency sees a client only after that client has at least one reservation for that agency's vehicle. A rental at another agency does not hide that client. A client who never rented from this agency stays hidden (`404`). Client records are read-only for the agency.
 - Agency rental history, contracts, and license preview for that client show only this agency's rows. Platform-wide account management is not an agency job.
+- RentFlow is only a medium. It does not own the cars, does not rent the cars, and is not a party to the rental. The rental is between the client and that agency.
 
 ## Data
 
@@ -260,6 +261,28 @@ Contracts and sign stay as they are. Sign loads `GET /rental-terms?agencyId=` fo
 
 Register on mobile stays client register. Agency signup lives on the web.
 
+## Terms and privacy
+
+This cut updates `/terms` and `/privacy` in the web locale files, Spanish and English. Mobile still loads those pages. This is a product plan, not legal advice. Replace operator placeholders before a public listing.
+
+App terms (`/terms`) must say:
+
+- RentFlow is a medium. Agencies list and rent their own cars. RentFlow does not own the cars and is not the rental company.
+- A client uses one account to rent from any agency. The rental contract is with that agency.
+- Rental terms on the sign screen are that agency's rules. They are not the RentFlow terms.
+- The agency is responsible for the car, the price, pickup, return, damage, and disputes. A claim goes to the agency.
+
+Privacy (`/privacy`) must say:
+
+- One client account can rent from more than one agency.
+- An agency sees a client only after that client books that agency's car. That agency sees only its own rentals, contracts, and held license for that client.
+- Agency contact fields and the logo are public.
+- License hold and cleanup still follow the current rules, across every agency.
+
+Agency signup and client register still require the privacy checkbox. Agency signup also accepts the updated terms.
+
+Rental terms stay on `rental_terms`, one row per agency. Do not put agency rental rules on `/terms`.
+
 ## Out of scope
 
 Separate databases, schema-per-tenant, per-agency client accounts, one-rental-per-client, membership tables, a RentFlow owner panel, agency approval, map pins, structured hour rows, storage key prefixes, and changing license-hold timing.
@@ -272,4 +295,4 @@ API tests cover: agency signup creates `AGENCY`, slug uniqueness and lookup, mix
 
 ## Docs after the change
 
-Update `README.md` and `AGENTS.md` for `AGENCY` and agency `STAFF`, agency signup, agency profile fields, slug reads, logo bucket, staff-only user writes, agency-bound client reads, scoped office reads, catalog agency fields, and per-agency terms. Update `ARCHITECTURE.md` for the schema, request path, and web/mobile route maps. Do not edit `Design.md`. Update `design/README.md` only if web layout or HTML refs change.
+Update `README.md` and `AGENTS.md` for `AGENCY` and agency `STAFF`, agency signup, agency profile fields, slug reads, logo bucket, staff-only user writes, agency-bound client reads, scoped office reads, catalog agency fields, per-agency terms, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the schema, request path, and web/mobile route maps. Do not edit `Design.md`. Update `design/README.md` only if web layout or HTML refs change.
