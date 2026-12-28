@@ -55,12 +55,14 @@ Every car counts, including cars in maintenance. Clients do not count as staff.
 flowchart TB
   settings["Settings"] --> see["See plans"]
   see --> planPage["Plan page"]
-  locked["Locked feature stays visible"] --> upsell["Upgrade to Fleet or Plus"]
-  upsell --> planPage
-  plusLimit["Plus at the limit"] --> contact["Contact RentFlow"]
+  form["Form stays visible"] --> tryUse["Agency tries the locked action"]
+  tryUse --> dialog["Upsell dialog"]
+  dialog --> planPage
+  plusLimit["Plus at the limit"] --> contactDialog["Contact RentFlow dialog"]
+  hasPlan["Agency has the plan"] --> open["Normal button. Action works."]
 ```
 
-Settings opens the plan page. A locked feature stays on screen and points at that page.
+Settings opens the plan page. The form stays on screen. A locked action opens a dialog. After the agency has the plan, the restriction is gone.
 
 ```mermaid
 flowchart LR
@@ -250,7 +252,13 @@ Office copy uses these names. It does not show `FREE`, `FLEET`, `PLUS`, `OWNER`,
 - Create an agency
 - Deal line for the client: Deal price. Was, then the normal price.
 
-The office still shows every feature. A locked feature stays visible, with the upgrade line and a link to plans. It does not disappear from the nav.
+The office still shows every feature, including the form. A locked feature does not disappear from the nav.
+
+While the plan does not allow the action, that button uses the premium color and a diamond icon. The premium color is not the normal primary button color. The form stays filled and visible. Submitting, or pressing the premium button, does not save. It opens a dialog with the matching upgrade line, See plans, and Close.
+
+On Plus at a limit, the same dialog shows the Contact RentFlow line. There is no further upgrade.
+
+After RentFlow sets a plan that allows the action, and the count is under the new limit, the button returns to the normal style. The diamond and the premium color go away. The action works. No leftover lock.
 
 ## Data
 
@@ -304,17 +312,23 @@ Create the deals page. Add `/deals` to the office nav. Agency staff list, create
 
 The settings page is `/profile`, labeled Settings. Add a See plans action there. It opens `/plan`. Settings stays the account and agency contact page. The plan cards live on `/plan`.
 
-Show every office feature on every plan. Do not hide Vehicles, Users, featured cars, deals, or campaigns from the nav.
+Show every office feature on every plan. Do not hide Vehicles, Users, featured cars, deals, or campaigns from the nav. Keep the form on screen.
 
-- Free on `/users`: keep the staff page visible. Adding a staff login shows Upgrade to Fleet to add staff logins, with See plans.
-- Free at 5 cars, or Fleet at 25 cars, on `/vehicles`: keep the add form visible. The block shows the matching upgrade line and See plans.
-- Free: show that a car can be featured, locked, with Upgrade to Fleet to feature a car and See plans.
-- Fleet at 1 featured car: keep the feature visible. The block shows Upgrade to Plus to feature more cars and See plans.
-- Free on `/deals`: keep the page visible. Creating a deal shows Upgrade to Fleet to create a deal, with See plans.
-- Fleet at 2 deals: keep the form visible. The block shows Upgrade to Plus to create more deals and See plans.
-- Free: show campaigns, locked, with Upgrade to Fleet to run a campaign and See plans.
-- Fleet at 1 campaign: show Upgrade to Plus to run more campaigns and See plans.
-- Plus at the car, staff, featured-car, deal, or campaign limit: show the contact RentFlow line. No further upgrade.
+A locked action uses a premium button: distinct color and a diamond icon. The try opens the upsell dialog. It does not save.
+
+- Free on `/users`: keep the staff form visible. Add staff is a premium button. The dialog says Upgrade to Fleet to add staff logins.
+- Free at 5 cars, or Fleet at 25 cars, on `/vehicles`: keep the add form visible. Add car is a premium button. The dialog says the matching upgrade line.
+- Free: feature car is a premium button. The dialog says Upgrade to Fleet to feature a car.
+- Fleet at 1 featured car: feature another car is a premium button. The dialog says Upgrade to Plus to feature more cars.
+- Free on `/deals`: keep the deal form visible. Create deal is a premium button. The dialog says Upgrade to Fleet to create a deal.
+- Fleet at 2 deals: create another deal is a premium button. The dialog says Upgrade to Plus to create more deals.
+- Free: campaign stays visible. The campaign action is a premium button. The dialog says Upgrade to Fleet to run a campaign.
+- Fleet at 1 campaign: the dialog says Upgrade to Plus to run more campaigns.
+- Plus at the car, staff, featured-car, deal, or campaign limit: the dialog says the Contact RentFlow line. No further upgrade.
+
+The dialog has See plans and Close. See plans opens `/plan`. At `lg+` the dialog is a centered alert. Below `lg` it is a bottom sheet.
+
+When the agency plan allows the action, that button is a normal button. No diamond, no premium color, no dialog.
 
 Update `/owner/agencies/:id`. That page already exists in the owner cut. Add the cash payment form, the payment list, the plan control, the boost list, and the campaign list for that agency. The form records cash already received. It does not take a card.
 
@@ -322,7 +336,7 @@ Copy is Spanish by default, with English, in the existing locale files. No secon
 
 ## Mobile
 
-Catalog order changes. A car with an active deal shows the deal price and the normal price. No plan, no campaign label, no ad unit. Booking uses the deal price when the start date is inside the deal.
+Explore stays the home tab and shows every car. Agencies stay on their own tab. Catalog order changes. A car with an active deal shows the deal price and the normal price. No plan, no campaign label, no ad unit. Booking uses the deal price when the start date is inside the deal.
 
 ## Terms and privacy
 
@@ -373,8 +387,8 @@ Seed agencies stay `FREE`. Give one seeded agency a used `PLAN` payment, `FLEET`
 
 API tests cover: `FREE` blocks the 6th vehicle and the 2nd staff user, clients are not counted, a non-`AVAILABLE` vehicle still counts, downgrade keeps rows and blocks creates, a plan upgrade without a cash payment is `409`, a recorded `PLAN` payment lets the owner set `FLEET` or `PLUS`, a boost without a `BOOST` payment is `409`, a boost on a `FREE` agency is `409`, `FLEET` blocks a 2nd active boost, `PLUS` allows 5 active boosts and blocks the 6th, `FREE` cannot create a deal, `FLEET` blocks a 3rd deal, a booking on a deal date stores the deal total, a later deal edit does not change that reservation, a campaign without a `CAMPAIGN` payment is `409`, `FLEET` blocks a 2nd campaign, catalog puts a boosted car first, then campaign cars, and does not flag either, rental revenue totals ignore the plan and the cash payments, `CLIENT` and agency staff get `403` on the owner plan and payment routes.
 
-Web test: `/plans` opens with no token and shows Free, Fleet, and Plus.
+Web test: `/plans` opens with no token and shows Free, Fleet, and Plus. A Free office shows the staff form. Add staff opens the upgrade dialog and does not create the user. After the plan allows staff, Add staff is a normal button and the create works.
 
 ## Docs after the change
 
-Update `README.md` and `AGENTS.md` for plans, caps, cash payments, boosts, deals, campaigns, `/plans`, `/plan`, `/deals`, the settings See plans action, upsells, the migration, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the new tables, the agency plan, cash payments, deals, campaigns, `/plans`, `/plan`, `/deals`, and catalog order. Update `design/README.md` for the public plans page and if the office nav or layout changes. Do not edit `Design.md`. Do not document Azul or DGII until that later cut is built.
+Update `README.md` and `AGENTS.md` for plans, caps, cash payments, boosts, deals, campaigns, `/plans`, `/plan`, `/deals`, the settings See plans action, upsells, the migration, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the new tables, the agency plan, cash payments, deals, campaigns, `/plans`, `/plan`, `/deals`, and catalog order. Update `design/README.md` for the public plans page, premium buttons, the upsell dialog, and if the office nav or layout changes. Do not edit `Design.md`. Do not document Azul or DGII until that later cut is built.

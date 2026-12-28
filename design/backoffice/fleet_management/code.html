@@ -176,15 +176,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Add, edit, and monitor vehicle availability. 5 of 5 cars used.</p>
           </div>
 
-          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-xs bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change shrink-0">
+          <button id="add-vehicle" type="button" class="inline-flex items-center gap-gutter-xs bg-on-primary-container text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">diamond</span>
             <span data-design-text-token="label-lg">Add vehicle</span>
           </button>
         </div>
 
-        <div class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
-          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Upgrade to Fleet to add more cars.</p>
-          <a href="#plan" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">See plans</a>
-        </div>
 
         <div class="flex items-center justify-between gap-gutter-lg">
           <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="w-80 relative flex items-center">
@@ -255,7 +252,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
             <div class="flex items-center justify-between gap-gutter-md">
               <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">2025 · $135.00/day</p>
-              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Upgrade to Fleet to feature a car. <a href="#plan" class="font-headline text-label-md text-primary">See plans</a></p>
+              <button id="feature-car" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-on-primary-container text-on-primary font-headline text-label-md px-gutter-md py-gutter-xs rounded-md shadow-none">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">diamond</span>
+                <span data-design-text-token="label-md">Feature</span>
+              </button>
               <div class="inline-flex items-center gap-gutter-xs">
                 <button type="button" aria-label="Edit Rivian R1S" class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-container-high hover:bg-outline-variant text-on-surface transition-colors duration-state-change ease-state-change">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
@@ -405,4 +405,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
 
 
+
+  <div id="upsell-dialog" hidden>
+    <div class="fixed inset-0 z-40 bg-surface/80" aria-hidden="true"></div>
+    <section role="dialog" aria-modal="true" aria-labelledby="upsell-title" class="fixed inset-x-0 bottom-0 z-50 w-full bg-surface-container border border-surface-container-high rounded-t-md p-gutter-lg shadow-none flex flex-col gap-gutter-lg lg:inset-x-auto lg:bottom-auto lg:top-1/2 lg:left-1/2 lg:w-[calc(100%-48px)] lg:max-w-xl lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-md lg:p-gutter-xl">
+      <h2 id="upsell-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Upgrade to Fleet to add more cars.</h2>
+      <div class="flex flex-col-reverse lg:flex-row lg:justify-end gap-gutter-sm">
+        <button type="button" id="upsell-close" class="w-full lg:w-auto inline-flex items-center justify-center font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none bg-surface-container-high text-on-surface">Close</button>
+        <a href="../agency_plan/code.html" class="w-full lg:w-auto inline-flex items-center justify-center font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none bg-primary text-on-primary">See plans</a>
+      </div>
+    </section>
+  </div>
+  <script>
+    function openUpsell(line) {
+      document.getElementById('upsell-title').textContent = line;
+      document.getElementById('upsell-dialog').hidden = false;
+    }
+    document.getElementById('add-vehicle').addEventListener('click', function () {
+      openUpsell('Upgrade to Fleet to add more cars.');
+    });
+    document.getElementById('feature-car').addEventListener('click', function () {
+      openUpsell('Upgrade to Fleet to feature a car.');
+    });
+    document.getElementById('upsell-close').addEventListener('click', function () {
+      document.getElementById('upsell-dialog').hidden = true;
+    });
+  </script>
 </body></html>

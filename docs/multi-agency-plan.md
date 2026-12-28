@@ -132,8 +132,9 @@ sequenceDiagram
   participant A as API
 
   C->>M: Explore
-  M->>A: GET /agencies
   M->>A: GET /vehicles/catalog
+  C->>M: Agencies tab
+  M->>A: GET /agencies
   C->>M: Open agency or car
   M->>A: GET agency by slug
   C->>M: Book dates
@@ -255,7 +256,7 @@ Office routes stay. Every list and write is that agency. Profile edits the signe
 
 ## Mobile
 
-`CLIENT` only. Explore reads the mixed catalog, shows agency name and logo on the car, and may filter by agency and category name. Agency list and agency profile show slug, contact, location, hours, and logo. Vehicle detail shows the agency name and links to that profile.
+`CLIENT` only. Explore is the home tab. It reads the mixed catalog of every agency's cars, shows agency name and logo on the car, and may filter by category name. A new Agencies tab lists every agency. Agency profile shows slug, contact, location, hours, logo, and that agency's cars. Vehicle detail shows the agency name and links to that profile.
 
 Contracts and sign stay as they are. Sign loads `GET /rental-terms?agencyId=` for that reservation's agency. `{{dates}}` still fills the rental period.
 

@@ -102,7 +102,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">RentFlow</h1>
         </div>
-        <a href="../agency_list/code.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">Agencies</a>
       </div>
 
       <!-- Search Bar -->
@@ -125,11 +124,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-category="Compact" aria-pressed="false" type="button" class="category-pill shrink-0 inline-flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-outline-variant font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none transition-colors duration-state-change ease-state-change">
           <span data-design-text-token="label-md">Compact</span>
         </button>
-      </nav>
-      <nav aria-label="Agencies" class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
-        <button type="button" class="shrink-0 inline-flex items-center justify-center bg-primary text-on-primary border border-outline-variant font-headline text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none">All agencies</button>
-        <button type="button" class="shrink-0 inline-flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none">Acme Rentals</button>
-        <button type="button" class="shrink-0 inline-flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none">Isla Cars</button>
       </nav>
     </header>
 
@@ -220,12 +214,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </main>
   </div>
 
-  <!-- 4-Tab Bottom Navigation Bar -->
+  <!-- 5-Tab Bottom Navigation Bar -->
   <nav aria-label="Primary navigation" class="w-full bg-surface border-t border-surface-container-high">
-    <div class="max-w-md mx-auto grid grid-cols-4 h-16 px-gutter-xs">
+    <div class="max-w-md mx-auto grid grid-cols-5 h-16 px-gutter-xs">
       <a href="#explore" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-primary">
         <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">directions_car</span>
         <span class="font-headline text-label-sm" data-design-text-token="label-sm">Explore</span>
+      </a>
+      <a href="#agencies" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">storefront</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Agencies</span>
       </a>
       <a href="#contracts" class="flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
         <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>

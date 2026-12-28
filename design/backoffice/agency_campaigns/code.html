@@ -167,17 +167,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Campaigns</h1>
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">A campaign promotes your agency. You cannot create a campaign here.</p>
         </div>
-        <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">1 / 1</span>
+        <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">0 / 0</span>
       </header>
-
-      <section aria-labelledby="current-campaign-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
-        <div class="flex items-center justify-between border-b border-surface-container-high pb-gutter-md">
-          <h2 id="current-campaign-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Current campaign</h2>
-          <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
-        </div>
-        <p class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">Dec 01, 2026 – Dec 31, 2026</p>
-        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">The agency pays RentFlow in cash, and RentFlow starts the campaign.</p>
-      </section>
 
       <section aria-labelledby="locked-campaign-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
         <div class="border-b border-surface-container-high pb-gutter-md">
@@ -187,26 +178,38 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Start</span>
-              <input type="date" disabled class="w-full bg-surface text-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high shadow-none">
+              <input type="date" value="2026-12-01" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
             </label>
             <label class="flex flex-col gap-gutter-xs">
               <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">End</span>
-              <input type="date" disabled class="w-full bg-surface text-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high shadow-none">
+              <input type="date" value="2026-12-31" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
             </label>
           </div>
-          <button type="button" disabled class="inline-flex items-center justify-center self-end bg-surface-container-high text-on-surface-variant font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none">
+          <button id="create-campaign" type="button" class="inline-flex items-center justify-center gap-gutter-xs self-end bg-on-primary-container text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">diamond</span>
             <span data-design-text-token="label-lg">Create campaign</span>
           </button>
         </form>
-        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Upgrade to Plus to run more campaigns.</p>
-        <a href="#plan" class="font-headline text-label-lg text-primary w-fit" data-design-text-token="label-lg">See plans</a>
-      </section>
-
-      <section aria-labelledby="free-campaign-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
-        <h2 id="free-campaign-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">On Free</h2>
-        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Upgrade to Fleet to run a campaign.</p>
-        <a href="#plan" class="font-headline text-label-lg text-primary w-fit" data-design-text-token="label-lg">See plans</a>
       </section>
     </main>
   </div>
+
+  <div id="upsell-dialog" hidden>
+    <div class="fixed inset-0 z-40 bg-surface/80" aria-hidden="true"></div>
+    <section role="dialog" aria-modal="true" aria-labelledby="upsell-title" class="fixed inset-x-0 bottom-0 z-50 w-full bg-surface-container border border-surface-container-high rounded-t-md p-gutter-lg shadow-none flex flex-col gap-gutter-lg lg:inset-x-auto lg:bottom-auto lg:top-1/2 lg:left-1/2 lg:w-[calc(100%-48px)] lg:max-w-xl lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-md lg:p-gutter-xl">
+      <h2 id="upsell-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Upgrade to Fleet to run a campaign.</h2>
+      <div class="flex flex-col-reverse lg:flex-row lg:justify-end gap-gutter-sm">
+        <button type="button" id="upsell-close" class="w-full lg:w-auto inline-flex items-center justify-center font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none bg-surface-container-high text-on-surface">Close</button>
+        <a href="../agency_plan/code.html" class="w-full lg:w-auto inline-flex items-center justify-center font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none bg-primary text-on-primary">See plans</a>
+      </div>
+    </section>
+  </div>
+  <script>
+    document.getElementById('create-campaign').addEventListener('click', function () {
+      document.getElementById('upsell-dialog').hidden = false;
+    });
+    document.getElementById('upsell-close').addEventListener('click', function () {
+      document.getElementById('upsell-dialog').hidden = true;
+    });
+  </script>
 </body></html>
