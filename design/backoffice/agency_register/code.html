@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register agency — RentFlow Back office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="relative min-h-[1024px] w-full px-gutter-xl py-section flex items-start justify-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="absolute top-gutter-xl right-gutter-xl flex flex-col items-end gap-gutter-xs">
+      <button type="button" id="language-trigger" aria-label="Language" aria-haspopup="menu" aria-expanded="false" class="w-8 h-8 inline-flex items-center justify-center rounded-md text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">language</span>
+      </button>
+      <div id="language-menu" hidden>
+        <div role="menu" aria-label="Language" class="min-w-40 bg-surface-container border border-surface-container-high rounded-md p-gutter-xs shadow-none">
+          <button type="button" role="menuitemradio" aria-checked="false" class="w-full flex items-center justify-between gap-gutter-md px-gutter-sm py-gutter-xs rounded-sm font-body text-body-md text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span lang="es" data-design-text-token="body-md">Español</span>
+          </button>
+          <button type="button" role="menuitemradio" aria-checked="true" class="w-full flex items-center justify-between gap-gutter-md px-gutter-sm py-gutter-xs rounded-sm font-body text-body-md text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="body-md">English</span>
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <section data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full max-w-md bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-xl">
+      <header class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-md overflow-hidden flex items-center justify-center shadow-none" aria-hidden="true">
+          <img src="../../assets/rentflow-logo.png" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+        </div>
+        <div>
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Register agency</h1>
+          <p class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Agency office</p>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">List your fleet and open the office for your team.</p>
+        </div>
+      </header>
+
+      <form class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Agency name</span>
+          <input type="text" placeholder="Acme Rentals" value="Acme Rentals" autocomplete="organization" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Slug (optional)</span>
+          <input type="text" placeholder="acme-rentals" value="acme-rentals" autocapitalize="none" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-mono text-mono-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="tel" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Phone</span>
+          <input type="tel" placeholder="+1 (809) 555-0140" value="+1 (809) 555-0140" inputmode="tel" autocomplete="tel" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="email" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Email</span>
+          <input type="email" placeholder="hello@acmerentals.local" value="hello@acmerentals.local" inputmode="email" autocomplete="email" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Address</span>
+          <input type="text" placeholder="Av. Winston Churchill 12" value="Av. Winston Churchill 12" autocomplete="street-address" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">City</span>
+          <input type="text" placeholder="Santo Domingo" value="Santo Domingo" autocomplete="address-level2" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Hours</span>
+          <textarea rows="3" placeholder="Mon–Sat 8:00–18:00" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none resize-none">Mon–Sat 8:00–18:00</textarea>
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Principal full name</span>
+          <input type="text" placeholder="Elena Vance" value="Elena Vance" autocomplete="name" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="email" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Login email</span>
+          <input type="email" placeholder="elena.vance@acmerentals.local" value="elena.vance@acmerentals.local" inputmode="email" autocomplete="username" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Password</span>
+          <div class="relative flex items-center">
+            <input id="agency-password" type="password" placeholder="Minimum 8 characters" value="••••••••••••" autocomplete="new-password" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md pl-gutter-md pr-12 py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            <button type="button" id="toggle-agency-password" aria-label="Show password" class="absolute right-gutter-md text-on-surface-variant hover:text-on-surface p-gutter-xs">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="tel" class="w-full flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Principal phone (optional)</span>
+          <input type="tel" placeholder="+1 (809) 555-0194" inputmode="tel" autocomplete="tel" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+
+        <div class="w-full flex flex-col items-start gap-gutter-xs">
+          <button id="privacy-checkbox" type="button" role="checkbox" aria-checked="false" class="w-full flex items-start gap-gutter-md text-left">
+            <span class="material-symbols-outlined text-headline-md text-primary shrink-0" aria-hidden="true">check_box_outline_blank</span>
+            <span class="flex-1 font-body text-body-md text-on-surface" data-design-text-token="body-md">I accept the privacy notice.</span>
+          </button>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <span data-design-text-token="label-lg">Create agency</span>
+        </button>
+      </form>
+
+      <footer class="border-t border-surface-container-high pt-gutter-md flex flex-col items-center gap-gutter-sm text-on-surface-variant">
+        <a href="#sign-in" class="font-body text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="body-md">Already have an account? </span>
+          <span class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Sign in</span>
+        </a>
+        <div class="flex items-center justify-center gap-gutter-md">
+          <a href="#terms" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Terms of use</a>
+          <a href="#privacy" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Privacy notice</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-agency-password');
+      var input = document.getElementById('agency-password');
+      var privacyBox = document.getElementById('privacy-checkbox');
+      if (btn && input) {
+        btn.addEventListener('click', function () {
+          var isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.querySelector('span').textContent = isHidden ? 'visibility_off' : 'visibility';
+          btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+      }
+      if (privacyBox) {
+        privacyBox.addEventListener('click', function () {
+          var checked = privacyBox.getAttribute('aria-checked') !== 'true';
+          privacyBox.setAttribute('aria-checked', String(checked));
+          privacyBox.querySelector('span').textContent = checked ? 'check_box' : 'check_box_outline_blank';
+        });
+      }
+
+      var trigger = document.getElementById('language-trigger');
+      var menu = document.getElementById('language-menu');
+      trigger.addEventListener('click', function () {
+        menu.hidden = !menu.hidden;
+        trigger.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+      });
+    })();
+  </script>
+
+
+</body></html>

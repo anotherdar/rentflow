@@ -102,7 +102,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex flex-col">
             <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
-            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Back office</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency office</span>
           </div>
         </div>
           <button type="button" aria-label="Collapse sidebar" aria-expanded="true" class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
@@ -139,6 +139,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">shield</span>
             <span data-design-text-token="label-lg">Users</span>
           </a>
+          <a href="#deals" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_offer</span>
+            <span data-design-text-token="label-md">Deals</span>
+          </a>
+          <a href="#campaigns" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-md">Campaigns</span>
+          </a>
           <a href="#settings" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
             <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
             <span data-design-text-token="label-md">Settings</span>
@@ -149,7 +157,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
         <div class="flex flex-col">
           <span class="font-headline text-label-md text-on-surface" data-design-text-token="label-md">Elena Vance</span>
-          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Administrator</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Agency staff</span>
         </div>
         <button type="button" aria-label="Sign out">
           <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">logout</span>
@@ -161,10 +169,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <header class="flex items-start justify-between gap-gutter-md">
         <div class="min-w-0">
           <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Users</h1>
-          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage client accounts, administrators, and driver&#x27;s license verification.</p>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Staff logins for this agency. Clients stay on the Clients page.</p>
         </div>
-        <button id="new-user" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary hover:bg-primary-hover"><span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span><span data-design-text-token="label-lg">New user</span></button>
+        <button id="new-user" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-xs font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary hover:bg-primary-hover"><span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span><span data-design-text-token="label-lg">New staff</span></button>
       </header>
+
+      <div class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Upgrade to Fleet to add staff logins.</p>
+        <a href="#plan" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">See plans</a>
+      </div>
 
       <div class="flex items-center justify-between gap-gutter-lg">
         <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="w-80 relative flex items-center">
@@ -173,90 +186,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </label>
         <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter users by role">
           <button type="button" data-filter="ALL" aria-pressed="true" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary border-transparent" data-design-text-token="label-sm">All</button>
-          <button type="button" data-filter="CLIENT" aria-pressed="false" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Clients</button>
-          <button type="button" data-filter="ADMIN" aria-pressed="false" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Admins</button>
+          <button type="button" data-filter="AGENCY" aria-pressed="false" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Agency</button>
+          <button type="button" data-filter="STAFF" aria-pressed="false" class="role-tab inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Staff</button>
         </div>
       </div>
 
       <section class="min-w-0 bg-surface-container border border-surface-container-high rounded-md shadow-none overflow-hidden">
         <ul class="flex flex-col divide-y divide-surface-container-high">
-          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Alex Mercer" data-email="alex.mercer@rentflow.io" data-phone="+1 (415) 555-0194" data-role="CLIENT" data-license="VERIFIED">
-            <div class="flex items-start justify-between gap-gutter-md">
-              <span class="flex min-w-0 items-center gap-gutter-md">
-                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">AM</span>
-                <span class="min-w-0">
-                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Alex Mercer</span>
-                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">alex.mercer@rentflow.io</span>
-                </span>
-              </span>
-              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
-            </div>
-            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0194 · Nov 04, 2026</p>
-            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">Verified</span>
-            <div class="w-full inline-flex items-center gap-gutter-xs">
-              <button type="button" aria-label="View Alex Mercer license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
-              <button type="button" aria-label="Edit Alex Mercer" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
-              <button type="button" aria-label="Delete Alex Mercer" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
-            </div>
-          </li>
-          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Jordan Cole" data-email="jordan.cole@gmail.com" data-phone="+1 (415) 555-0138" data-role="CLIENT" data-license="MISSING">
-            <div class="flex items-start justify-between gap-gutter-md">
-              <span class="flex min-w-0 items-center gap-gutter-md">
-                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">JC</span>
-                <span class="min-w-0">
-                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Jordan Cole</span>
-                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">jordan.cole@gmail.com</span>
-                </span>
-              </span>
-              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
-            </div>
-            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0138 · Nov 18, 2026</p>
-            <span class="w-fit inline-flex items-center bg-surface-container-high text-on-surface-variant px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">No license</span>
-            <div class="w-full inline-flex items-center gap-gutter-xs">
-              <button type="button" aria-label="View Jordan Cole license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
-              <button type="button" aria-label="Edit Jordan Cole" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
-              <button type="button" aria-label="Delete Jordan Cole" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
-            </div>
-          </li>
-          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Maya Lin" data-email="maya.lin@studio.co" data-phone="+1 (650) 555-0172" data-role="CLIENT" data-license="VERIFIED">
-            <div class="flex items-start justify-between gap-gutter-md">
-              <span class="flex min-w-0 items-center gap-gutter-md">
-                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">ML</span>
-                <span class="min-w-0">
-                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</span>
-                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">maya.lin@studio.co</span>
-                </span>
-              </span>
-              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
-            </div>
-            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (650) 555-0172 · Nov 21, 2026</p>
-            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">Verified</span>
-            <div class="w-full inline-flex items-center gap-gutter-xs">
-              <button type="button" aria-label="View Maya Lin license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
-              <button type="button" aria-label="Edit Maya Lin" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
-              <button type="button" aria-label="Delete Maya Lin" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
-            </div>
-          </li>
-          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Sofia Patel" data-email="sofia.patel@oak.io" data-phone="+1 (510) 555-0119" data-role="CLIENT" data-license="VERIFIED">
-            <div class="flex items-start justify-between gap-gutter-md">
-              <span class="flex min-w-0 items-center gap-gutter-md">
-                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">SP</span>
-                <span class="min-w-0">
-                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Sofia Patel</span>
-                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">sofia.patel@oak.io</span>
-                </span>
-              </span>
-              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
-            </div>
-            <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (510) 555-0119 · Nov 16, 2026</p>
-            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-body text-label-sm leading-none uppercase" data-design-text-token="label-sm">Verified</span>
-            <div class="w-full inline-flex items-center gap-gutter-xs">
-              <button type="button" aria-label="View Sofia Patel license" data-view class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
-              <button type="button" aria-label="Edit Sofia Patel" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
-              <button type="button" aria-label="Delete Sofia Patel" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
-            </div>
-          </li>
-          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Elena Vance" data-email="ops.lead@rentflow.io" data-phone="+1 (415) 555-0101" data-role="ADMIN" data-license="NA">
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Elena Vance" data-email="ops.lead@rentflow.io" data-phone="+1 (415) 555-0101" data-role="AGENCY" data-license="NA">
             <div class="flex items-start justify-between gap-gutter-md">
               <span class="flex min-w-0 items-center gap-gutter-md">
                 <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-primary bg-primary-container text-on-primary-container font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">EV</span>
@@ -265,31 +202,27 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">ops.lead@rentflow.io</span>
                 </span>
               </span>
-              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Admin</span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Agency</span>
             </div>
             <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0101 · Oct 27, 2026</p>
-            <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">N/A</span>
             <div class="w-full inline-flex items-center gap-gutter-xs">
-              <button type="button" aria-label="View Elena Vance license" data-view disabled class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant disabled:opacity-50 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
               <button type="button" aria-label="Edit Elena Vance" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
               <button type="button" aria-label="Delete Elena Vance" data-delete disabled class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 disabled:opacity-50 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
             </div>
           </li>
-          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Marcus Reed" data-email="marcus.reed@rentflow.io" data-phone="+1 (415) 555-0126" data-role="ADMIN" data-license="NA">
+          <li class="user-row flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg" data-name="Marcus Reed" data-email="marcus.reed@acme-rentals.do" data-phone="+1 (415) 555-0126" data-role="STAFF" data-license="NA">
             <div class="flex items-start justify-between gap-gutter-md">
               <span class="flex min-w-0 items-center gap-gutter-md">
-                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-primary bg-primary-container text-on-primary-container font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">MR</span>
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">MR</span>
                 <span class="min-w-0">
                   <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Marcus Reed</span>
-                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">marcus.reed@rentflow.io</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">marcus.reed@acme-rentals.do</span>
                 </span>
               </span>
-              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Admin</span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Staff</span>
             </div>
             <p class="font-mono text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0126 · Nov 02, 2026</p>
-            <span class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">N/A</span>
             <div class="w-full inline-flex items-center gap-gutter-xs">
-              <button type="button" aria-label="View Marcus Reed license" data-view disabled class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant disabled:opacity-50 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span></button>
               <button type="button" aria-label="Edit Marcus Reed" data-edit class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button>
               <button type="button" aria-label="Delete Marcus Reed" data-delete class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-md bg-error text-on-error hover:opacity-90 transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span></button>
             </div>
@@ -304,7 +237,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <section role="dialog" aria-modal="true" aria-labelledby="user-drawer-title" class="fixed inset-y-gutter-sm right-0 z-30 w-[min(36rem,calc(100%-0.5rem))] bg-surface-container border border-r-0 border-surface-container-high rounded-l-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
       <header class="shrink-0 flex items-start justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
         <div class="flex flex-col gap-gutter-xs">
-          <h2 id="user-drawer-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Add user</h2>
+          <h2 id="user-drawer-title" class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">Add staff</h2>
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Name, role, and a temporary password.</p>
         </div>
         <button type="button" aria-label="Close" class="drawer-close w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-md bg-surface-container-high text-on-surface hover:bg-outline-variant transition-colors duration-state-change ease-state-change"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">close</span></button>
@@ -319,8 +252,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Role</span>
             <div role="group" aria-label="User role" class="w-full grid grid-cols-2 gap-gutter-xs bg-surface border border-surface-container-high rounded p-gutter-xs">
-              <button type="button" data-role-choice="CLIENT" aria-pressed="true" class="role-choice rounded px-gutter-md py-gutter-xs text-label-md transition-colors duration-state-change ease-state-change bg-primary text-on-primary font-headline">Client</button>
-              <button type="button" data-role-choice="ADMIN" aria-pressed="false" class="role-choice rounded px-gutter-md py-gutter-xs text-label-md transition-colors duration-state-change ease-state-change text-on-surface-variant hover:text-on-surface font-body">Admin</button>
+              <button type="button" data-role-choice="STAFF" aria-pressed="true" class="role-choice rounded px-gutter-md py-gutter-xs text-label-md transition-colors duration-state-change ease-state-change bg-primary text-on-primary font-headline">Staff</button>
             </div>
           </div>
           <div class="flex flex-col gap-gutter-xs">
@@ -413,7 +345,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       function openForm(row) {
         current = row;
-        byId('user-drawer-title').textContent = row ? 'Edit user' : 'Add user';
+        byId('user-drawer-title').textContent = row ? 'Edit staff' : 'Add staff';
         byId('user-name').value = row ? row.dataset.name : '';
         byId('user-email').value = row ? row.dataset.email : '';
         byId('user-phone').value = row ? row.dataset.phone : '';
@@ -421,7 +353,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         byId('keep-password').hidden = !row;
         byId('user-form-delete').style.display = row && !row.querySelector('[data-delete]').disabled ? '' : 'none';
         byId('user-form-delete').hidden = false;
-        choose(row ? row.dataset.role : 'CLIENT');
+        choose(row ? row.dataset.role : 'STAFF');
         form.hidden = false;
       }
 
@@ -450,13 +382,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       rows.forEach(function (row) {
         row.querySelector('[data-edit]').addEventListener('click', function () { openForm(row); });
         row.querySelector('[data-delete]').addEventListener('click', function () { openDelete(row); });
-        row.querySelector('[data-view]').addEventListener('click', function () {
-          var has = row.dataset.license === 'VERIFIED';
-          byId('license-drawer-title').textContent = row.dataset.name;
-          byId('license-image').style.display = has ? '' : 'none';
-          byId('license-missing').hidden = has;
-          license.hidden = false;
-        });
+        var view = row.querySelector('[data-view]');
+        if (view) {
+          view.addEventListener('click', function () {
+            var has = row.dataset.license === 'VERIFIED';
+            byId('license-drawer-title').textContent = row.dataset.name;
+            byId('license-image').style.display = has ? '' : 'none';
+            byId('license-missing').hidden = has;
+            license.hidden = false;
+          });
+        }
       });
       byId('new-user').addEventListener('click', function () { openForm(null); });
       byId('user-form-delete').addEventListener('click', function () { openDelete(current); });

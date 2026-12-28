@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard — RentFlow Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
+              <img src="../../assets/rentflow-logo.png" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Platform</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" aria-expanded="true" class="w-8 h-8 inline-flex items-center justify-center shrink-0 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Sidebar navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../owner_dashboard/code.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../owner_agencies/code.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-md">Agencies</span>
+          </a>
+          <a href="../owner_users/code.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Users</span>
+          </a>
+          <a href="../owner_profile/code.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-label-md text-on-surface truncate" data-design-text-token="label-md">Nora Hale</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Owner staff</span>
+        </div>
+        <button type="button" aria-label="Sign out" class="inline-flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Platform</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Agency totals, rental revenue, and office comparison.</p>
+        </div>
+        <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Dec 28, 2026</span>
+      </header>
+
+      <section aria-label="Key metrics" class="grid grid-cols-3 gap-gutter-md items-stretch">
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Active agencies</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">2</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Offices</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Suspended agencies</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-primary tabular-nums" data-design-text-token="display-lg">1</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Hidden</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Owners</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">1</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Platform</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Agency accounts</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">3</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Principals</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Staff</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">6</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">All offices</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Clients</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">69</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Renters</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Available vehicles</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">18</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">56%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Rented vehicles</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-primary tabular-nums" data-design-text-token="display-lg">9</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">28%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Inspection</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">2</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">6%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Cleaning</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">1</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">3%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Maintenance</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">2</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">6%</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Pending reservations</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-primary tabular-nums" data-design-text-token="display-lg">5</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Action</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Signed contracts</span>
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">94</span>
+            <span class="font-mono text-mono-md text-on-surface-variant tabular-nums" data-design-text-token="mono-md">Signed</span>
+          </div>
+        </article>
+
+        <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="h-full bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col justify-between gap-gutter-md">
+          <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Rental revenue</span>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-display text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">$14,470.00</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">DOP 663,400.00</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Active and completed</span>
+          </div>
+        </article>
+      </section>
+
+      <section aria-labelledby="revenue-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-md">
+        <div>
+          <h2 id="revenue-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Rental revenue</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Active and completed bookings over the last 6 months.</p>
+        </div>
+
+        <div class="h-56 w-full flex flex-col gap-gutter-sm">
+          <svg viewBox="0 0 900 150" preserveAspectRatio="none" class="w-full flex-1 min-h-0" role="img" aria-label="Rental revenue by month in DOP and USD" xmlns="http://www.w3.org/2000/svg">
+            <line x1="12" y1="0.5" x2="888" y2="0.5" class="stroke-surface-container-high" vector-effect="non-scaling-stroke"></line>
+            <line x1="12" y1="37.5" x2="888" y2="37.5" class="stroke-surface-container-high" vector-effect="non-scaling-stroke"></line>
+            <line x1="12" y1="75" x2="888" y2="75" class="stroke-surface-container-high" vector-effect="non-scaling-stroke"></line>
+            <line x1="12" y1="112.5" x2="888" y2="112.5" class="stroke-surface-container-high" vector-effect="non-scaling-stroke"></line>
+            <line x1="12" y1="149.5" x2="888" y2="149.5" class="stroke-surface-container-high" vector-effect="non-scaling-stroke"></line>
+            <path d="M12 92.2 C70.4 90.6 128.8 89.0 187.2 80.7 C245.6 72.4 304.0 57.4 362.4 57.3 C420.8 57.2 479.2 71.9 537.6 71.4 C596.0 70.9 654.4 55.1 712.8 44.5 C771.2 34.0 829.6 28.5 888.0 23.1 L888 150 L12 150 Z" class="fill-success" fill-opacity="0.35"></path>
+            <path d="M12 92.2 C70.4 90.6 128.8 89.0 187.2 80.7 C245.6 72.4 304.0 57.4 362.4 57.3 C420.8 57.2 479.2 71.9 537.6 71.4 C596.0 70.9 654.4 55.1 712.8 44.5 C771.2 34.0 829.6 28.5 888.0 23.1" class="stroke-success" fill="none" vector-effect="non-scaling-stroke"></path>
+            <path d="M12 147.2 C70.4 147.0 128.8 146.8 187.2 146.5 C245.6 146.1 304.0 145.5 362.4 145.5 C420.8 145.6 479.2 146.2 537.6 146.1 C596.0 146.0 654.4 145.1 712.8 144.4 C771.2 143.7 829.6 143.2 888.0 142.6 L888 150 L12 150 Z" class="fill-primary" fill-opacity="0.45"></path>
+            <path d="M12 147.2 C70.4 147.0 128.8 146.8 187.2 146.5 C245.6 146.1 304.0 145.5 362.4 145.5 C420.8 145.6 479.2 146.2 537.6 146.1 C596.0 146.0 654.4 145.1 712.8 144.4 C771.2 143.7 829.6 143.2 888.0 142.6" class="stroke-primary" fill="none" vector-effect="non-scaling-stroke"></path>
+          </svg>
+          <div class="flex items-center justify-between font-body text-body-sm text-on-surface-variant">
+            <span data-design-text-token="body-sm">Jul 26</span>
+            <span data-design-text-token="body-sm">Aug 26</span>
+            <span data-design-text-token="body-sm">Sep 26</span>
+            <span data-design-text-token="body-sm">Oct 26</span>
+            <span data-design-text-token="body-sm">Nov 26</span>
+            <span data-design-text-token="body-sm">Dec 26</span>
+          </div>
+          <div class="flex items-center justify-center gap-gutter-lg">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2 h-2 bg-success inline-block" aria-hidden="true"></span>
+              <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">DOP</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-2 h-2 bg-primary inline-block" aria-hidden="true"></span>
+              <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">USD</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="agencies-heading" class="bg-surface-container border border-surface-container-high rounded-md shadow-none overflow-hidden flex flex-col">
+        <div class="px-gutter-lg py-gutter-md border-b border-surface-container-high flex items-center justify-between">
+          <h2 id="agencies-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Agencies</h2>
+          <a href="../owner_agencies/code.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">View all</a>
+        </div>
+        <ul class="flex flex-col divide-y divide-surface-container-high">
+          <li class="flex flex-col gap-gutter-sm px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="min-w-0">
+                <p class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Acme Rentals</p>
+                <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">acme-rentals</p>
+              </div>
+              <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Santo Domingo</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">4 staff · 18 vehicles · 42 clients</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Pending 3 · Active 6 · Completed 51 · Signed 57</p>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">DOP 412,800.00</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$9,240.00</span>
+            </div>
+            <div class="flex">
+              <a href="../owner_agency_detail/code.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">View agency</a>
+            </div>
+          </li>
+
+          <li class="flex flex-col gap-gutter-sm px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="min-w-0">
+                <p class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Caribe Motors</p>
+                <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">caribe-motors</p>
+              </div>
+              <span class="inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Santiago</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">2 staff · 9 vehicles · 19 clients</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Pending 2 · Active 3 · Completed 22 · Signed 25</p>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">DOP 186,400.00</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$4,180.00</span>
+            </div>
+            <div class="flex">
+              <a href="../owner_agency_detail/code.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">View agency</a>
+            </div>
+          </li>
+
+          <li class="flex flex-col gap-gutter-sm px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="min-w-0">
+                <p class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Norte Drive</p>
+                <p class="font-mono text-mono-md text-on-surface-variant" data-design-text-token="mono-md">norte-drive</p>
+              </div>
+              <span class="inline-flex items-center bg-error text-on-error px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Suspended</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Puerto Plata</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">1 staff · 5 vehicles · 8 clients</p>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Pending 0 · Active 1 · Completed 11 · Signed 12</p>
+            <div class="flex items-center justify-between gap-gutter-md">
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">DOP 64,200.00</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$1,050.00</span>
+            </div>
+            <div class="flex">
+              <a href="../owner_agency_detail/code.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">View agency</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body></html>

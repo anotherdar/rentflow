@@ -102,13 +102,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <h1 class="font-display text-headline-md text-on-surface" data-design-text-token="headline-md">RentFlow</h1>
         </div>
-        <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">San Francisco</span>
+        <a href="../agency_list/code.html" class="font-label text-label-md text-primary" data-design-text-token="label-md">Agencies</a>
       </div>
 
       <!-- Search Bar -->
       <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="w-full relative flex items-center">
         <span class="material-symbols-outlined text-on-surface-variant absolute left-gutter-lg pointer-events-none" aria-hidden="true">search</span>
-        <input id="vehicle-search" type="search" placeholder="Search make, model, or type" aria-label="Search vehicles" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-md pl-11 pr-gutter-lg py-gutter-md rounded-md border border-outline-variant focus:border-primary focus:ring-0 shadow-none">
+        <input id="vehicle-search" type="search" placeholder="Search make, model, type, or agency" aria-label="Search vehicles" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-md pl-11 pr-gutter-lg py-gutter-md rounded-md border border-outline-variant focus:border-primary focus:ring-0 shadow-none">
       </label>
 
       <!-- Horizontal Category Filter Pills -->
@@ -126,6 +126,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span data-design-text-token="label-md">Compact</span>
         </button>
       </nav>
+      <nav aria-label="Agencies" class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+        <button type="button" class="shrink-0 inline-flex items-center justify-center bg-primary text-on-primary border border-outline-variant font-headline text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none">All agencies</button>
+        <button type="button" class="shrink-0 inline-flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none">Acme Rentals</button>
+        <button type="button" class="shrink-0 inline-flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-md px-gutter-lg py-gutter-sm rounded-full shadow-none">Isla Cars</button>
+      </nav>
     </header>
 
     <!-- Vehicle Feed -->
@@ -137,9 +142,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <header class="flex items-start justify-between gap-gutter-sm">
             <div>
               <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Polestar 2</h2>
-              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025 · Sedan</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025 · Sedan · Acme Rentals</p>
             </div>
-            <p class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">$89.00<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
+            <div class="text-right">
+              <p class="font-headline text-title-md text-primary tabular-nums" data-design-text-token="title-md">$75.65<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Deal price. Was $89.00</p>
+            </div>
           </header>
           <footer class="flex items-center">
             <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">
@@ -157,7 +165,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <header class="flex items-start justify-between gap-gutter-sm">
             <div>
               <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Rivian R1S</h2>
-              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025 · SUV</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025 · SUV · Isla Cars</p>
             </div>
             <p class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">$135.00<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
           </header>
@@ -177,7 +185,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <header class="flex items-start justify-between gap-gutter-sm">
             <div>
               <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">MINI Cooper SE</h2>
-              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025 · Compact</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025 · Compact · Acme Rentals</p>
             </div>
             <p class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">$64.00<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
           </header>
@@ -197,7 +205,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <header class="flex items-start justify-between gap-gutter-sm">
             <div>
               <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">BMW 330i</h2>
-              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2024 · Sedan</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2024 · Sedan · Isla Cars</p>
             </div>
             <p class="font-headline text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">$112.00<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
           </header>

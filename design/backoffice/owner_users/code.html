@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Users — RentFlow Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
+              <img src="../../assets/rentflow-logo.png" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Platform</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" aria-expanded="true" class="w-8 h-8 inline-flex items-center justify-center shrink-0 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Sidebar navigation" class="flex flex-col gap-gutter-xs">
+          <a href="../owner_dashboard/code.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="../owner_agencies/code.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">storefront</span>
+            <span data-design-text-token="label-md">Agencies</span>
+          </a>
+          <a href="../owner_users/code.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg">Users</span>
+          </a>
+          <a href="../owner_profile/code.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-label-md text-on-surface truncate" data-design-text-token="label-md">Nora Hale</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Owner staff</span>
+        </div>
+        <button type="button" aria-label="Sign out" class="inline-flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
+      <header class="flex items-start justify-between gap-gutter-md">
+        <div class="min-w-0">
+          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Users</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Every account. Create owner staff, then suspend, restore, or unlock.</p>
+        </div>
+      </header>
+
+      <div class="flex items-center justify-between gap-gutter-lg">
+        <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="w-80 relative flex items-center">
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+          <input id="user-search" type="search" placeholder="Name or email" aria-label="Search users" class="w-full bg-surface-container text-on-surface placeholder-on-surface-variant font-body text-body-md pl-10 pr-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+        </label>
+        <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter users by role">
+          <button type="button" aria-pressed="true" class="inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-primary text-on-primary border-transparent" data-design-text-token="label-sm">All</button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Owner</button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Agency</button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Staff</button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center justify-center border font-body text-label-sm px-gutter-md py-gutter-xs rounded-full shadow-none transition-colors duration-state-change ease-state-change bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface border-surface-container-high" data-design-text-token="label-sm">Client</button>
+        </div>
+      </div>
+
+      <section aria-labelledby="create-staff-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-md">
+        <div class="border-b border-surface-container-high pb-gutter-md">
+          <h2 id="create-staff-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Create owner staff</h2>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Name, email, password, and optional phone. This does not create a client or an agency.</p>
+        </div>
+        <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Full name</span>
+            <input type="text" placeholder="e.g. Luis Peña" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Email</span>
+              <input type="email" placeholder="staff@rentflow.local" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Phone (optional)</span>
+              <input type="tel" placeholder="+1 (809) 555-0100" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none font-mono">
+            </label>
+          </div>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Password</span>
+            <input type="password" autocomplete="new-password" placeholder="Password" class="w-full bg-surface text-on-surface placeholder-on-surface-variant font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+          </label>
+          <div class="flex justify-end">
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-lg">Create owner staff</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section class="min-w-0 bg-surface-container border border-surface-container-high rounded-md shadow-none overflow-hidden">
+        <ul class="flex flex-col divide-y divide-surface-container-high">
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-primary bg-primary-container text-on-primary-container font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">NH</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Nora Hale</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">nora.hale@rentflow.local</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Owner</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Joined Oct 01, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../owner_user_detail/code.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">View</span></a>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-primary bg-primary-container text-on-primary-container font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">LP</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Luis Peña</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">luis.pena@rentflow.local</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase bg-primary text-on-primary" data-design-text-token="label-sm">Staff</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Owner staff · Joined Nov 12, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../owner_user_detail/code.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">View</span></a>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-error text-on-error hover:opacity-90"><span data-design-text-token="label-sm">Suspend</span></button>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">AC</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Ana Cruz</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">ana.cruz@acme-rentals.do</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Agency</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Acme Rentals · Joined Nov 04, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../owner_user_detail/code.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">View</span></a>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-error text-on-error hover:opacity-90"><span data-design-text-token="label-sm">Suspend</span></button>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">PD</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Pedro Diaz</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">pedro.diaz@acme-rentals.do</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Staff</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Acme Rentals · Joined Nov 18, 2026</p>
+            <span class="w-fit inline-flex items-center bg-error text-on-error px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Suspended</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../owner_user_detail/code.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">View</span></a>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-success text-on-success hover:opacity-90"><span data-design-text-token="label-sm">Restore</span></button>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">AM</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Alex Mercer</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">alex.mercer@rentflow.io</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0194 · Joined Nov 04, 2026</p>
+            <span class="w-fit inline-flex items-center bg-success-container text-on-success-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Active</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../owner_user_detail/code.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">View</span></a>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-error text-on-error hover:opacity-90"><span data-design-text-token="label-sm">Suspend</span></button>
+            </div>
+          </li>
+          <li class="flex flex-col gap-gutter-md px-gutter-lg py-gutter-lg">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <span class="flex min-w-0 items-center gap-gutter-md">
+                <span class="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded border border-surface-container-high bg-surface text-on-surface font-headline text-label-sm" aria-hidden="true" data-design-text-token="label-sm">JC</span>
+                <span class="min-w-0">
+                  <span class="block font-headline text-title-md text-on-surface" data-design-text-token="title-md">Jordan Cole</span>
+                  <span class="block break-all font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">jordan.cole@gmail.com</span>
+                </span>
+              </span>
+              <span class="inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase border border-outline-variant bg-surface-container-high text-on-surface" data-design-text-token="label-sm">Client</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">+1 (415) 555-0138 · Joined Nov 18, 2026</p>
+            <span class="w-fit inline-flex items-center bg-primary-container text-on-primary-container px-gutter-sm py-0.5 rounded-full font-label text-label-sm leading-none uppercase" data-design-text-token="label-sm">Locked</span>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <a href="../owner_user_detail/code.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">View</span></a>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-surface-container-high text-on-surface hover:bg-outline-variant"><span data-design-text-token="label-sm">Unlock</span></button>
+              <button type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md font-headline text-label-sm transition-colors duration-state-change ease-state-change bg-error text-on-error hover:opacity-90"><span data-design-text-token="label-sm">Suspend</span></button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body></html>

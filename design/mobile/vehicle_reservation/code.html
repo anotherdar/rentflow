@@ -108,7 +108,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
           <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Polestar 2</h2>
           <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2025</p>
-          <p class="font-headline text-title-md text-primary tabular-nums" data-design-text-token="title-md">$89.00<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
+          <a href="../agency_profile/code.html" class="font-body text-body-sm text-primary" data-design-text-token="body-sm">Acme Rentals</a>
+          <p class="font-headline text-title-md text-primary tabular-nums" data-design-text-token="title-md">$75.65<span class="font-body text-body-sm text-on-surface-variant">/day</span></p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Deal price. Was $89.00</p>
         </div>
       </article>
 
@@ -133,20 +135,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h2 id="breakdown-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Cost breakdown</h2>
         <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="w-full bg-surface-container text-on-surface-container rounded-md p-gutter-lg border border-outline-variant shadow-none flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between gap-gutter-sm">
-            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Daily rate</span>
-            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$89.00</span>
+            <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Deal price. Was $89.00</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$75.65</span>
           </div>
           <div class="flex items-center justify-between gap-gutter-sm">
             <span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Duration</span>
             <span id="days-label" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">3 days</span>
           </div>
           <div class="flex items-center justify-between gap-gutter-sm">
-            <span id="formula-label" class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">3 days × $89.00/day</span>
-            <span id="subtotal-label" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$267.00</span>
+            <span id="formula-label" class="font-body text-body-md text-on-surface-variant tabular-nums" data-design-text-token="body-md">3 days × $75.65/day</span>
+            <span id="subtotal-label" class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">$226.95</span>
           </div>
           <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between gap-gutter-sm">
             <span class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Total</span>
-            <span id="total-label" class="font-headline text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">$267.00</span>
+            <span id="total-label" class="font-headline text-headline-md text-primary tabular-nums" data-design-text-token="headline-md">$226.95</span>
           </div>
         </article>
       </section>
@@ -170,7 +172,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var subtotalLabel = document.getElementById('subtotal-label');
       var totalLabel = document.getElementById('total-label');
       var dateError = document.getElementById('date-error');
-      var dailyRate = 8900;
+      var dailyRate = 7565;
 
       function formatCents(cents) {
         return '$' + (cents / 100).toFixed(2);

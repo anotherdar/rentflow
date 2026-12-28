@@ -103,7 +103,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
           <div class="flex flex-col">
             <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
-            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Back office</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency office</span>
           </div>
         </div>
           <button type="button" aria-label="Collapse sidebar" aria-expanded="true" class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
@@ -140,6 +140,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield</span>
             <span data-design-text-token="label-md">Users</span>
           </a>
+          <a href="#deals" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_offer</span>
+            <span data-design-text-token="label-md">Deals</span>
+          </a>
+          <a href="#campaigns" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-md">Campaigns</span>
+          </a>
           <a href="#settings" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
             <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
             <span data-design-text-token="label-lg">Settings</span>
@@ -150,7 +158,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
         <div class="flex flex-col">
           <span class="font-headline text-label-md text-on-surface" data-design-text-token="label-md">Elena Vance</span>
-          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Administrator</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Agency staff</span>
         </div>
         <button type="button" aria-label="Sign out">
           <span class="material-symbols-outlined text-on-surface-variant text-headline-md" aria-hidden="true">logout</span>
@@ -162,7 +170,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
       <header>
         <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Settings</h1>
-        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage your administrator profile, rental terms, language, and password.</p>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage your profile, agency contact, rental terms, language, and password.</p>
       </header>
 
       <div class="mx-auto w-full max-w-2xl flex flex-col gap-gutter-xl">
@@ -170,7 +178,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <section aria-labelledby="admin-profile-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
           <div class="flex items-center justify-between border-b border-surface-container-high pb-gutter-md">
             <h2 id="admin-profile-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Profile</h2>
-            <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Administrator</span>
+            <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm uppercase" data-design-text-token="label-sm">Agency</span>
           </div>
 
           <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
@@ -187,9 +195,63 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
 
             <div class="flex items-center justify-between">
-              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Role: administrator</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Role: agency</span>
               <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change">
                 <span data-design-text-token="label-lg">Save changes</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section aria-labelledby="agency-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between border-b border-surface-container-high pb-gutter-md">
+            <h2 id="agency-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Agency</h2>
+            <a href="#plan" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">See plans</a>
+          </div>
+          <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-16 h-16 rounded-md bg-surface border border-surface-container-high flex items-center justify-center overflow-hidden" aria-hidden="true">
+                <img src="../../assets/rentflow-logo.png" alt="" class="w-10 h-10 object-contain">
+              </div>
+              <button type="button" class="inline-flex items-center justify-center bg-surface-container-high text-on-surface font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none">Upload logo</button>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Agency name</span>
+                <input type="text" value="Acme Rentals" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Slug</span>
+                <input type="text" value="acme-rentals" class="w-full bg-surface text-on-surface font-mono text-mono-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Phone</span>
+                <input type="tel" value="+1 (809) 555-0140" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Email</span>
+                <input type="email" value="hello@acme-rentals.do" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              </label>
+            </div>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Address</span>
+              <input type="text" value="Av. Winston Churchill 123" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+            </label>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">City</span>
+                <input type="text" value="Santo Domingo" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Hours</span>
+                <input type="text" value="Mon–Sat 8:00–18:00" class="w-full bg-surface text-on-surface font-body text-body-md px-gutter-md py-gutter-sm rounded border border-surface-container-high focus:border-primary focus:ring-0 shadow-none">
+              </label>
+            </div>
+            <div class="flex justify-end">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Save agency</span>
               </button>
             </div>
           </form>

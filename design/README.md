@@ -4,10 +4,13 @@ HTML references for the RentFlow app. Visual source only — these files do not 
 
 Tokens, type, color, and motion live in [`../Design.md`](../Design.md). Do not edit that file.
 
-- `backoffice/` — admin back office screens.
+- `backoffice/` — admin back office screens, including platform owner screens.
+- `backoffice/agency_plan/`, `backoffice/agency_deals/`, `backoffice/agency_campaigns/` — agency office plan, deals, and campaigns. Office nav adds Deals and Campaigns. Plan is opened from Settings with See plans. Campaigns stay visible on the campaigns screen.
 - `mobile/` — client app screens.
 
 Open [`index.html`](index.html) in a browser to review layout, type, and color. The same index publishes to GitHub Pages. Implementation lives in `apps/web` and `apps/mobile`.
+
+The index has a **Not implemented yet** section for multi-agency, platform owner, and agency billing refs. Those HTML files are visual source only until the apps ship them.
 
 ## Web responsive
 
