@@ -89,7 +89,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } summary::-webkit-details-marker { display: none; }</style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] w-full bg-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -120,43 +120,190 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
     </header>
-    <main class="flex-1 px-gutter-xl py-section">
-      <div class="mx-auto w-full max-w-5xl flex flex-col gap-gutter-xl">
-        <header class="flex flex-col gap-gutter-sm max-w-2xl">
-          <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Plans for agencies</h1>
-          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Clients rent for free. Agencies pick a plan.</p>
+    <main class="flex-1 px-gutter-lg py-section lg:px-gutter-xl">
+      <div class="mx-auto w-full max-w-5xl flex flex-col gap-section">
+        <header class="flex flex-col gap-gutter-md max-w-2xl">
+          <p class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Agency office</p>
+          <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface" data-design-text-token="display-lg">Plans for agencies</h1>
+          <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Clients rent for free. Agencies pick a plan. Compare cars, staff, and placement, then create an agency.</p>
         </header>
 
-        <section aria-labelledby="plans-heading" class="flex flex-col gap-gutter-md">
-          <h2 id="plans-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Plans</h2>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md">
-            <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
-              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Free</h3>
-              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Free. Up to 5 cars. You run the office. No extra staff logins. Listed in the catalog. No featured cars. No deals. No campaigns.</p>
-            </article>
-            <article class="bg-surface-container border border-primary rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
-              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Fleet</h3>
-              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fleet. Up to 25 cars. Up to 3 extra staff logins. Listed in the catalog. Feature 1 car. Run 2 deals. Run 1 campaign.</p>
-            </article>
-            <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
-              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Plus</h3>
-              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Plus. Up to 100 cars. Up to 10 extra staff logins. Listed in the catalog. Feature up to 5 cars. Run up to 10 deals. Run up to 2 campaigns.</p>
-            </article>
+        <section aria-labelledby="period-heading" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="period-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Billing period</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">A paid plan is billed monthly, every 6 months, or yearly. This page does not list a price. RentFlow confirms the cash amount with the agency.</p>
           </div>
+          <div role="group" aria-label="Billing period" class="inline-flex w-full max-w-full sm:w-fit p-gutter-xs gap-gutter-xs bg-surface-container border border-surface-container-high rounded-full">
+            <button type="button" data-period="monthly" aria-pressed="true" class="flex-1 sm:flex-none rounded-full px-gutter-sm sm:px-gutter-lg py-gutter-sm text-label-md whitespace-nowrap bg-primary text-on-primary font-headline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Monthly</button>
+            <button type="button" data-period="semiannual" aria-pressed="false" class="flex-1 sm:flex-none rounded-full px-gutter-sm sm:px-gutter-lg py-gutter-sm text-label-md whitespace-nowrap text-on-surface-variant hover:text-on-surface font-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Every 6 months</button>
+            <button type="button" data-period="yearly" aria-pressed="false" class="flex-1 sm:flex-none rounded-full px-gutter-sm sm:px-gutter-lg py-gutter-sm text-label-md whitespace-nowrap text-on-surface-variant hover:text-on-surface font-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Yearly</button>
+          </div>
+          <p id="period-note" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Paid plans last one month. Nothing is charged on this page.</p>
         </section>
 
-        <section aria-labelledby="payment-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
-          <h2 id="payment-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Payment</h2>
-          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Pay RentFlow in cash. RentFlow will update your plan after payment.</p>
-          <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">A paid plan is billed monthly, every 6 months, or yearly.</p>
+        <section aria-labelledby="plans-heading" class="flex flex-col gap-gutter-lg">
+          <h2 id="plans-heading" class="sr-only">Plans</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
+            <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Free</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">For a small office listing its first cars.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <p class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">Free</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">No payment. Up to 5 cars.</p>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm flex-1">
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 5 cars</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">You run the office</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Listed in the catalog</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">remove</span><span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No extra staff logins</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">remove</span><span class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No featured cars, deals, or campaigns</span></li>
+              </ul>
+              <a href="../agency_register/code.html" class="w-full inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Create an agency</a>
+            </article>
+
+            <article class="bg-surface-container border border-primary rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-sm">
+                  <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Fleet</h3>
+                  <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">For a growing fleet with staff and placement.</p>
+                </div>
+                <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm shrink-0" data-design-text-token="label-sm">Most popular</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <p class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">Cash</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Paid to RentFlow. Up to 25 cars.</p>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm flex-1">
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 25 cars</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 3 extra staff logins</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Listed in the catalog</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Feature 1 car</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Run 2 deals and 1 campaign</span></li>
+              </ul>
+              <a href="../agency_register/code.html" class="w-full inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Create an agency</a>
+            </article>
+
+            <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Plus</h3>
+                <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">For a larger office that needs more cars and placement.</p>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <p class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">Cash</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Paid to RentFlow. Up to 100 cars.</p>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm flex-1">
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 100 cars</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 10 extra staff logins</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Listed in the catalog</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Feature up to 5 cars</span></li>
+                <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Run up to 10 deals and 2 campaigns</span></li>
+              </ul>
+              <a href="../agency_register/code.html" class="w-full inline-flex items-center justify-center bg-surface-container-high hover:bg-outline-variant text-on-surface font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Create an agency</a>
+            </article>
+          </div>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">New agencies start on Free. Pay RentFlow in cash to move to Fleet or Plus. RentFlow will update your plan after payment.</p>
+        </section>
+
+        <section aria-labelledby="compare-heading" class="flex flex-col gap-gutter-md">
+          <h2 id="compare-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Compare plans</h2>
+          <div class="overflow-x-auto rounded-md border border-surface-container-high">
+            <table class="w-full text-left border-collapse">
+              <caption class="sr-only">Limits for Free, Fleet, and Plus</caption>
+              <thead>
+                <tr class="bg-surface-container border-b border-surface-container-high">
+                  <th scope="col" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-headline text-label-md text-on-surface-variant">Feature</th>
+                  <th scope="col" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-headline text-label-md text-on-surface">Free</th>
+                  <th scope="col" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-headline text-label-md text-primary">Fleet</th>
+                  <th scope="col" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-headline text-label-md text-on-surface">Plus</th>
+                </tr>
+              </thead>
+              <tbody class="bg-surface">
+                <tr class="border-b border-surface-container-high">
+                  <th scope="row" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface-variant">Cars</th>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">5</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">25</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">100</td>
+                </tr>
+                <tr class="border-b border-surface-container-high">
+                  <th scope="row" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface-variant">Extra staff logins</th>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">3</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">10</td>
+                </tr>
+                <tr class="border-b border-surface-container-high">
+                  <th scope="row" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface-variant">Catalog listing</th>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface">Included</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface">Included</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface">Included</td>
+                </tr>
+                <tr class="border-b border-surface-container-high">
+                  <th scope="row" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface-variant">Featured cars</th>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">1</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">5</td>
+                </tr>
+                <tr class="border-b border-surface-container-high">
+                  <th scope="row" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface-variant">Deals</th>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">2</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">10</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-body text-body-md text-on-surface-variant">Campaigns</th>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">1</td>
+                  <td class="px-gutter-sm py-gutter-md lg:px-gutter-lg font-mono text-mono-md text-on-surface tabular-nums">2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Need more cars or staff? Contact RentFlow for additional limits.</p>
         </section>
 
-        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-gutter-md">
-          <a href="../agency_register/code.html" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change">Create an agency</a>
-          <a href="../terms/code.html" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Terms of use</a>
-          <a href="../privacy/code.html" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Privacy notice</a>
-        </div>
+        <section aria-labelledby="faq-heading" class="flex flex-col gap-gutter-md">
+          <h2 id="faq-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Questions</h2>
+          <div class="bg-surface-container border border-surface-container-high rounded-md px-gutter-xl">
+            <details class="border-b border-surface-container-high py-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Do clients pay RentFlow?<span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span></summary>
+              <p class="mt-gutter-sm font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No. Clients pay the agency for the car. Agencies pick a plan with RentFlow.</p>
+            </details>
+            <details class="border-b border-surface-container-high py-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">How much does a plan cost?<span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span></summary>
+              <p class="mt-gutter-sm font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">This page does not list a price. Free needs no payment. Fleet and Plus are paid in cash to RentFlow.</p>
+            </details>
+            <details class="border-b border-surface-container-high py-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">How do I move to Fleet or Plus?<span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span></summary>
+              <p class="mt-gutter-sm font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Create an agency. It starts on Free. Pick monthly, every 6 months, or yearly. Pay RentFlow in cash. RentFlow will update your plan after payment.</p>
+            </details>
+            <details class="border-b border-surface-container-high py-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Can I change the billing period later?<span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span></summary>
+              <p class="mt-gutter-sm font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Yes. Save the new period on the office plan page. The change applies at the next period start.</p>
+            </details>
+            <details class="border-b border-surface-container-high py-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">What happens when a paid period ends?<span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span></summary>
+              <p class="mt-gutter-sm font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">The office still works for 7 days. After that, the office is locked until RentFlow records the plan cash and a late fee, or until RentFlow sets the agency back to Free.</p>
+            </details>
+            <details class="py-gutter-lg">
+              <summary class="flex items-center justify-between gap-gutter-md cursor-pointer font-headline text-title-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">What if I need more than Plus?<span class="material-symbols-outlined text-title-md text-on-surface-variant" aria-hidden="true">expand_more</span></summary>
+              <p class="mt-gutter-sm font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Need more cars or staff? Contact RentFlow for additional limits.</p>
+            </details>
+          </div>
+        </section>
+
+        <section aria-labelledby="cta-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm max-w-xl">
+            <h2 id="cta-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ready to list your fleet?</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Create an agency on Free. Move up after you pay RentFlow in cash.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-gutter-md">
+            <a href="../agency_register/code.html" class="inline-flex items-center justify-center bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-xl py-gutter-lg rounded-md shadow-none transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">Create an agency</a>
+            <a href="../terms/code.html" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Terms of use</a>
+            <a href="../privacy/code.html" class="font-headline text-label-lg text-primary" data-design-text-token="label-lg">Privacy notice</a>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -168,6 +315,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       trigger.addEventListener('click', function () {
         menu.hidden = !menu.hidden;
         trigger.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
+      });
+
+      var notes = {
+        monthly: 'Paid plans last one month. Nothing is charged on this page.',
+        semiannual: 'Paid plans last 6 months. Nothing is charged on this page.',
+        yearly: 'Paid plans last one year. Nothing is charged on this page.'
+      };
+      var note = document.getElementById('period-note');
+      var buttons = document.querySelectorAll('[data-period]');
+      var onClass = 'flex-1 sm:flex-none rounded-full px-gutter-sm sm:px-gutter-lg py-gutter-sm text-label-md whitespace-nowrap bg-primary text-on-primary font-headline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2';
+      var offClass = 'flex-1 sm:flex-none rounded-full px-gutter-sm sm:px-gutter-lg py-gutter-sm text-label-md whitespace-nowrap text-on-surface-variant hover:text-on-surface font-body focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2';
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          buttons.forEach(function (other) {
+            var on = other === button;
+            other.setAttribute('aria-pressed', on ? 'true' : 'false');
+            other.className = on ? onClass : offClass;
+          });
+          note.textContent = notes[button.getAttribute('data-period')];
+        });
       });
     })();
   </script>

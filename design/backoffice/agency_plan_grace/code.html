@@ -165,28 +165,42 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
     </aside>
 
-    <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
-      <header>
+    <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-section min-w-0">
+      <header class="flex flex-col gap-gutter-sm">
         <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Plan</h1>
         <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">See your current plan, usage, and the plans you can move to.</p>
       </header>
 
-      <section aria-labelledby="current-plan-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
-        <div class="flex items-center justify-between border-b border-surface-container-high pb-gutter-md">
+      <section aria-labelledby="current-plan-heading" class="bg-surface-container border border-error rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between gap-gutter-md border-b border-surface-container-high pb-gutter-md">
           <h2 id="current-plan-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Current plan</h2>
           <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Fleet</span>
         </div>
-        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Fleet. Up to 25 cars. Up to 3 extra staff logins. Listed in the catalog. Feature 1 car. Run 2 deals. Run 1 campaign.</p>
-        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Your plan is paid until Dec 21, 2026.</p>
-        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Pay RentFlow in cash by Dec 28, 2026 to keep this plan.</p>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="font-display text-display-lg text-on-surface tabular-nums" data-design-text-token="display-lg">25</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">car limit on Fleet</p>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Your plan is paid until Dec 21, 2026.</p>
+            <p class="font-body text-body-md text-error" data-design-text-token="body-md">Pay RentFlow in cash by Dec 28, 2026 to keep this plan.</p>
+          </div>
+        </div>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 3 extra staff logins</span></li>
+          <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Listed in the catalog</span></li>
+          <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Feature 1 car</span></li>
+          <li class="flex items-start gap-gutter-sm"><span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">check</span><span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Run 2 deals and 1 campaign</span></li>
+        </ul>
         <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
           <div class="flex flex-col gap-gutter-xs">
             <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Billing period</span>
-            <div role="group" aria-label="Billing period" class="w-full grid grid-cols-3 gap-gutter-xs bg-surface border border-surface-container-high rounded p-gutter-xs">
-              <button type="button" aria-pressed="true" class="rounded px-gutter-md py-gutter-xs text-label-md bg-primary text-on-primary font-headline">Monthly</button>
-              <button type="button" aria-pressed="false" class="rounded px-gutter-md py-gutter-xs text-label-md text-on-surface-variant hover:text-on-surface font-body">Every 6 months</button>
-              <button type="button" aria-pressed="false" class="rounded px-gutter-md py-gutter-xs text-label-md text-on-surface-variant hover:text-on-surface font-body">Yearly</button>
+            <div role="group" aria-label="Billing period" class="w-full grid grid-cols-3 gap-gutter-xs bg-surface border border-surface-container-high rounded-full p-gutter-xs">
+              <button type="button" data-period aria-pressed="true" class="rounded-full px-gutter-md py-gutter-sm text-label-md bg-primary text-on-primary font-headline">Monthly</button>
+              <button type="button" data-period aria-pressed="false" class="rounded-full px-gutter-md py-gutter-sm text-label-md text-on-surface-variant hover:text-on-surface font-body">Every 6 months</button>
+              <button type="button" data-period aria-pressed="false" class="rounded-full px-gutter-md py-gutter-sm text-label-md text-on-surface-variant hover:text-on-surface font-body">Yearly</button>
             </div>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">A cycle change applies at the next period start. Saving the period does not collect cash or change the plan.</p>
           </div>
           <div class="flex justify-end">
             <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-lg">Save period</span></button>
@@ -222,22 +236,86 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <section aria-labelledby="plans-heading" class="flex flex-col gap-gutter-md">
         <h2 id="plans-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Plans</h2>
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
           <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
             <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Free</h3>
-            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Free. Up to 5 cars. You run the office. No extra staff logins. Listed in the catalog. No featured cars. No deals. No campaigns.</p>
+            <p class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">5 cars</p>
+            <ul class="flex flex-col gap-gutter-sm">
+              <li class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">You run the office. No extra staff logins.</li>
+              <li class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Listed in the catalog</li>
+              <li class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">No featured cars, deals, or campaigns</li>
+            </ul>
           </article>
           <article class="bg-surface-container border border-primary rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-sm">
               <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Fleet</h3>
               <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Current</span>
             </div>
-            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fleet. Up to 25 cars. Up to 3 extra staff logins. Listed in the catalog. Feature 1 car. Run 2 deals. Run 1 campaign.</p>
+            <p class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">25 cars</p>
+            <ul class="flex flex-col gap-gutter-sm">
+              <li class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Up to 3 extra staff logins</li>
+              <li class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Listed in the catalog</li>
+              <li class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Feature 1 car. Run 2 deals. Run 1 campaign.</li>
+            </ul>
           </article>
           <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
             <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Plus</h3>
-            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Plus. Up to 100 cars. Up to 10 extra staff logins. Listed in the catalog. Feature up to 5 cars. Run up to 10 deals. Run up to 2 campaigns.</p>
+            <p class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">100 cars</p>
+            <ul class="flex flex-col gap-gutter-sm">
+              <li class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Up to 10 extra staff logins</li>
+              <li class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Listed in the catalog</li>
+              <li class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Feature up to 5 cars. Run up to 10 deals. Run up to 2 campaigns.</li>
+            </ul>
           </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="compare-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="compare-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Compare plans</h2>
+        <div class="overflow-x-auto rounded-md border border-surface-container-high">
+          <table class="w-full text-left border-collapse">
+            <caption class="sr-only">Limits for Free, Fleet, and Plus</caption>
+            <thead>
+              <tr class="bg-surface-container border-b border-surface-container-high">
+                <th scope="col" class="px-gutter-lg py-gutter-md font-headline text-label-md text-on-surface-variant">Feature</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-headline text-label-md text-on-surface">Free</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-headline text-label-md text-primary">Fleet</th>
+                <th scope="col" class="px-gutter-lg py-gutter-md font-headline text-label-md text-on-surface">Plus</th>
+              </tr>
+            </thead>
+            <tbody class="bg-surface">
+              <tr class="border-b border-surface-container-high">
+                <th scope="row" class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Cars</th>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">5</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">25</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">100</td>
+              </tr>
+              <tr class="border-b border-surface-container-high">
+                <th scope="row" class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Extra staff logins</th>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">3</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">10</td>
+              </tr>
+              <tr class="border-b border-surface-container-high">
+                <th scope="row" class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Featured cars</th>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">1</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">5</td>
+              </tr>
+              <tr class="border-b border-surface-container-high">
+                <th scope="row" class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Deals</th>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">2</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">10</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Campaigns</th>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">1</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-on-surface tabular-nums">2</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -248,4 +326,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </section>
     </main>
   </div>
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-period]');
+      var onClass = 'rounded-full px-gutter-md py-gutter-sm text-label-md bg-primary text-on-primary font-headline';
+      var offClass = 'rounded-full px-gutter-md py-gutter-sm text-label-md text-on-surface-variant hover:text-on-surface font-body';
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          buttons.forEach(function (other) {
+            var on = other === button;
+            other.setAttribute('aria-pressed', on ? 'true' : 'false');
+            other.className = on ? onClass : offClass;
+          });
+        });
+      });
+    })();
+  </script>
 </body></html>
