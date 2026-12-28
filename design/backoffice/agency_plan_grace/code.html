@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plan grace — RentFlow Agency office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFAA00',
+        'on-primary': '#121212',
+        'primary-hover': '#FFB952',
+        'primary-container': '#452B00',
+        'on-primary-container': '#FFDDB4',
+        'surface': '#121212',
+        'on-surface': '#FFFFFF',
+        'surface-container': '#1E1E1E',
+        'on-surface-container': '#FFFFFF',
+        'surface-container-high': '#2A2A2A',
+        'on-surface-variant': '#ADABAA',
+        'outline': '#5F5E5E',
+        'outline-variant': '#313030',
+        'signature-canvas': '#FFFFFF',
+        'on-signature-canvas': '#121212',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'error': '#FF5451',
+        'on-error': '#410004',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-container border-r border-surface-container-high p-gutter-lg flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-9 h-9 rounded overflow-hidden flex items-center justify-center shrink-0" aria-hidden="true">
+              <img src="../../assets/rentflow-logo.png" alt="RentFlow logo" class="w-full h-full object-cover scale-[1.28]">
+            </div>
+            <div class="flex flex-col">
+              <span class="font-display text-title-md text-on-surface" data-design-text-token="title-md">RentFlow</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency office</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Collapse sidebar" aria-expanded="true" class="w-8 h-8 inline-flex items-center justify-center shrink-0 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Sidebar navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#dashboard" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="#fleet" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_car</span>
+            <span data-design-text-token="label-md">Fleet</span>
+          </a>
+          <a href="#categories" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">sell</span>
+            <span data-design-text-token="label-md">Categories</span>
+          </a>
+          <a href="#reservations" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">calendar_clock</span>
+            <span data-design-text-token="label-md">Reservations</span>
+          </a>
+          <a href="#contracts" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">description</span>
+            <span data-design-text-token="label-md">Contracts</span>
+          </a>
+          <a href="#clients" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span>
+            <span data-design-text-token="label-md">Clients</span>
+          </a>
+          <a href="#users" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-md">Users</span>
+          </a>
+          <a href="#deals" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">percent</span>
+            <span data-design-text-token="label-md">Deals</span>
+          </a>
+          <a href="#campaigns" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-md">Campaigns</span>
+          </a>
+          <a href="#settings" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="border-t border-surface-container-high pt-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-label-md text-on-surface truncate" data-design-text-token="label-md">Elena Vance</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Agency staff</span>
+        </div>
+        <button type="button" aria-label="Sign out" class="inline-flex items-center justify-center text-on-surface-variant">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 max-w-5xl mx-auto p-section flex flex-col gap-gutter-xl min-w-0">
+      <header>
+        <h1 class="font-display text-headline-lg text-on-surface" data-design-text-token="headline-lg">Plan</h1>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">See your current plan, usage, and the plans you can move to.</p>
+      </header>
+
+      <section aria-labelledby="current-plan-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between border-b border-surface-container-high pb-gutter-md">
+          <h2 id="current-plan-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Current plan</h2>
+          <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Fleet</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Fleet. Up to 25 cars. Up to 3 extra staff logins. Listed in the catalog. Feature 1 car. Run 2 deals. Run 1 campaign.</p>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Your plan is paid until Dec 21, 2026.</p>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Pay RentFlow in cash by Dec 28, 2026 to keep this plan.</p>
+        <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Billing period</span>
+            <div role="group" aria-label="Billing period" class="w-full grid grid-cols-3 gap-gutter-xs bg-surface border border-surface-container-high rounded p-gutter-xs">
+              <button type="button" aria-pressed="true" class="rounded px-gutter-md py-gutter-xs text-label-md bg-primary text-on-primary font-headline">Monthly</button>
+              <button type="button" aria-pressed="false" class="rounded px-gutter-md py-gutter-xs text-label-md text-on-surface-variant hover:text-on-surface font-body">Every 6 months</button>
+              <button type="button" aria-pressed="false" class="rounded px-gutter-md py-gutter-xs text-label-md text-on-surface-variant hover:text-on-surface font-body">Yearly</button>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-lg">Save period</span></button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="usage-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="usage-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Usage</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Cars</span>
+            <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">12 / 25</span>
+          </article>
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Staff</span>
+            <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">2 / 4</span>
+          </article>
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Featured cars</span>
+            <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">1 / 1</span>
+          </article>
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Deals</span>
+            <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">1 / 2</span>
+          </article>
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-lg shadow-none flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Campaigns</span>
+            <span class="font-display text-headline-md text-on-surface tabular-nums" data-design-text-token="headline-md">1 / 1</span>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="plans-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="plans-heading" class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Plans</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md">
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Free</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Free. Up to 5 cars. You run the office. No extra staff logins. Listed in the catalog. No featured cars. No deals. No campaigns.</p>
+          </article>
+          <article class="bg-surface-container border border-primary rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Fleet</h3>
+              <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Current</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Fleet. Up to 25 cars. Up to 3 extra staff logins. Listed in the catalog. Feature 1 car. Run 2 deals. Run 1 campaign.</p>
+          </article>
+          <article class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Plus</h3>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Plus. Up to 100 cars. Up to 10 extra staff logins. Listed in the catalog. Feature up to 5 cars. Run up to 10 deals. Run up to 2 campaigns.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="payment-heading" class="bg-surface-container border border-surface-container-high rounded-md p-gutter-xl shadow-none flex flex-col gap-gutter-md">
+        <h2 id="payment-heading" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Payment</h2>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Pay RentFlow in cash. RentFlow will update your plan after payment.</p>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Need more cars or staff? Contact RentFlow for additional limits.</p>
+      </section>
+    </main>
+  </div>
+</body></html>

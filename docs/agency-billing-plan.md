@@ -2,7 +2,7 @@
 
 This plan starts after [platform-owner-plan.md](platform-owner-plan.md). Clients stay free. An agency pays RentFlow for a bigger office and for placement. Renters still pay the agency for the car. They never pay RentFlow.
 
-This cut is the MVP. The only payment method is cash. The agency pays the owner in cash, outside the app. The owner records that cash and then sets the plan, the boost, or the campaign. A deal is a plan feature. The agency creates it. It does not need a cash payment. There is no card, no Azul, no invoice, and no RNC in this cut.
+This cut is the MVP. The only payment method is cash. The agency pays the owner in cash, outside the app. The owner records that cash and then sets the plan, the boost, or the campaign. A paid plan is billed monthly, every 6 months, or yearly. The agency picks that period. If the period ends and the cash is not recorded, a 7-day grace starts, then the office hits a paywall, and the owner can record a late fee before restoring the plan. A deal is a plan feature. The agency creates it. It does not need a cash payment. There is no card, no Azul, no invoice, and no RNC in this cut.
 
 The later cut is the final version: Azul card billing, plus the legal setup to charge and invoice (RNC, DGII). That cut is specified at the end. Do not build it with this MVP.
 
@@ -32,14 +32,27 @@ sequenceDiagram
   participant R as RentFlow
   participant P as Agency plan page
 
+  A->>P: Picks monthly, every 6 months, or yearly
   A->>R: Pays cash outside the app
   R->>R: Records the cash on the agency page
   R->>R: Sets Fleet or Plus
-  A->>P: Opens Plan
-  P->>A: Shows the new car and staff limits
+  P->>A: Shows the new car and staff limits and the paid-until date
 ```
 
-Recording cash does not change the plan. RentFlow sets the plan after the cash is on the list. Without that cash, the upgrade is refused.
+Recording cash does not change the plan. RentFlow sets the plan after the cash is on the list. Without that cash, the upgrade is refused. The agency's period pick sets how long that paid plan lasts. It does not collect cash.
+
+```mermaid
+flowchart TB
+  ends["Paid period ends"] --> grace["7-day grace. Office still works."]
+  grace --> paid{"Cash recorded and period extended?"}
+  paid -->|Yes| stay["Plan stays. No late fee."]
+  paid -->|No| wall["Paywall. Staff can log in. Office routes stop."]
+  wall --> restore{"Owner records plan cash and a late fee?"}
+  restore -->|Yes| reopen["Owner restores Fleet or Plus"]
+  restore -->|No| free["Owner may set Free. Paywall lifts. Free caps apply."]
+```
+
+Boosts and campaigns keep their own date range. They do not follow the plan period. Clients still see listed cars during grace and during the paywall.
 
 ```mermaid
 flowchart TB
@@ -125,6 +138,8 @@ erDiagram
   agencies {
     text id PK
     text plan "FREE FLEET or PLUS"
+    text billing_cycle "MONTHLY SEMIANNUAL or YEARLY"
+    text plan_ends_at
     int vehicle_cap
   }
 
@@ -133,7 +148,7 @@ erDiagram
     text agency_id FK
     int amount_cents
     text currency "DOP"
-    text kind "PLAN BOOST or CAMPAIGN"
+    text kind "PLAN BOOST CAMPAIGN or LATE_FEE"
     text paid_at
     text used_at
     text recorded_by FK
@@ -166,7 +181,7 @@ erDiagram
   }
 ```
 
-`vehicle_cap` stays empty unless RentFlow raises the car limit past Plus. Other agency columns stay as they are in the owner cut.
+`vehicle_cap` stays empty unless RentFlow raises the car limit past Plus. `billing_cycle` and `plan_ends_at` stay empty on Free. Other agency columns stay as they are in the owner cut. Billing status is derived from `plan_ends_at`. It is not stored.
 
 ## What similar products charge
 
@@ -206,11 +221,17 @@ We do not put third-party ads in the client app. The renter is not the customer.
 - Over the cap, `POST /vehicles` and `POST /users` return `409 PLAN_LIMIT`. Rows already stored stay. Nothing is deleted or hidden because of the cap.
 - A downgrade does not delete cars, staff, boosts, deals, or campaigns. Creates stay blocked until the count is under the new cap.
 - Above 100 vehicles is not a self-serve plan. The agency contacts RentFlow for a larger fleet. RentFlow staff then raise that agency's vehicle cap. No enterprise product.
-- The payment method in this cut is cash. `FREE` needs no payment. Moving to `FLEET` or `PLUS`, raising a `PLUS` vehicle cap, creating a boost, or creating a campaign, requires a recorded cash payment first. A deal needs no cash payment.
-- Cash is paid to the owner outside the app. The API does not collect cash. Owner staff record the payment: agency, amount in integer cents, currency `DOP`, kind `PLAN`, `BOOST`, or `CAMPAIGN`, and `paidAt`.
-- Plan prices are not stored. The owner types the cash amount that was received. A zero or negative amount is `400`.
+- The payment method in this cut is cash. `FREE` needs no payment. Moving to `FLEET` or `PLUS`, raising a `PLUS` vehicle cap, extending a paid period, creating a boost, or creating a campaign, requires a recorded cash payment first. A deal needs no cash payment.
+- A paid plan lasts one period: `MONTHLY`, `SEMIANNUAL` (every 6 months), or `YEARLY`. The agency picks the period on `/plan`. That pick does not change the plan and does not collect cash. An empty pick is `400` when the owner tries to set `FLEET` or `PLUS`. A cycle change applies at the next period start. It does not rewrite the current `plan_ends_at`.
+- Period length is UTC calendar time from the period start: one month, six months, or one year. When the owner first sets `FLEET` or `PLUS`, the period starts that UTC day. `FREE` has no period.
+- Cash is paid to the owner outside the app. The API does not collect cash. Owner staff record the payment: agency, amount in integer cents, currency `DOP`, kind `PLAN`, `BOOST`, `CAMPAIGN`, or `LATE_FEE`, and `paidAt`.
+- Plan prices are not stored. The owner types the cash amount that was received. A zero or negative amount is `400`. The same is true of a late fee.
 - A cash payment does not change the plan by itself. The owner sets the plan after the payment is recorded. A boost is created only after a `BOOST` payment for that agency. A campaign is created only after a `CAMPAIGN` payment for that agency.
-- One cash payment covers one plan change, one boost, or one campaign. It is not a monthly invoice and it does not auto-renew. If the agency stops paying, the owner downgrades the plan by hand.
+- One cash payment covers one plan period, one late fee, one boost, or one campaign. Nothing auto-renews. Extending `FLEET` or `PLUS` takes an unused `PLAN` payment and moves `plan_ends_at` forward by the current cycle. If the agency paid on time or during grace, the next period starts at the old `plan_ends_at`. If the agency is past due, the next period starts on the UTC day the owner restores the plan.
+- After `plan_ends_at`, the agency has 7 UTC calendar days of grace. The office still works. In grace, the owner extends the period after a `PLAN` payment is recorded. No late fee.
+- After those 7 days with no extension, the agency is past due. Agency and agency staff can still log in. Every office route shows a paywall and the office API returns `403 PLAN_PAST_DUE`, except login, logout, session, `GET /users/me`, and `GET /agencies/me`. Existing cars, staff, reservations, contracts, boosts, deals, and campaigns stay. Public catalog reads still list those cars. Clients never see the paywall.
+- Restoring a past-due agency to `FLEET` or `PLUS` needs an unused `PLAN` payment and an unused `LATE_FEE` payment. The owner types both amounts. If they still do not pay, the owner sets `FREE` by hand. The paywall lifts. Free caps apply. Existing rows stay. A late fee is not required to drop to Free.
+- The owner does not extend a paid period by changing `plan_ends_at` with no `PLAN` payment.
 - A recorded cash payment is not edited or deleted. A wrong amount stays on the list. The owner records another payment if the first one was wrong.
 - Rental money stays as it is: integer cents, `DOP` and `USD` apart, `ACTIVE` and `COMPLETED` only. A future RentFlow bill is not that revenue and does not mix into it.
 - Boost: one vehicle, `startsAt` and `endsAt` in UTC, set by owner staff. A boost does not raise the vehicle cap. The vehicle must belong to a `FLEET` or `PLUS` agency. A `FREE` agency is `409`. At the boost limit, a new boost is `409 PLAN_LIMIT`. Overlapping boosts on the same vehicle are `409`.
@@ -247,6 +268,11 @@ Office copy uses these names. It does not show `FREE`, `FLEET`, `PLUS`, `OWNER`,
 - At the deal limit on Plus: You've reached the deal limit on your plan. Contact RentFlow to add more.
 - At the campaign limit on Plus: You've reached the campaign limit on your plan. Contact RentFlow to add more.
 - Payment in this cut: Pay RentFlow in cash. RentFlow will update your plan after payment.
+- Billing period labels: Monthly. Every 6 months. Yearly.
+- Paid until: Your plan is paid until {date}.
+- Grace: Pay RentFlow in cash by {date} to keep this plan.
+- Paywall title: Plan payment overdue
+- Paywall body: Pay RentFlow in cash to restore the office. A late fee applies after the grace period.
 - Public page title: Plans for agencies
 - Public page line: Clients rent for free. Agencies pick a plan.
 - Create an agency
@@ -262,13 +288,17 @@ After RentFlow sets a plan that allows the action, and the count is under the ne
 
 ## Data
 
-This cut changes Postgres. Add the columns and tables in `@rentflow/database`, write a Drizzle migration, and apply it with `pnpm db:migrate`. Existing agencies backfill to `FREE` with an empty `vehicle_cap`. Do not invent a second database.
+This cut changes Postgres. Add the columns and tables in `@rentflow/database`, write a Drizzle migration, and apply it with `pnpm db:migrate`. Existing agencies backfill to `FREE` with an empty `vehicle_cap`, an empty `billing_cycle`, and an empty `plan_ends_at`. Do not invent a second database.
 
 Add `agencies.plan`: `FREE`, `FLEET`, or `PLUS`. Default `FREE`. Check constraint on those three values.
 
+Add nullable `agencies.billing_cycle`: `MONTHLY`, `SEMIANNUAL`, or `YEARLY`. Empty on Free. Check constraint on those three values or empty.
+
+Add nullable `agencies.plan_ends_at`. Empty on Free. Set when the owner starts or extends `FLEET` or `PLUS`.
+
 Add nullable `agencies.vehicle_cap`. Empty means the plan cap. Set only when RentFlow raises the limit past Plus. Check: empty, or an integer above 100.
 
-Add `agency_payments`: `id`, `agency_id`, `amount_cents`, `currency` (`DOP` only), `kind` (`PLAN`, `BOOST`, or `CAMPAIGN`), `paid_at`, `used_at`, `recorded_by` (owner user id), `created_at`. Empty `used_at` means the payment is unused. `amount_cents` is a positive integer. Restrict delete on agency and on `recorded_by`. No card fields. No invoice number. No NCF.
+Add `agency_payments`: `id`, `agency_id`, `amount_cents`, `currency` (`DOP` only), `kind` (`PLAN`, `BOOST`, `CAMPAIGN`, or `LATE_FEE`), `paid_at`, `used_at`, `recorded_by` (owner user id), `created_at`. Empty `used_at` means the payment is unused. `amount_cents` is a positive integer. Restrict delete on agency and on `recorded_by`. No card fields. No invoice number. No NCF.
 
 Add `vehicle_boosts`: `id`, `agency_id`, `vehicle_id`, `payment_id`, `starts_at`, `ends_at`, `created_at`. `ends_at` is after `starts_at`. Restrict delete on agency, vehicle, and payment.
 
@@ -282,9 +312,10 @@ Foreign keys stay restrict. The API stays the only writer.
 
 Owner routes, same role gate as `/owner/*`:
 
-- `POST /owner/agencies/:id/payments` — body `amountCents`, `kind` (`PLAN`, `BOOST`, or `CAMPAIGN`), `paidAt`. Currency is `DOP`. Unknown agency is `404`. Amount not a positive integer is `400`.
+- `POST /owner/agencies/:id/payments` — body `amountCents`, `kind` (`PLAN`, `BOOST`, `CAMPAIGN`, or `LATE_FEE`), `paidAt`. Currency is `DOP`. Unknown agency is `404`. Amount not a positive integer is `400`.
+- `GET /owner/agencies/:id` also returns `plan`, `billingCycle`, `planEndsAt`, and `billingStatus`.
 - `GET /owner/agencies/:id/payments` — that agency's cash payments, newest first.
-- `PATCH /owner/agencies/:id/plan` — body `plan`, optional `vehicleCap`. `vehicleCap` only when `plan` is `PLUS` and the number is above 100. Otherwise `400`. An upgrade, or a higher `vehicleCap`, takes the oldest unused `PLAN` payment on that agency and sets `used_at`. A downgrade, or the same plan and cap, needs no payment. No unused `PLAN` payment on an upgrade is `409`.
+- `PATCH /owner/agencies/:id/plan` — body `plan`, optional `vehicleCap`. `vehicleCap` only when `plan` is `PLUS` and the number is above 100. Otherwise `400`. Setting `FLEET` or `PLUS` with no `billing_cycle` is `400`. An upgrade, a higher `vehicleCap`, or extending the same paid plan, takes the oldest unused `PLAN` payment on that agency and sets `used_at`. If the agency is past due, that restore also takes the oldest unused `LATE_FEE` payment. A downgrade to `FREE` needs no payment, clears `plan_ends_at`, and lifts the paywall. The same plan and cap, with the period still current, needs no payment and does not move `plan_ends_at`. No unused `PLAN` payment on an upgrade or extension is `409`. No unused `LATE_FEE` payment on a past-due restore is `409`.
 - `POST /owner/vehicles/:id/boosts` — body `startsAt`, `endsAt`. Agency must be `FLEET` or `PLUS`. `FREE` is `409`. At the boost limit is `409 PLAN_LIMIT`. Takes the oldest unused `BOOST` payment, sets `used_at`, and stores that `payment_id`. Unknown vehicle is `404`. No unused `BOOST` payment is `409`.
 - `DELETE /owner/boosts/:id` — removes a boost. The payment row stays. Unknown id is `404`.
 - `POST /owner/agencies/:id/campaigns` — body `startsAt`, `endsAt`. Agency must be `FLEET` or `PLUS`. `FREE` is `409`. At the campaign limit is `409 PLAN_LIMIT`. Takes the oldest unused `CAMPAIGN` payment, sets `used_at`, and stores that `payment_id`. Unknown agency is `404`. No unused `CAMPAIGN` payment is `409`.
@@ -292,7 +323,9 @@ Owner routes, same role gate as `/owner/*`:
 
 Agency office:
 
-- `GET /agencies/me` adds `plan`, `vehicleCount`, `vehicleCap`, `staffCount`, `staffCap`, `boostCount`, `boostCap`, `dealCount`, `dealCap`, `campaignCount`, `campaignCap`.
+- `GET /agencies/me` adds `plan`, `billingCycle`, `planEndsAt`, `billingStatus` (`CURRENT`, `GRACE`, or `PAST_DUE`), `vehicleCount`, `vehicleCap`, `staffCount`, `staffCap`, `boostCount`, `boostCap`, `dealCount`, `dealCap`, `campaignCount`, `campaignCap`. `FREE` returns empty cycle and end date, and `CURRENT`.
+- `PATCH /agencies/me/billing-cycle` — body `billingCycle`. Agency `AGENCY` or agency `STAFF` only. Unknown value is `400`. This does not change the plan or `planEndsAt`.
+- While `PAST_DUE`, every other agency office route returns `403 PLAN_PAST_DUE`.
 - Creates that would pass the cap return `409 PLAN_LIMIT` before any other write.
 - `GET /deals`, `POST /deals`, `PATCH /deals/:id`, `DELETE /deals/:id` — that agency's deals. Body: `vehicleId`, `percentOff`, `startsAt`, `endsAt`. Another agency's deal is `404`.
 
@@ -304,9 +337,9 @@ Agency office:
 
 ## Web
 
-Create the public plans page. Add `/plans`. No login. It shows Free, Fleet, and Plus with the copy above: cars, staff, featured cars, deals, and campaigns. It shows the cash payment line and Contact RentFlow for additional limits. It links to agency signup. It does not show a price, because prices are not stored. It does not take a card and it does not change a plan. `/login`, `/register`, `/terms`, and `/privacy` link to `/plans`.
+Create the public plans page. Add `/plans`. No login. It shows Free, Fleet, and Plus with the copy above: cars, staff, featured cars, deals, and campaigns. It shows the cash payment line, the three billing periods, and Contact RentFlow for additional limits. It links to agency signup. It does not show a price, because prices are not stored. It does not take a card and it does not change a plan. `/login`, `/register`, `/terms`, and `/privacy` link to `/plans`.
 
-Create the agency plan page. Add `/plan` to the office routes. It shows the current plan, cars used, staff used, featured cars used, deals used, campaigns used, the three plan cards, and the cash payment line, all in the copy above. It does not take a card and it does not change the plan. Contact RentFlow is the only action for a larger limit. `/plan` stays signed-in. `/plans` is the public showcase.
+Create the agency plan page. Add `/plan` to the office routes. It shows the current plan, the billing period picker, the paid-until line, cars used, staff used, featured cars used, deals used, campaigns used, the three plan cards, and the cash payment line, all in the copy above. The picker saves Monthly, Every 6 months, or Yearly. It does not take a card and it does not change the plan. Contact RentFlow is the only action for a larger limit. During grace, `/plan` shows the grace line. When the agency is past due, every office route including `/plan` shows the paywall. Staff can still log out. `/plan` stays signed-in. `/plans` is the public showcase.
 
 Create the deals page. Add `/deals` to the office nav. Agency staff list, create, edit, and end deals there. A campaign is not created on this page. The agency pays RentFlow in cash, and RentFlow starts the campaign.
 
@@ -330,7 +363,7 @@ The dialog has See plans and Close. See plans opens `/plan`. At `lg+` the dialog
 
 When the agency plan allows the action, that button is a normal button. No diamond, no premium color, no dialog.
 
-Update `/owner/agencies/:id`. That page already exists in the owner cut. Add the cash payment form, the payment list, the plan control, the boost list, and the campaign list for that agency. The form records cash already received. It does not take a card.
+Update `/owner/agencies/:id`. That page already exists in the owner cut. Add the cash payment form, the payment list, the plan control, the billing period, the paid-until date, the billing status, the boost list, and the campaign list for that agency. The form records cash already received, including a late fee. Extending the same paid plan uses that plan control. It does not take a card.
 
 Copy is Spanish by default, with English, in the existing locale files. No second shell.
 
@@ -346,6 +379,7 @@ App terms must say:
 
 - Clients pay RentFlow nothing. The client pays the agency for the car.
 - An agency may pay RentFlow for a plan, a featured car, or a campaign. In this cut that payment is cash, recorded by RentFlow.
+- A paid plan is billed monthly, every 6 months, or yearly. The agency picks that period. After the paid-until date, the agency has 7 days to pay. After that, the office is locked until RentFlow records the plan cash and a late fee, or until RentFlow sets the agency back to Free.
 - A deal is the agency's discount. RentFlow does not set the rental price.
 - A featured car or a campaign is placement only. It does not promise bookings, and it does not change who owns the car.
 - Plan limits can block a new car, staff login, deal, featured car, or campaign. Existing rows stay.
@@ -353,14 +387,14 @@ App terms must say:
 
 Privacy must say:
 
-- RentFlow stores the agency plan and the cash payments RentFlow recorded for that agency.
+- RentFlow stores the agency plan, the billing period, the paid-until date, and the cash payments RentFlow recorded for that agency, including a late fee.
 - Deal prices are shown to clients. Plan, payment, boost, and campaign records are not public.
 
 The later Azul cut updates these pages again: card payment to RentFlow, Azul as the card processor, and fiscal receipts after DGII authorization. Do not write that copy in this MVP.
 
 ## Out of scope
 
-Azul, card billing, dunning, invoices, NCF, e-CF, RNC, DGII, tax, a percent of the booking, guest fees, third-party ads, metering categories or reservations, deleting data on downgrade, published plan prices, and the agency paying inside the app.
+Azul, card billing, card dunning, invoices, NCF, e-CF, RNC, DGII, tax, a percent of the booking, guest fees, third-party ads, metering categories or reservations, deleting data on downgrade, published plan prices, a stored late-fee amount, automatic drop to Free, and the agency paying inside the app. The 7-day grace, the paywall, and an owner-typed late fee are in this cut.
 
 ## Later cut: Azul and DGII
 
@@ -374,8 +408,8 @@ Before any card charge:
 
 Then:
 
-- The agency pays `FLEET`, `PLUS`, a cap raise, a boost, or a campaign by card through Azul. Cash may stay as a second method the owner still records. A deal still needs no payment.
-- A successful Azul charge records the payment and then applies the plan or the boost. A declined charge changes nothing.
+- The agency pays `FLEET`, `PLUS`, a cap raise, a plan renewal, a late fee, a boost, or a campaign by card through Azul. Cash may stay as a second method the owner still records. A deal still needs no payment. The same monthly, 6-month, and yearly periods apply.
+- A successful Azul charge records the payment and then applies the plan, the renewal, or the boost. A declined charge changes nothing. A declined renewal follows the same grace, paywall, and late-fee rules as unpaid cash.
 - After DGII authorization, each paid charge gets the matching fiscal receipt. Until that authorization exists, Azul does not go live.
 - Clients still pay RentFlow nothing. Rental money stays separate from RentFlow plan money.
 
@@ -383,12 +417,12 @@ Card data stays on Azul. RentFlow stores the Azul payment id, amount, currency, 
 
 ## Seed and tests
 
-Seed agencies stay `FREE`. Give one seeded agency a used `PLAN` payment, `FLEET`, a used `BOOST` payment, one boost, one deal, a used `CAMPAIGN` payment, and one campaign so catalog order and deal price are visible.
+Seed agencies stay `FREE`. Give one seeded agency a used `PLAN` payment, `FLEET`, `MONTHLY`, a future `plan_ends_at`, a used `BOOST` payment, one boost, one deal, a used `CAMPAIGN` payment, and one campaign so catalog order and deal price are visible.
 
-API tests cover: `FREE` blocks the 6th vehicle and the 2nd staff user, clients are not counted, a non-`AVAILABLE` vehicle still counts, downgrade keeps rows and blocks creates, a plan upgrade without a cash payment is `409`, a recorded `PLAN` payment lets the owner set `FLEET` or `PLUS`, a boost without a `BOOST` payment is `409`, a boost on a `FREE` agency is `409`, `FLEET` blocks a 2nd active boost, `PLUS` allows 5 active boosts and blocks the 6th, `FREE` cannot create a deal, `FLEET` blocks a 3rd deal, a booking on a deal date stores the deal total, a later deal edit does not change that reservation, a campaign without a `CAMPAIGN` payment is `409`, `FLEET` blocks a 2nd campaign, catalog puts a boosted car first, then campaign cars, and does not flag either, rental revenue totals ignore the plan and the cash payments, `CLIENT` and agency staff get `403` on the owner plan and payment routes.
+API tests cover: `FREE` blocks the 6th vehicle and the 2nd staff user, clients are not counted, a non-`AVAILABLE` vehicle still counts, downgrade keeps rows and blocks creates, a plan upgrade without a cash payment is `409`, a recorded `PLAN` payment lets the owner set `FLEET` or `PLUS` only after the agency picked a billing cycle, a cycle change does not move `plan_ends_at`, grace keeps office routes open, day 8 after `plan_ends_at` returns `403 PLAN_PAST_DUE` on office routes and still allows login and `GET /agencies/me`, restoring a past-due plan without a `LATE_FEE` payment is `409`, a `PLAN` payment plus a `LATE_FEE` payment lets the owner restore the plan, dropping a past-due agency to `FREE` needs no late fee and lifts the paywall, a boost without a `BOOST` payment is `409`, a boost on a `FREE` agency is `409`, `FLEET` blocks a 2nd active boost, `PLUS` allows 5 active boosts and blocks the 6th, `FREE` cannot create a deal, `FLEET` blocks a 3rd deal, a booking on a deal date stores the deal total, a later deal edit does not change that reservation, a campaign without a `CAMPAIGN` payment is `409`, `FLEET` blocks a 2nd campaign, catalog puts a boosted car first, then campaign cars, and does not flag either, rental revenue totals ignore the plan and the cash payments, `CLIENT` and agency staff get `403` on the owner plan and payment routes.
 
-Web test: `/plans` opens with no token and shows Free, Fleet, and Plus. A Free office shows the staff form. Add staff opens the upgrade dialog and does not create the user. After the plan allows staff, Add staff is a normal button and the create works.
+Web test: `/plans` opens with no token and shows Free, Fleet, and Plus. A Free office shows the staff form. Add staff opens the upgrade dialog and does not create the user. After the plan allows staff, Add staff is a normal button and the create works. A past-due office login lands on the paywall and does not open Vehicles.
 
 ## Docs after the change
 
-Update `README.md` and `AGENTS.md` for plans, caps, cash payments, boosts, deals, campaigns, `/plans`, `/plan`, `/deals`, the settings See plans action, upsells, the migration, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the new tables, the agency plan, cash payments, deals, campaigns, `/plans`, `/plan`, `/deals`, and catalog order. Update `design/README.md` for the public plans page, premium buttons, the upsell dialog, and if the office nav or layout changes. Do not edit `Design.md`. Do not document Azul or DGII until that later cut is built.
+Update `README.md` and `AGENTS.md` for plans, caps, cash payments, billing periods, grace, the paywall, late fees, boosts, deals, campaigns, `/plans`, `/plan`, `/deals`, the settings See plans action, upsells, the migration, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the new tables, the agency plan, cash payments, billing periods, grace, the paywall, deals, campaigns, `/plans`, `/plan`, `/deals`, and catalog order. Update `design/README.md` for the public plans page, the billing period picker, the paywall, premium buttons, the upsell dialog, and if the office nav or layout changes. Do not edit `Design.md`. Do not document Azul or DGII until that later cut is built.

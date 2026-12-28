@@ -5,8 +5,11 @@ HTML references for the RentFlow app. Visual source only — these files do not 
 Tokens, type, color, and motion live in [`../Design.md`](../Design.md). Do not edit that file.
 
 - `backoffice/` — admin back office screens, including platform owner screens.
-- `backoffice/public_plans/` — public `/plans` page. No login. Free, Fleet, and Plus with no prices. Links to agency signup.
-- `backoffice/agency_plan/`, `backoffice/agency_deals/`, `backoffice/agency_campaigns/` — agency office plan, deals, and campaigns. Office nav adds Deals and Campaigns. Plan is opened from Settings with See plans. Campaigns stay visible on the campaigns screen.
+- `backoffice/public_plans/` — public `/plans` page. No login. Free, Fleet, and Plus with no prices. Shows monthly, every 6 months, and yearly billing. Links to agency signup.
+- `backoffice/agency_plan/` — agency office plan. Period picker, paid-until date, usage, and plan cards. Plan is opened from Settings with See plans.
+- `backoffice/agency_plan_grace/` — same plan page during the 7-day grace. Office still works. Shows the pay-by date.
+- `backoffice/agency_paywall/` — past-due office lock. Staff can sign in, then this page replaces every office route. Sign out stays available.
+- `backoffice/agency_deals/`, `backoffice/agency_campaigns/` — agency office deals and campaigns. Office nav adds Deals and Campaigns. Campaigns stay visible on the campaigns screen.
 - Locked office actions use a premium button (`on-primary-container` fill and a diamond icon). The form stays filled and visible. Pressing the premium button does not save. It opens an upsell dialog with the upgrade line, See plans, and Close. At `lg+` the dialog is a centered alert. Below `lg` it is a bottom sheet. See plans opens the agency plan screen.
 - `mobile/` — client app screens. Explore shows every car. A new Agencies tab lists agencies.
 

@@ -143,6 +143,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-headline-md" aria-hidden="true">percent</span>
             <span data-design-text-token="label-md">Deals</span>
           </a>
+          <a href="#campaigns" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-md">Campaigns</span>
+          </a>
           <a href="#settings" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-headline text-label-lg shadow-none">
             <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
             <span data-design-text-token="label-lg">Settings</span>
@@ -173,6 +177,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="inline-flex items-center bg-primary-container text-on-primary-container px-gutter-md py-gutter-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">Fleet</span>
         </div>
         <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Fleet. Up to 25 cars. Up to 3 extra staff logins. Listed in the catalog. Feature 1 car. Run 2 deals. Run 1 campaign.</p>
+        <p class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Your plan is paid until Jan 28, 2027.</p>
+        <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Billing period</span>
+            <div role="group" aria-label="Billing period" class="w-full grid grid-cols-3 gap-gutter-xs bg-surface border border-surface-container-high rounded p-gutter-xs">
+              <button type="button" aria-pressed="true" class="rounded px-gutter-md py-gutter-xs text-label-md bg-primary text-on-primary font-headline">Monthly</button>
+              <button type="button" aria-pressed="false" class="rounded px-gutter-md py-gutter-xs text-label-md text-on-surface-variant hover:text-on-surface font-body">Every 6 months</button>
+              <button type="button" aria-pressed="false" class="rounded px-gutter-md py-gutter-xs text-label-md text-on-surface-variant hover:text-on-surface font-body">Yearly</button>
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs bg-primary hover:bg-primary-hover text-on-primary font-headline text-label-lg px-gutter-lg py-gutter-sm rounded-md shadow-none transition-colors duration-state-change ease-state-change"><span data-design-text-token="label-lg">Save period</span></button>
+          </div>
+        </form>
       </section>
 
       <section aria-labelledby="usage-heading" class="flex flex-col gap-gutter-md">
