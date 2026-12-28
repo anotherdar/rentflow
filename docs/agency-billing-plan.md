@@ -63,6 +63,16 @@ flowchart TB
 Settings opens the plan page. A locked feature stays on screen and points at that page.
 
 ```mermaid
+flowchart LR
+  visitor["Anyone"] --> publicPlans["Public plans page"]
+  publicPlans --> cards["Free, Fleet, Plus"]
+  publicPlans --> register["Create an agency"]
+  publicPlans --> contact["Contact RentFlow"]
+```
+
+The public page shows the three plans. It does not take a payment and it does not change an agency plan.
+
+```mermaid
 flowchart TB
   paid["Agency is on Fleet or Plus"] --> cash["Agency pays cash for a featured car"]
   cash --> record["RentFlow records the cash"]
@@ -235,6 +245,9 @@ Office copy uses these names. It does not show `FREE`, `FLEET`, `PLUS`, `OWNER`,
 - At the deal limit on Plus: You've reached the deal limit on your plan. Contact RentFlow to add more.
 - At the campaign limit on Plus: You've reached the campaign limit on your plan. Contact RentFlow to add more.
 - Payment in this cut: Pay RentFlow in cash. RentFlow will update your plan after payment.
+- Public page title: Plans for agencies
+- Public page line: Clients rent for free. Agencies pick a plan.
+- Create an agency
 - Deal line for the client: Deal price. Was, then the normal price.
 
 The office still shows every feature. A locked feature stays visible, with the upgrade line and a link to plans. It does not disappear from the nav.
@@ -283,7 +296,9 @@ Agency office:
 
 ## Web
 
-Create the agency plan page. Add `/plan` to the office routes. It shows the current plan, cars used, staff used, featured cars used, deals used, campaigns used, the three plan cards, and the cash payment line, all in the copy above. It does not take a card and it does not change the plan. Contact RentFlow is the only action for a larger limit.
+Create the public plans page. Add `/plans`. No login. It shows Free, Fleet, and Plus with the copy above: cars, staff, featured cars, deals, and campaigns. It shows the cash payment line and Contact RentFlow for additional limits. It links to agency signup. It does not show a price, because prices are not stored. It does not take a card and it does not change a plan. `/login`, `/register`, `/terms`, and `/privacy` link to `/plans`.
+
+Create the agency plan page. Add `/plan` to the office routes. It shows the current plan, cars used, staff used, featured cars used, deals used, campaigns used, the three plan cards, and the cash payment line, all in the copy above. It does not take a card and it does not change the plan. Contact RentFlow is the only action for a larger limit. `/plan` stays signed-in. `/plans` is the public showcase.
 
 Create the deals page. Add `/deals` to the office nav. Agency staff list, create, edit, and end deals there. A campaign is not created on this page. The agency pays RentFlow in cash, and RentFlow starts the campaign.
 
@@ -320,6 +335,7 @@ App terms must say:
 - A deal is the agency's discount. RentFlow does not set the rental price.
 - A featured car or a campaign is placement only. It does not promise bookings, and it does not change who owns the car.
 - Plan limits can block a new car, staff login, deal, featured car, or campaign. Existing rows stay.
+- The public plans page describes the agency plans. It is not a rental offer to clients.
 
 Privacy must say:
 
@@ -330,7 +346,7 @@ The later Azul cut updates these pages again: card payment to RentFlow, Azul as 
 
 ## Out of scope
 
-Azul, card billing, dunning, invoices, NCF, e-CF, RNC, DGII, tax, a percent of the booking, guest fees, third-party ads, metering categories or reservations, deleting data on downgrade, a public pricing page, and the agency paying inside the app.
+Azul, card billing, dunning, invoices, NCF, e-CF, RNC, DGII, tax, a percent of the booking, guest fees, third-party ads, metering categories or reservations, deleting data on downgrade, published plan prices, and the agency paying inside the app.
 
 ## Later cut: Azul and DGII
 
@@ -357,6 +373,8 @@ Seed agencies stay `FREE`. Give one seeded agency a used `PLAN` payment, `FLEET`
 
 API tests cover: `FREE` blocks the 6th vehicle and the 2nd staff user, clients are not counted, a non-`AVAILABLE` vehicle still counts, downgrade keeps rows and blocks creates, a plan upgrade without a cash payment is `409`, a recorded `PLAN` payment lets the owner set `FLEET` or `PLUS`, a boost without a `BOOST` payment is `409`, a boost on a `FREE` agency is `409`, `FLEET` blocks a 2nd active boost, `PLUS` allows 5 active boosts and blocks the 6th, `FREE` cannot create a deal, `FLEET` blocks a 3rd deal, a booking on a deal date stores the deal total, a later deal edit does not change that reservation, a campaign without a `CAMPAIGN` payment is `409`, `FLEET` blocks a 2nd campaign, catalog puts a boosted car first, then campaign cars, and does not flag either, rental revenue totals ignore the plan and the cash payments, `CLIENT` and agency staff get `403` on the owner plan and payment routes.
 
+Web test: `/plans` opens with no token and shows Free, Fleet, and Plus.
+
 ## Docs after the change
 
-Update `README.md` and `AGENTS.md` for plans, caps, cash payments, boosts, deals, campaigns, `/plan`, `/deals`, the settings See plans action, upsells, the migration, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the new tables, the agency plan, cash payments, deals, campaigns, `/plan`, `/deals`, and catalog order. Update `design/README.md` only if the office nav or layout changes. Do not edit `Design.md`. Do not document Azul or DGII until that later cut is built.
+Update `README.md` and `AGENTS.md` for plans, caps, cash payments, boosts, deals, campaigns, `/plans`, `/plan`, `/deals`, the settings See plans action, upsells, the migration, and the updated `/terms` and `/privacy` copy. Update `ARCHITECTURE.md` for the new tables, the agency plan, cash payments, deals, campaigns, `/plans`, `/plan`, `/deals`, and catalog order. Update `design/README.md` for the public plans page and if the office nav or layout changes. Do not edit `Design.md`. Do not document Azul or DGII until that later cut is built.
