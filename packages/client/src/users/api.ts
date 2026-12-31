@@ -50,6 +50,25 @@ export function listUsers(
   );
 }
 
+export function listClients(client: RentflowClient): Promise<PublicUser[]>;
+export function listClients(
+  client: RentflowClient,
+  query:
+    { page: number; pageSize?: number } | { page?: number; pageSize: number },
+): Promise<Page<PublicUser>>;
+export function listClients(
+  client: RentflowClient,
+  query?: { page?: number; pageSize?: number },
+): Promise<PublicUser[] | Page<PublicUser>> {
+  return client.request<PublicUser[] | Page<PublicUser>>(
+    `/api/v1/clients${queryString({
+      page: query?.page === undefined ? undefined : String(query.page),
+      pageSize:
+        query?.pageSize === undefined ? undefined : String(query.pageSize),
+    })}`,
+  );
+}
+
 export function createUser(
   client: RentflowClient,
   body: UserCreate,

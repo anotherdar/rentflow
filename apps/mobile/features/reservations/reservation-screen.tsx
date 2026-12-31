@@ -1,5 +1,5 @@
-import type { Vehicle } from '@rentflow/shared';
-import { useMediaUrl, useVehicle } from '@rentflow/client';
+import { calculateTotalCost, type Vehicle } from '@rentflow/shared';
+import { useAgencies, useMediaUrl, useVehicle } from '@rentflow/client';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image, Pressable, TextInput, View } from 'react-native';
@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { formatCents } from '@/features/reservations/use-reservation-draft';
 import { useReservationCreate } from '@/features/reservations/use-reservation-create';
+import { bookingDealRate, catalogDealRate } from '@/features/vehicles/deal-price';
 
 function vehicleParam(value: string | string[] | undefined) {
   if (typeof value === 'string' && value) return value;
@@ -81,9 +82,14 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
   const { t } = useTranslation();
   const mediaUrl = useMediaUrl();
   const imageUrl = mediaUrl(vehicle.imageUrl);
+  const agencies = useAgencies();
+  const agency = agencies.data?.find((row) => row.id === vehicle.agencyId);
   const draft = useReservationCreate(vehicle.id, vehicle.dailyRate);
   const days = draft.dates.ok ? draft.dates.days : 0;
-  const rate = formatCents(vehicle.dailyRate);
+  const dailyRate = bookingDealRate(vehicle, draft.startDate);
+  const rate = formatCents(dailyRate);
+  const total = draft.dates.ok ? calculateTotalCost(dailyRate, days) : null;
+  const listedDeal = catalogDealRate(vehicle);
 
   return (
     <View className="flex-1 justify-between gap-gutter-xl px-page-margin py-gutter-xl">
@@ -108,11 +114,27 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
             <Text className="font-body text-body-sm text-on-surface-variant">
               {vehicle.year}
             </Text>
+            {agency ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push(`/agencies/${agency.slug}`)}
+              >
+                <Text className="font-body text-body-sm text-primary">
+                  {agency.name}
+                </Text>
+              </Pressable>
+            ) : null}
             <Text className="font-title text-title-md text-primary">
-              {rate}
+              {formatCents(listedDeal ?? vehicle.dailyRate)}
               <Text className="font-body text-body-sm text-on-surface-variant">
                 {t('catalog.perDay')}
               </Text>
+              {listedDeal != null ? (
+                <Text className="font-body text-body-sm text-on-surface-variant">
+                  {' '}
+                  {t('catalog.was', { price: formatCents(vehicle.dailyRate) })}
+                </Text>
+              ) : null}
             </Text>
           </View>
         </Card>
@@ -146,14 +168,14 @@ function ReservationBody({ vehicle }: { vehicle: Vehicle }) {
             />
             <CostRow
               label={t('reservation.formula', { count: days, rate })}
-              value={draft.total === null ? '—' : formatCents(draft.total)}
+              value={total === null ? '—' : formatCents(total)}
             />
             <View className="flex-row items-center justify-between border-t border-outline-variant pt-gutter-md">
               <Text className="font-title text-title-md text-on-surface">
                 {t('reservation.total')}
               </Text>
               <Text className="font-headline text-headline-md text-primary">
-                {draft.total === null ? '—' : formatCents(draft.total)}
+                {total === null ? '—' : formatCents(total)}
               </Text>
             </View>
           </Card>

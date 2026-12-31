@@ -1,7 +1,7 @@
 import {
   useContracts,
   useReservations,
-  useUsers,
+  useClients,
   useVehicles,
 } from '@rentflow/client';
 import { useMemo } from 'react';
@@ -13,7 +13,7 @@ export function useDashboard() {
   const vehicles = useVehicles();
   const reservations = useReservations();
   const contracts = useContracts();
-  const users = useUsers();
+  const users = useClients();
 
   const isLoading =
     vehicles.isLoading ||

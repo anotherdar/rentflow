@@ -33,6 +33,7 @@ export function toPublicUser(user: typeof users.$inferSelect): PublicUser {
     fullName: user.fullName,
     email: user.email,
     role: user.role,
+    agencyId: user.agencyId,
     phone: user.phone,
     documentUrl: user.documentUrl,
     createdAt: user.createdAt,
@@ -58,6 +59,7 @@ export async function registerUser(
         email,
         passwordHash: await hashPassword(input.password),
         role: 'CLIENT',
+        agencyId: null,
         phone: input.phone?.trim() || null,
         privacyAcceptedAt: new Date().toISOString(),
         createdAt: new Date().toISOString(),
@@ -93,8 +95,13 @@ export async function loginUser(
     : await verifyPassword(await missingUserHash(), input.password);
   const now = new Date().toISOString();
 
-  if (!user || !valid || loginLocked(user.lockedUntil, now)) {
-    if (user && !loginLocked(user.lockedUntil, now)) {
+  if (
+    !user ||
+    !valid ||
+    loginLocked(user.lockedUntil, now) ||
+    user.suspendedAt
+  ) {
+    if (user && !loginLocked(user.lockedUntil, now) && !user.suspendedAt) {
       const failedLoginCount =
         user.lockedUntil !== null && user.lockedUntil <= now
           ? 1

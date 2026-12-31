@@ -1,11 +1,11 @@
-import { useContracts, useReservations, useUsers } from '@rentflow/client';
+import { useClients, useContracts, useReservations } from '@rentflow/client';
 import { useMemo, useState } from 'react';
 
 export function useContractsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const contracts = useContracts();
   const reservations = useReservations();
-  const users = useUsers();
+  const users = useClients();
 
   const reservationById = useMemo(
     () => new Map((reservations.data ?? []).map((item) => [item.id, item])),

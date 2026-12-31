@@ -8,6 +8,7 @@ import {
   insertUser,
   login,
   multipart,
+  testAgencyId,
   tinyPng,
   useTestApp,
 } from '../../test/helpers.js';
@@ -49,7 +50,7 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await insertUser(app, {
     email: 'client@rentflow.local',
@@ -404,9 +405,11 @@ it('pages reservations and keeps the status and owner filters', async () => {
     .where(eq(users.email, 'other@rentflow.local'));
   if (!client || !other) throw new Error('users missing');
   const vehicleId = await createVehicle();
+  const agencyId = await testAgencyId(app);
   await app.db.insert(reservations).values([
     {
       id: randomUUID(),
+      agencyId,
       userId: client.id,
       vehicleId,
       startDate: '2031-01-01',
@@ -418,6 +421,7 @@ it('pages reservations and keeps the status and owner filters', async () => {
     },
     {
       id: randomUUID(),
+      agencyId,
       userId: client.id,
       vehicleId,
       startDate: '2031-02-01',
@@ -429,6 +433,7 @@ it('pages reservations and keeps the status and owner filters', async () => {
     },
     {
       id: randomUUID(),
+      agencyId,
       userId: other.id,
       vehicleId,
       startDate: '2031-03-01',

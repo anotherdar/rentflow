@@ -5,14 +5,18 @@ import { useRentflowClient, type MutationHandlers } from '../client.js';
 import { getRentalTerms, updateRentalTerms } from './api.js';
 
 export const rentalTermsKeys = {
-  current: ['rental-terms'] as const,
+  current: (agencyId?: string) =>
+    ['rental-terms', agencyId ?? 'office'] as const,
 };
 
-export function useRentalTerms(options?: { enabled?: boolean }) {
+export function useRentalTerms(options?: {
+  enabled?: boolean;
+  agencyId?: string;
+}) {
   const client = useRentflowClient();
   return useQuery({
-    queryKey: rentalTermsKeys.current,
-    queryFn: () => getRentalTerms(client),
+    queryKey: rentalTermsKeys.current(options?.agencyId),
+    queryFn: () => getRentalTerms(client, options?.agencyId),
     ...(options?.enabled !== undefined ? { enabled: options.enabled } : {}),
   });
 }
@@ -28,7 +32,7 @@ export function useUpdateRentalTerms(
     mutationFn: (values: { body: string }) => updateRentalTerms(client, values),
     onSuccess: async (terms, variables) => {
       await queryClient.invalidateQueries({
-        queryKey: rentalTermsKeys.current,
+        queryKey: ['rental-terms'],
       });
       await handlersRef.current?.onSuccess?.(terms, variables);
     },

@@ -1,6 +1,7 @@
-import type { PublicUser } from '@rentflow/shared';
+import { isOwnerPanel, type PublicUser } from '@rentflow/shared';
 import { Link } from '@tanstack/react-router';
 import {
+  Building2,
   CalendarClock,
   Car,
   ChevronLeft,
@@ -10,6 +11,8 @@ import {
   LogOut,
   Tags,
   Menu,
+  Megaphone,
+  Percent,
   Settings,
   Shield,
   Users,
@@ -27,7 +30,7 @@ import {
 } from '@/components/ui/sheet.js';
 import { useAppShell } from './use-app-shell.js';
 
-const links = [
+const officeLinks = [
   { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
   { to: '/vehicles', labelKey: 'nav.fleet', icon: Car },
   { to: '/categories', labelKey: 'nav.categories', icon: Tags },
@@ -35,16 +38,34 @@ const links = [
   { to: '/contracts', labelKey: 'nav.contracts', icon: FileText },
   { to: '/clients', labelKey: 'nav.clients', icon: Users },
   { to: '/users', labelKey: 'nav.users', icon: Shield },
+  { to: '/deals', labelKey: 'nav.deals', icon: Percent },
+  { to: '/campaigns', labelKey: 'nav.campaigns', icon: Megaphone },
   { to: '/profile', labelKey: 'nav.settings', icon: Settings },
 ] as const;
 
-const barLinks = [
+const officeBarLinks = [
   { to: '/dashboard', labelKey: 'nav.home', icon: LayoutDashboard },
   { to: '/vehicles', labelKey: 'nav.fleet', icon: Car },
   { to: '/contracts', labelKey: 'nav.contracts', icon: FileText },
   { to: '/users', labelKey: 'nav.users', icon: Shield },
   { to: '/profile', labelKey: 'nav.settings', icon: Settings },
 ] as const;
+
+const ownerLinks = [
+  { to: '/owner', labelKey: 'nav.ownerDashboard', icon: LayoutDashboard },
+  { to: '/owner/agencies', labelKey: 'nav.ownerAgencies', icon: Building2 },
+  { to: '/owner/users', labelKey: 'nav.ownerUsers', icon: Users },
+  { to: '/profile', labelKey: 'nav.settings', icon: Settings },
+] as const;
+
+const ownerBarLinks = ownerLinks;
+
+function linkActive(pathname: string, to: string): boolean {
+  if (to === '/owner' || to === '/dashboard' || to === '/profile') {
+    return pathname === to;
+  }
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 export function AppShell({
   user,
@@ -56,6 +77,11 @@ export function AppShell({
   const { t } = useTranslation();
   const { pathname, menuOpen, setMenuOpen, collapsed, toggleSidebar, logout } =
     useAppShell();
+  const owner = isOwnerPanel(user.role, user.agencyId);
+  const links = owner ? ownerLinks : officeLinks;
+  const barLinks = owner ? ownerBarLinks : officeBarLinks;
+  const home = owner ? '/owner' : '/dashboard';
+  const subtitleKey = owner ? 'nav.ownerPanel' : 'nav.backOffice';
 
   return (
     <div className="flex h-dvh overflow-hidden bg-surface text-on-surface">
@@ -74,7 +100,7 @@ export function AppShell({
                 : 'justify-between gap-gutter-sm',
             )}
           >
-            <Brand collapsed={collapsed} />
+            <Brand collapsed={collapsed} home={home} subtitleKey={subtitleKey} />
             <button
               type="button"
               aria-label={
@@ -91,13 +117,13 @@ export function AppShell({
               )}
             </button>
           </div>
-          <Nav pathname={pathname} collapsed={collapsed} />
+          <Nav pathname={pathname} collapsed={collapsed} links={links} />
         </div>
         <UserFooter user={user} onLogout={logout} collapsed={collapsed} />
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header className="z-20 flex shrink-0 items-center justify-between gap-gutter-md border-b border-surface-container-high bg-surface-container px-gutter-lg py-gutter-md lg:hidden">
-          <Brand />
+          <Brand home={home} subtitleKey={subtitleKey} />
           <div className="flex items-center gap-gutter-sm">
             <button
               type="button"
@@ -123,10 +149,14 @@ export function AppShell({
           aria-label={t('nav.primary')}
           className="fixed inset-x-0 bottom-0 z-20 border-t border-surface-container-high bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
-          <div className="grid h-16 grid-cols-5">
+          <div
+            className={
+              owner ? 'grid h-16 grid-cols-4' : 'grid h-16 grid-cols-5'
+            }
+          >
             {barLinks.map((link) => {
               const Icon = link.icon;
-              const active = pathname === link.to;
+              const active = linkActive(pathname, link.to);
               const label = t(link.labelKey);
               return (
                 <Link
@@ -161,7 +191,7 @@ export function AppShell({
             </SheetDescription>
             <div className="flex flex-col gap-gutter-xl">
               <div className="flex items-center justify-between">
-                <Brand />
+                <Brand home={home} subtitleKey={subtitleKey} />
                 <Button
                   type="button"
                   variant="secondary"
@@ -172,7 +202,7 @@ export function AppShell({
                   <X className="size-5" />
                 </Button>
               </div>
-              <Nav pathname={pathname} />
+              <Nav pathname={pathname} links={links} />
             </div>
             <UserFooter user={user} onLogout={logout} />
           </SheetContent>
@@ -182,11 +212,19 @@ export function AppShell({
   );
 }
 
-function Brand({ collapsed = false }: { collapsed?: boolean }) {
+function Brand({
+  collapsed = false,
+  home,
+  subtitleKey,
+}: {
+  collapsed?: boolean;
+  home: '/owner' | '/dashboard';
+  subtitleKey: 'nav.ownerPanel' | 'nav.backOffice';
+}) {
   const { t } = useTranslation();
   return (
     <Link
-      to="/dashboard"
+      to={home}
       aria-label={collapsed ? 'Home' : undefined}
       className={cn(
         'flex items-center gap-gutter-md',
@@ -202,7 +240,7 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
         <div className="flex flex-col">
           <span className="font-display text-title-md">RentFlow</span>
           <span className="font-body text-label-sm text-on-surface-variant">
-            {t('nav.backOffice')}
+            {t(subtitleKey)}
           </span>
         </div>
       )}
@@ -213,16 +251,18 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
 function Nav({
   pathname,
   collapsed = false,
+  links,
 }: {
   pathname: string;
   collapsed?: boolean;
+  links: typeof officeLinks | typeof ownerLinks;
 }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t('nav.sidebar')} className="flex flex-col gap-gutter-xs">
       {links.map((link) => {
         const Icon = link.icon;
-        const active = pathname === link.to;
+        const active = linkActive(pathname, link.to);
         const label = t(link.labelKey);
         return (
           <Link
@@ -292,7 +332,7 @@ function UserFooter({
             {user.fullName}
           </p>
           <p className="font-body text-body-sm text-on-surface-variant">
-            {t('nav.administrator')}
+            {t(`status.${user.role}`)}
           </p>
         </div>
         <button type="button" aria-label={t('nav.signOut')} onClick={onLogout}>

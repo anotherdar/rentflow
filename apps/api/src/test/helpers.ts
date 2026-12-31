@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { users, vehicleCategories } from '@rentflow/database';
+import { agencies, users, vehicleCategories } from '@rentflow/database';
+import { eq } from 'drizzle-orm';
 import type { UserRole, VehicleCategoryStatus } from '@rentflow/shared';
 import { afterEach } from 'vitest';
 import { buildApp, type BuildAppOptions } from '../app.js';
@@ -48,17 +49,41 @@ export function useTestApp(): { current: () => Promise<TestContext> } {
   };
 }
 
+export async function insertAgency(
+  app: AppInstance,
+  input: { name?: string; slug?: string } = {},
+): Promise<string> {
+  const id = randomUUID();
+  const slug = input.slug ?? `agency-${id.slice(0, 8)}`;
+  await app.db.insert(agencies).values({
+    id,
+    name: input.name ?? `Agency ${id.slice(0, 8)}`,
+    slug,
+    phone: '809-555-0100',
+    email: `${slug}@rentflow.local`,
+    address: 'Calle 1',
+    city: 'Santo Domingo',
+    hours: '8-18',
+    logoUrl: '',
+    createdAt: new Date().toISOString(),
+  });
+  return id;
+}
+
 export async function insertCategory(
   app: AppInstance,
   input: {
     name?: string;
     status?: VehicleCategoryStatus;
     description?: string;
+    agencyId?: string;
   } = {},
 ): Promise<string> {
   const id = randomUUID();
+  const agencyId = input.agencyId ?? (await defaultAgencyId(app));
   await app.db.insert(vehicleCategories).values({
     id,
+    agencyId,
     name: input.name ?? 'Sedan',
     description: input.description ?? '',
     status: input.status ?? 'ACTIVE',
@@ -67,10 +92,49 @@ export async function insertCategory(
   return id;
 }
 
+export async function testAgencyId(app: AppInstance): Promise<string> {
+  return defaultAgencyId(app);
+}
+
+export async function grantFleet(
+  app: AppInstance,
+  agencyId: string,
+): Promise<void> {
+  await app.db
+    .update(agencies)
+    .set({
+      plan: 'FLEET',
+      billingCycle: 'MONTHLY',
+      planEndsAt: '2099-12-31',
+    })
+    .where(eq(agencies.id, agencyId));
+}
+
+async function defaultAgencyId(app: AppInstance): Promise<string> {
+  const [row] = await app.db
+    .select({ id: agencies.id })
+    .from(agencies)
+    .limit(1);
+  if (row) return row.id;
+  return insertAgency(app);
+}
+
 export async function insertUser(
   app: AppInstance,
-  input: { email: string; password: string; role: UserRole; fullName?: string },
+  input: {
+    email: string;
+    password: string;
+    role: UserRole;
+    fullName?: string;
+    agencyId?: string | null;
+  },
 ) {
+  const agencyId =
+    input.role === 'CLIENT' || input.role === 'OWNER'
+      ? null
+      : input.agencyId === null
+        ? null
+        : (input.agencyId ?? (await defaultAgencyId(app)));
   const [user] = await app.db
     .insert(users)
     .values({
@@ -79,6 +143,7 @@ export async function insertUser(
       email: input.email.toLowerCase(),
       passwordHash: await hashPassword(input.password),
       role: input.role,
+      agencyId,
       phone: null,
       createdAt: new Date().toISOString(),
     })

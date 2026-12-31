@@ -1,7 +1,7 @@
 import { Type } from '@sinclair/typebox';
 import { listBody, pageQueryFields, readPage } from '../../pagination.js';
 import type { AppInstance } from '../../types.js';
-import { requireRoles } from '../../plugins/auth.js';
+import { officeAgencyId, requireOffice } from '../../plugins/auth.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
   ActiveVehicleCategorySchema,
@@ -23,16 +23,23 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
     {
       schema: {
         tags: ['vehicle-categories'],
+        querystring: Type.Object(
+          {
+            agencyId: Type.Optional(Type.String({ minLength: 1 })),
+          },
+          { additionalProperties: false },
+        ),
         response: { 200: Type.Array(ActiveVehicleCategorySchema) },
       },
     },
-    async () => listActiveVehicleCategories(app.db),
+    async (request) =>
+      listActiveVehicleCategories(app.db, request.query.agencyId),
   );
 
   app.get(
     '/vehicle-categories',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicle-categories'],
         security: [{ bearerAuth: [] }],
@@ -42,13 +49,18 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
         response: { 200: listBody(VehicleCategorySchema) },
       },
     },
-    async (request) => listVehicleCategories(app.db, readPage(request.query)),
+    async (request) =>
+      listVehicleCategories(
+        app.db,
+        officeAgencyId(request),
+        readPage(request.query),
+      ),
   );
 
   app.post(
     '/vehicle-categories',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicle-categories'],
         security: [{ bearerAuth: [] }],
@@ -57,7 +69,11 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      const created = await createVehicleCategory(app.db, request.body);
+      const created = await createVehicleCategory(
+        app.db,
+        officeAgencyId(request),
+        request.body,
+      );
       return reply.code(201).send(created);
     },
   );
@@ -65,7 +81,7 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
   app.patch(
     '/vehicle-categories/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicle-categories'],
         security: [{ bearerAuth: [] }],
@@ -75,13 +91,18 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       },
     },
     async (request) =>
-      updateVehicleCategory(app.db, request.params.id, request.body),
+      updateVehicleCategory(
+        app.db,
+        officeAgencyId(request),
+        request.params.id,
+        request.body,
+      ),
   );
 
   app.delete(
     '/vehicle-categories/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicle-categories'],
         security: [{ bearerAuth: [] }],
@@ -89,7 +110,11 @@ export function registerVehicleCategoryRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      await deleteVehicleCategory(app.db, request.params.id);
+      await deleteVehicleCategory(
+        app.db,
+        officeAgencyId(request),
+        request.params.id,
+      );
       return reply.code(204).send();
     },
   );

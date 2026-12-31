@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  agencies,
   contracts,
   reservations,
   users,
@@ -25,7 +26,7 @@ export type ContractUpload = {
   signature: { buffer: Buffer; mime: string };
 };
 
-type ContractRecord = ContractSummary & { userId: string };
+type ContractRecord = ContractSummary & { userId: string; agencyId: string };
 
 function requireUpload(file: { buffer: Buffer }, label: string) {
   if (file.buffer.length === 0) {
@@ -33,9 +34,14 @@ function requireUpload(file: { buffer: Buffer }, label: string) {
   }
 }
 
-function contractWhere(filter: { userId?: string; reservationId?: string }) {
+function contractWhere(filter: {
+  userId?: string;
+  agencyId?: string;
+  reservationId?: string;
+}) {
   const conditions = [];
   if (filter.userId) conditions.push(eq(reservations.userId, filter.userId));
+  if (filter.agencyId) conditions.push(eq(contracts.agencyId, filter.agencyId));
   if (filter.reservationId) {
     conditions.push(eq(contracts.reservationId, filter.reservationId));
   }
@@ -59,7 +65,12 @@ function toContractSummary(row: {
 
 export async function listContracts(
   db: RentFlowDatabase,
-  filter: { userId?: string; reservationId?: string; page?: PageBounds },
+  filter: {
+    userId?: string;
+    agencyId?: string;
+    reservationId?: string;
+    page?: PageBounds;
+  },
 ): Promise<ContractSummary[] | Page<ContractSummary>> {
   const where = contractWhere(filter);
   const listed = () =>
@@ -109,6 +120,7 @@ export async function getContract(
       pdfUrl: contracts.pdfUrl,
       signedAt: contracts.signedAt,
       userId: reservations.userId,
+      agencyId: contracts.agencyId,
     })
     .from(contracts)
     .innerJoin(reservations, eq(contracts.reservationId, reservations.id))
@@ -144,10 +156,13 @@ export async function createContract(
       brand: vehicles.brand,
       model: vehicles.model,
       licensePlate: vehicles.licensePlate,
+      agencyId: reservations.agencyId,
+      agencyName: agencies.name,
     })
     .from(reservations)
     .innerJoin(users, eq(reservations.userId, users.id))
     .innerJoin(vehicles, eq(reservations.vehicleId, vehicles.id))
+    .innerJoin(agencies, eq(reservations.agencyId, agencies.id))
     .where(eq(reservations.id, upload.reservationId))
     .limit(1);
 
@@ -194,6 +209,7 @@ export async function createContract(
     signedAt,
     signature: signature.body,
     signatureMime,
+    agencyName: reservation.agencyName,
   });
 
   const paths: StoredRef[] = await writeContractFiles(store, id, {
@@ -229,6 +245,7 @@ export async function createContract(
         .insert(contracts)
         .values({
           id,
+          agencyId: current.agencyId,
           reservationId: current.id,
           pdfUrl: `/api/v1/contracts/${id}/pdf`,
           signedAt,

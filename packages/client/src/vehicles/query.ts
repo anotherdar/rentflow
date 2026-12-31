@@ -26,23 +26,33 @@ export const vehicleKeys = {
   all: ['vehicles'] as const,
   list: (status?: VehicleStatus) => ['vehicles', status ?? 'ALL'] as const,
   detail: (id: string) => ['vehicles', 'detail', id] as const,
-  catalog: (q: string, categoryId: string) =>
-    ['vehicles', 'catalog', q, categoryId] as const,
+  catalog: (q: string, category: string, agencySlug: string) =>
+    ['vehicles', 'catalog', q, category, agencySlug] as const,
 };
 
 export const catalogPageSize = 12;
 
-export function useVehicleCatalog(input: { q?: string; categoryId?: string }) {
+export function useVehicleCatalog(input: {
+  q?: string;
+  categoryId?: string;
+  category?: string;
+  agencyId?: string;
+  agencySlug?: string;
+}) {
   const client = useRentflowClient();
   const q = input.q?.trim() ?? '';
-  const categoryId = input.categoryId ?? 'ALL';
+  const category = input.category ?? input.categoryId ?? 'ALL';
+  const agencySlug = input.agencySlug ?? 'ALL';
   return useInfiniteQuery({
-    queryKey: vehicleKeys.catalog(q, categoryId),
+    queryKey: vehicleKeys.catalog(q, category, agencySlug),
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       listVehicleCatalog(client, {
         q: q || undefined,
         categoryId: input.categoryId,
+        category: input.category,
+        agencyId: input.agencyId,
+        agencySlug: input.agencySlug,
         page: pageParam,
         pageSize: catalogPageSize,
       }),

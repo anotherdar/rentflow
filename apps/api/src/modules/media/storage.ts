@@ -17,7 +17,7 @@ export async function writeStoredImage(
   buffer: Buffer,
 ): Promise<void> {
   const compressed =
-    bucket === 'vehicles'
+    bucket === 'vehicles' || bucket === 'agencies'
       ? await compressVehicleImage(buffer)
       : await compressLicenseImage(buffer);
   if (compressed.mime === 'application/pdf') {

@@ -30,6 +30,11 @@ import { formatDate } from '@/lib/format.js';
 import { useLicenseDocument } from './use-license-document.js';
 import { useUsersPage } from './use-users-page.js';
 import { UserFormDialog } from './user-form.js';
+import { useCurrentAgency } from '@rentflow/client';
+import { PremiumButton } from '@/components/premium-button.js';
+import { UpsellDialog } from '@/components/upsell-dialog.js';
+import { planLocked, upsellKey } from '@/lib/plan-lock.js';
+import { useState } from 'react';
 
 function initials(name: string): string {
   const letters = name
@@ -41,8 +46,13 @@ function initials(name: string): string {
 }
 
 function licenseStatus(user: PublicUser): 'VERIFIED' | 'MISSING' | 'NA' {
-  if (user.role === 'ADMIN') return 'NA';
+  if (user.role === 'AGENCY' || user.role === 'STAFF') return 'NA';
   return user.documentUrl ? 'VERIFIED' : 'MISSING';
+}
+
+function canDeleteUser(user: PublicUser, selfId: string | undefined): boolean {
+  if (user.role === 'AGENCY') return false;
+  return user.id !== selfId;
 }
 
 export function UsersPage() {
@@ -66,6 +76,9 @@ export function UsersPage() {
     openCreate,
     openEdit,
   } = useUsersPage();
+  const agency = useCurrentAgency();
+  const [upsell, setUpsell] = useState(false);
+  const locked = planLocked(agency.data, 'staff');
 
   return (
     <PageFrame>
@@ -73,10 +86,19 @@ export function UsersPage() {
         title={t('users.title')}
         description={t('users.description')}
         action={
-          <Button onClick={openCreate}>
+          <PremiumButton
+            locked={locked}
+            onClick={() => {
+              if (locked) {
+                setUpsell(true);
+                return;
+              }
+              openCreate();
+            }}
+          >
             <Plus className="size-4" />
             {t('users.create')}
-          </Button>
+          </PremiumButton>
         }
       />
       <ListToolbar
@@ -95,8 +117,8 @@ export function UsersPage() {
           options={(
             [
               ['ALL', 'common.all'],
-              ['CLIENT', 'users.clients'],
-              ['ADMIN', 'users.admins'],
+              ['AGENCY', 'users.agency'],
+              ['STAFF', 'users.staff'],
             ] as const
           ).map(([value, key]) => ({ value, label: t(key) }))}
           onChange={setRole}
@@ -141,7 +163,7 @@ export function UsersPage() {
                           <span className="flex items-center gap-gutter-md">
                             <Avatar
                               name={user.fullName}
-                              admin={user.role === 'ADMIN'}
+                              admin={user.role === 'AGENCY'}
                             />
                             <span className="font-headline text-title-md">
                               {user.fullName}
@@ -168,7 +190,7 @@ export function UsersPage() {
                         <TableCell className="text-right">
                           <UserActions
                             user={user}
-                            self={user.id === me.data?.id}
+                            self={!canDeleteUser(user, me.data?.id)}
                             onView={() => setViewing(user)}
                             onEdit={() => openEdit(user)}
                             onDelete={() => setDeleting(user)}
@@ -188,7 +210,7 @@ export function UsersPage() {
                     <span className="flex min-w-0 items-center gap-gutter-md">
                       <Avatar
                         name={user.fullName}
-                        admin={user.role === 'ADMIN'}
+                        admin={user.role === 'AGENCY'}
                       />
                       <span className="min-w-0">
                         <span className="block font-headline text-title-md">
@@ -210,7 +232,7 @@ export function UsersPage() {
                   <LicenseLabel user={user} />
                   <UserActions
                     user={user}
-                    self={user.id === me.data?.id}
+                    self={!canDeleteUser(user, me.data?.id)}
                     wide
                     onView={() => setViewing(user)}
                     onEdit={() => openEdit(user)}
@@ -225,7 +247,7 @@ export function UsersPage() {
       <UserFormDialog
         open={formOpen}
         user={editing}
-        canDelete={editing !== null && editing.id !== me.data?.id}
+        canDelete={editing !== null && canDeleteUser(editing, me.data?.id)}
         onDelete={() => {
           if (!editing) return;
           setDeleting(editing);
@@ -259,6 +281,11 @@ export function UsersPage() {
           }
         }}
       />
+      <UpsellDialog
+        open={upsell}
+        message={t(upsellKey(agency.data?.plan ?? 'FREE', 'staff'))}
+        onOpenChange={setUpsell}
+      />
     </PageFrame>
   );
 }
@@ -285,7 +312,7 @@ function RoleBadge({ role }: { role: UserRole }) {
     <span
       className={cn(
         'inline-flex items-center rounded-full px-gutter-md py-gutter-xs font-body text-label-sm uppercase',
-        role === 'ADMIN'
+        role === 'AGENCY'
           ? 'bg-primary text-on-primary'
           : 'border border-outline-variant bg-surface-container-high text-on-surface',
       )}

@@ -20,6 +20,8 @@ const tones: Record<string, string> = {
   MISSING: 'bg-surface-container-high text-on-surface-variant',
   NOT_SUBMITTED: 'bg-surface-container-high text-on-surface-variant',
   SIGNED: 'bg-success-container text-on-success-container',
+  SUSPENDED: 'bg-error/20 text-error',
+  LOCKED: 'bg-error/20 text-error',
 };
 
 export function StatusBadge({ status }: { status: string }) {

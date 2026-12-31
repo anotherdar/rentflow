@@ -1,8 +1,10 @@
+import { useMe } from '@rentflow/client';
 import { Link } from '@tanstack/react-router';
 import { MapPinOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { SessionFrame } from '@/components/session-frame.js';
+import { homePath } from '@/lib/home-path.js';
 import { getAccessToken } from '@/lib/session.js';
 
 export function NotFoundPage() {
@@ -25,6 +27,10 @@ export function NotFoundPage() {
 
 function NotFoundCard({ signedIn }: { signedIn: boolean }) {
   const { t } = useTranslation();
+  const me = useMe({ enabled: signedIn, retry: false });
+  const home = me.data
+    ? homePath(me.data.role, me.data.agencyId)
+    : '/dashboard';
 
   return (
     <section className="flex w-full max-w-lg flex-col items-center gap-gutter-lg rounded-md border border-surface-container-high bg-surface-container p-gutter-xl text-center shadow-none">
@@ -48,7 +54,7 @@ function NotFoundCard({ signedIn }: { signedIn: boolean }) {
       <footer className="flex w-full items-center pt-gutter-xs">
         <Button
           className="flex-1"
-          render={<Link to={signedIn ? '/dashboard' : '/login'} />}
+          render={<Link to={signedIn ? home : '/login'} />}
         >
           {signedIn ? t('notFound.dashboard') : t('auth.submit')}
         </Button>

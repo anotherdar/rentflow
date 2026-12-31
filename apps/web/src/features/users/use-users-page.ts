@@ -1,11 +1,11 @@
 import { useDeleteUser, useMe, useUsers } from '@rentflow/client';
-import type { PublicUser, UserRole } from '@rentflow/shared';
+import type { PublicUser } from '@rentflow/shared';
 import { useMemo, useState } from 'react';
 import { notify } from '@/components/toaster.js';
 import i18n from '@/i18n/index.js';
 import { errorMessage } from '@/lib/error-message.js';
 
-type RoleFilter = 'ALL' | UserRole;
+type RoleFilter = 'ALL' | 'AGENCY' | 'STAFF';
 
 export function useUsersPage() {
   const [search, setSearch] = useState('');

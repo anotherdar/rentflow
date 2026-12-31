@@ -14,6 +14,7 @@ import {
   currentUser,
   deleteUser,
   fetchUserDocument,
+  listClients,
   listUsers,
   updateProfile,
   updateUser,
@@ -28,6 +29,7 @@ import type {
 export const userKeys = {
   me: ['me'] as const,
   list: ['users'] as const,
+  clients: ['clients'] as const,
   document: (userId: string | null) => ['users', userId, 'document'] as const,
 };
 
@@ -83,6 +85,14 @@ export function useUsers(query?: {
       if (query.pageSize === undefined) throw new Error('pageSize is required');
       return listUsers(client, { pageSize: query.pageSize });
     },
+  });
+}
+
+export function useClients(): UseQueryResult<PublicUser[]> {
+  const client = useRentflowClient();
+  return useQuery({
+    queryKey: userKeys.clients,
+    queryFn: () => listClients(client),
   });
 }
 

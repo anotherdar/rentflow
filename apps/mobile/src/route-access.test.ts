@@ -21,6 +21,8 @@ it('lets a client into the app after the profile loads', () => {
   expect(sessionGate(true, 'CLIENT', false)).toBe('client');
 });
 
-it('blocks an admin session', () => {
-  expect(sessionGate(true, 'ADMIN', false)).toBe('blocked');
+it('blocks an office session', () => {
+  expect(sessionGate(true, 'OWNER', false)).toBe('blocked');
+  expect(sessionGate(true, 'AGENCY', false)).toBe('blocked');
+  expect(sessionGate(true, 'STAFF', false)).toBe('blocked');
 });

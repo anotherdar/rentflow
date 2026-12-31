@@ -59,6 +59,9 @@ export const VehicleCatalogQuerySchema = Type.Object(
   {
     q: Type.Optional(Type.String({ maxLength: 80 })),
     categoryId: Type.Optional(Type.String({ minLength: 1 })),
+    category: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),
+    agencyId: Type.Optional(Type.String({ minLength: 1 })),
+    agencySlug: Type.Optional(Type.String({ minLength: 1, maxLength: 80 })),
     page: Type.Optional(Type.String({ pattern: '^[1-9]\\d*$' })),
     pageSize: Type.Optional(
       Type.String({ pattern: '^(?:[1-9]|[1-9]\\d|100)$' }),
@@ -71,7 +74,15 @@ export const VehicleCatalogPageSchema = Type.Object({
   items: Type.Array(
     Type.Composite([
       VehicleSchema,
-      Type.Object({ categoryName: Type.String() }),
+      Type.Object({
+        categoryName: Type.String(),
+        agencySlug: Type.String(),
+        agencyName: Type.String(),
+        agencyLogoUrl: Type.String(),
+        dealDailyRate: Type.Optional(Type.Union([Type.Integer(), Type.Null()])),
+        dealStartsAt: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+        dealEndsAt: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+      }),
     ]),
   ),
   page: Type.Integer({ minimum: 1 }),
@@ -85,6 +96,9 @@ export const PublicVehicleSchema = Type.Object({
   model: Type.String(),
   year: Type.Integer(),
   imageUrl: Type.Union([Type.String(), Type.Null()]),
+  agencyId: Type.String(),
+  agencySlug: Type.String(),
+  agencyName: Type.String(),
 });
 
 export { VehicleSchema };

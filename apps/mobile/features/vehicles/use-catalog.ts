@@ -19,20 +19,20 @@ function useDebounced(value: string, delay: number) {
 export function useCatalog() {
   const mediaUrl = useMediaUrl();
   const [query, setQuery] = useState('');
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [category, setCategory] = useState<string | null>(null);
   const debouncedQuery = useDebounced(query.trim(), 300);
   const categories = useActiveCategories();
   const catalog = useVehicleCatalog({
     q: debouncedQuery,
-    categoryId: categoryId ?? undefined,
+    category: category ?? undefined,
   });
   const vehicles = catalog.data?.pages.flatMap((page) => page.items) ?? [];
 
   return {
     query,
     setQuery,
-    categoryId,
-    setCategoryId,
+    category,
+    setCategory,
     categories: categories.data ?? [],
     categoriesError: categories.isError,
     vehicles,
@@ -41,7 +41,7 @@ export function useCatalog() {
     error: catalog.isError && vehicles.length === 0,
     refreshing: catalog.isRefetching && !catalog.isFetchingNextPage,
     loadingMore: catalog.isFetchingNextPage,
-    filterKey: `${debouncedQuery}|${categoryId ?? 'ALL'}`,
+    filterKey: `${debouncedQuery}|${category ?? 'ALL'}`,
     refresh: () => {
       void catalog.refetch();
       void categories.refetch();

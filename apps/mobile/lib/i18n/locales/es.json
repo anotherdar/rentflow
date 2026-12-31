@@ -65,12 +65,13 @@
     "privacyRequired": "Acepta el aviso de privacidad para crear la cuenta.",
     "invalidCredentials": "El correo o la contraseña no coinciden.",
     "signInFailed": "No se pudo iniciar sesión.",
-    "adminTitle": "Usa la plataforma web",
-    "adminBody": "El trabajo de administrador se hace en la plataforma web. Esta app es para clientes.",
+    "adminTitle": "Usa la oficina web",
+    "adminBody": "El trabajo de agencia y dueño se hace en la oficina web. Esta app es para clientes.",
     "sessionError": "No se pudo cargar la sesión."
   },
   "tabs": {
     "explore": "Explorar",
+    "agencies": "Agencias",
     "contracts": "Contratos",
     "profile": "Perfil",
     "settings": "Ajustes"
@@ -85,10 +86,33 @@
     "suv": "SUV",
     "compact": "Compacto",
     "perDay": "/día",
+    "was": "Antes {{price}}",
+    "agency": "Agencia",
     "rent": "Rentar",
     "empty": "Ningún vehículo coincide con la búsqueda.",
     "loadError": "No se pudieron cargar los vehículos.",
     "categoriesError": "No se pudieron cargar las categorías.",
+    "retry": "Reintentar"
+  },
+  "agencies": {
+    "title": "Agencias",
+    "subtitle": "Mira las agencias de renta y sus autos.",
+    "empty": "Todavía no hay agencias.",
+    "loadError": "No se pudieron cargar las agencias.",
+    "retry": "Reintentar"
+  },
+  "agency": {
+    "back": "Volver a agencias",
+    "details": "Datos de la agencia",
+    "phone": "Teléfono",
+    "email": "Correo",
+    "address": "Dirección",
+    "city": "Ciudad",
+    "hours": "Horario",
+    "cars": "Autos",
+    "carsEmpty": "Esta agencia no tiene autos disponibles.",
+    "carsError": "No se pudieron cargar los autos.",
+    "missing": "Esa agencia no está disponible.",
     "retry": "Reintentar"
   },
   "reservation": {

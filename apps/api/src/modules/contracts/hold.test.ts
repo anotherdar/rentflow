@@ -24,7 +24,7 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await insertUser(app, {
     email: 'client@rentflow.local',

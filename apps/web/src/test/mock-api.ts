@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { officeAgency } from './fixtures.js';
 
 export type FetchHandler = {
   method?: string;
@@ -18,6 +19,12 @@ export function installFetch(handlers: FetchHandler[]) {
       const handler = handlers.find(
         (item) => (item.method ?? 'GET') === method && item.match(url),
       );
+      if (!handler && method === 'GET' && url.includes('/agencies/me')) {
+        return new Response(JSON.stringify(officeAgency), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
       if (!handler) {
         return new Response(
           JSON.stringify({

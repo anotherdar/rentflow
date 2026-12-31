@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { users, type RentFlowDatabase } from '@rentflow/database';
-import { userRoles, type PublicUser, type UserRole } from '@rentflow/shared';
-import { eq, sql } from 'drizzle-orm';
+import {
+  reservations,
+  users,
+  type RentFlowDatabase,
+} from '@rentflow/database';
+import type { PublicUser, UserRole } from '@rentflow/shared';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import {
   AppError,
   isCheckViolation,
@@ -10,9 +14,12 @@ import {
 } from '../../errors.js';
 import { hashPassword } from '../../security/password.js';
 import { toPublicUser } from '../auth/service.js';
+import { assertStaffSlot } from '../billing/service.js';
 import { userHasHeldLicense, userHasOpenRental } from '../contracts/hold.js';
 import type { ObjectStore } from '../media/object-store.js';
 import { removeStoredImage } from '../media/storage.js';
+import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
+import type { Page } from '@rentflow/shared';
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -21,7 +28,7 @@ export type ManagedUserInput = {
   email: string;
   password: string;
   phone?: string | null;
-  role: UserRole;
+  role?: UserRole;
 };
 
 export type ManagedUserPatch = {
@@ -62,13 +69,6 @@ function cleanPhone(
   return phone;
 }
 
-function cleanRole(value: string): UserRole {
-  if (!userRoles.includes(value as UserRole)) {
-    throw new AppError(400, 'VALIDATION_ERROR', 'Role is invalid');
-  }
-  return value as UserRole;
-}
-
 function cleanPassword(value: string): string {
   if (value.length < 8 || value.length > 128) {
     throw new AppError(
@@ -98,14 +98,131 @@ function translateUserError(error: unknown): never {
   throw error;
 }
 
+export async function clientRentedFromAgency(
+  db: RentFlowDatabase,
+  userId: string,
+  agencyId: string,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: reservations.id })
+    .from(reservations)
+    .where(
+      and(eq(reservations.userId, userId), eq(reservations.agencyId, agencyId)),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+export async function listStaff(
+  db: RentFlowDatabase,
+  agencyId: string,
+  page?: PageBounds,
+): Promise<PublicUser[] | Page<PublicUser>> {
+  const where = and(
+    eq(users.agencyId, agencyId),
+    inArray(users.role, ['AGENCY', 'STAFF']),
+  );
+  if (!page) {
+    const rows = await db
+      .select()
+      .from(users)
+      .where(where)
+      .orderBy(desc(users.createdAt));
+    return rows.map(toPublicUser);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(users)
+    .where(where);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count users');
+  }
+  const rows = await db
+    .select()
+    .from(users)
+    .where(where)
+    .orderBy(desc(users.createdAt))
+    .limit(page.pageSize)
+    .offset((page.page - 1) * page.pageSize);
+  return pageResult(rows.map(toPublicUser), page, rowTotal(counted.total));
+}
+
+export async function listAgencyClients(
+  db: RentFlowDatabase,
+  agencyId: string,
+  page?: PageBounds,
+): Promise<PublicUser[] | Page<PublicUser>> {
+  const rented = db
+    .select({ userId: reservations.userId })
+    .from(reservations)
+    .where(eq(reservations.agencyId, agencyId));
+  const where = and(eq(users.role, 'CLIENT'), inArray(users.id, rented));
+  if (!page) {
+    const rows = await db
+      .select()
+      .from(users)
+      .where(where)
+      .orderBy(desc(users.createdAt));
+    return rows.map(toPublicUser);
+  }
+
+  const [counted] = await db
+    .select({ total: sql<number>`cast(count(*) as integer)` })
+    .from(users)
+    .where(where);
+  if (!counted) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count users');
+  }
+  const rows = await db
+    .select()
+    .from(users)
+    .where(where)
+    .orderBy(desc(users.createdAt))
+    .limit(page.pageSize)
+    .offset((page.page - 1) * page.pageSize);
+  return pageResult(rows.map(toPublicUser), page, rowTotal(counted.total));
+}
+
+export async function getOfficeUser(
+  db: RentFlowDatabase,
+  agencyId: string,
+  id: string,
+): Promise<PublicUser> {
+  const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
+  if (user.role === 'CLIENT') {
+    if (!(await clientRentedFromAgency(db, user.id, agencyId))) {
+      throw new AppError(404, 'NOT_FOUND', 'User not found');
+    }
+    return toPublicUser(user);
+  }
+  if (user.agencyId !== agencyId) {
+    throw new AppError(404, 'NOT_FOUND', 'User not found');
+  }
+  return toPublicUser(user);
+}
+
 export async function createManagedUser(
   db: RentFlowDatabase,
+  agencyId: string,
   input: ManagedUserInput,
 ): Promise<PublicUser> {
+  if (
+    input.role === 'CLIENT' ||
+    input.role === 'AGENCY' ||
+    input.role === 'OWNER'
+  ) {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'You do not have access to this resource',
+    );
+  }
+  await assertStaffSlot(db, agencyId);
   const fullName = cleanName(input.fullName);
   const email = cleanEmail(input.email);
   const password = cleanPassword(input.password);
-  const role = cleanRole(input.role);
   const phone = cleanPhone(input.phone) ?? null;
 
   try {
@@ -116,7 +233,8 @@ export async function createManagedUser(
         fullName,
         email,
         passwordHash: await hashPassword(password),
-        role,
+        role: 'STAFF',
+        agencyId,
         phone,
         createdAt: new Date().toISOString(),
       })
@@ -132,6 +250,7 @@ export async function createManagedUser(
 
 export async function updateManagedUser(
   db: RentFlowDatabase,
+  agencyId: string,
   id: string,
   patch: ManagedUserPatch,
 ): Promise<PublicUser> {
@@ -140,7 +259,23 @@ export async function updateManagedUser(
     .from(users)
     .where(eq(users.id, id))
     .limit(1);
-  if (!existing) throw new AppError(404, 'NOT_FOUND', 'User not found');
+  if (!existing || existing.agencyId !== agencyId || existing.role === 'CLIENT') {
+    throw new AppError(404, 'NOT_FOUND', 'User not found');
+  }
+  if (patch.role === 'CLIENT' || patch.role === 'AGENCY') {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'You do not have access to this resource',
+    );
+  }
+  if (existing.role === 'AGENCY' && patch.role === 'STAFF') {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'You do not have access to this resource',
+    );
+  }
 
   const fullName =
     patch.fullName === undefined
@@ -148,7 +283,6 @@ export async function updateManagedUser(
       : cleanName(patch.fullName);
   const email =
     patch.email === undefined ? existing.email : cleanEmail(patch.email);
-  const role = patch.role === undefined ? existing.role : cleanRole(patch.role);
   const phone =
     patch.phone === undefined
       ? existing.phone
@@ -159,9 +293,7 @@ export async function updateManagedUser(
       : await hashPassword(cleanPassword(patch.password));
   const documentUrl =
     patch.documentUrl === undefined ? existing.documentUrl : patch.documentUrl;
-  const revoke =
-    patch.password !== undefined ||
-    (patch.role !== undefined && patch.role !== existing.role);
+  const revoke = patch.password !== undefined;
 
   try {
     const [user] = await db
@@ -169,7 +301,6 @@ export async function updateManagedUser(
       .set({
         fullName,
         email,
-        role,
         phone,
         passwordHash,
         documentUrl,
@@ -227,6 +358,7 @@ export async function closeClientAccount(
 
 export async function deleteManagedUser(
   db: RentFlowDatabase,
+  agencyId: string,
   id: string,
   actorId: string,
 ): Promise<void> {
@@ -235,6 +367,22 @@ export async function deleteManagedUser(
       409,
       'CANNOT_DELETE_SELF',
       'You cannot delete your own account',
+    );
+  }
+
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  if (!existing || existing.agencyId !== agencyId || existing.role === 'CLIENT') {
+    throw new AppError(404, 'NOT_FOUND', 'User not found');
+  }
+  if (existing.role === 'AGENCY') {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'You do not have access to this resource',
     );
   }
 

@@ -3,11 +3,17 @@ import type { UserRole } from '@rentflow/shared';
 import { eq } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError } from '../errors.js';
+import { assertOfficeOpen } from '../modules/billing/service.js';
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
     payload: { sub: string; role: UserRole; tv: number };
-    user: { sub: string; role: UserRole; tv: number };
+    user: {
+      sub: string;
+      role: UserRole;
+      tv: number;
+      agencyId: string | null;
+    };
   }
 }
 
@@ -27,6 +33,8 @@ export async function authenticate(
       role: users.role,
       email: users.email,
       tokenVersion: users.tokenVersion,
+      agencyId: users.agencyId,
+      suspendedAt: users.suspendedAt,
     })
     .from(users)
     .where(eq(users.id, request.user.sub))
@@ -34,11 +42,17 @@ export async function authenticate(
   if (
     !user ||
     user.tokenVersion !== tokenVersion ||
-    user.email.endsWith('@rentflow.invalid')
+    user.email.endsWith('@rentflow.invalid') ||
+    user.suspendedAt
   ) {
     unauthorized();
   }
-  request.user = { sub: user.id, role: user.role, tv: user.tokenVersion };
+  request.user = {
+    sub: user.id,
+    role: user.role,
+    tv: user.tokenVersion,
+    agencyId: user.agencyId,
+  };
 }
 
 export async function authenticateOptional(
@@ -63,4 +77,71 @@ export function requireRoles(...roles: UserRole[]) {
       );
     }
   };
+}
+
+export function requireOffice(options?: { allowPastDue?: boolean }) {
+  return async function authorize(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> {
+    await authenticate(request, reply);
+    if (!isOfficeRequest(request)) {
+      throw new AppError(
+        403,
+        'FORBIDDEN',
+        'You do not have access to this resource',
+      );
+    }
+    if (!options?.allowPastDue && request.user.agencyId) {
+      await assertOfficeOpen(request.server.db, request.user.agencyId);
+    }
+  };
+}
+
+export async function assertOfficeRequestOpen(
+  request: FastifyRequest,
+): Promise<void> {
+  if (!isOfficeRequest(request) || !request.user.agencyId) return;
+  await assertOfficeOpen(request.server.db, request.user.agencyId);
+}
+
+export function isOfficeRequest(request: FastifyRequest): boolean {
+  return (
+    Boolean(request.user.agencyId) &&
+    (request.user.role === 'AGENCY' || request.user.role === 'STAFF')
+  );
+}
+
+export function isOwnerRequest(request: FastifyRequest): boolean {
+  return (
+    request.user.role === 'OWNER' ||
+    (request.user.role === 'STAFF' && request.user.agencyId === null)
+  );
+}
+
+export function requireOwner() {
+  return async function authorize(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<void> {
+    await authenticate(request, reply);
+    if (!isOwnerRequest(request)) {
+      throw new AppError(
+        403,
+        'FORBIDDEN',
+        'You do not have access to this resource',
+      );
+    }
+  };
+}
+
+export function officeAgencyId(request: FastifyRequest): string {
+  if (!request.user.agencyId) {
+    throw new AppError(
+      403,
+      'FORBIDDEN',
+      'You do not have access to this resource',
+    );
+  }
+  return request.user.agencyId;
 }

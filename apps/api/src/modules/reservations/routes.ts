@@ -1,6 +1,12 @@
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
-import { requireRoles } from '../../plugins/auth.js';
+import {
+  assertOfficeRequestOpen,
+  isOfficeRequest,
+  officeAgencyId,
+  requireOffice,
+  requireRoles,
+} from '../../plugins/auth.js';
 import { listBody, readPage } from '../../pagination.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
@@ -18,11 +24,17 @@ import {
   setReservationStatus,
 } from './service.js';
 
-function assertOwnerOrAdmin(
-  reservation: { userId: string },
-  user: { sub: string; role: string },
+function assertReservationAccess(
+  reservation: { userId: string; agencyId: string },
+  user: { sub: string; role: string; agencyId: string | null },
 ): void {
-  if (user.role !== 'ADMIN' && reservation.userId !== user.sub) {
+  if (user.role === 'CLIENT') {
+    if (reservation.userId !== user.sub) {
+      throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+    }
+    return;
+  }
+  if (user.agencyId !== reservation.agencyId) {
     throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
   }
 }
@@ -53,7 +65,7 @@ export function registerReservationRoutes(app: AppInstance): void {
   app.get(
     '/reservations',
     {
-      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      preHandler: requireRoles('CLIENT', 'AGENCY', 'STAFF'),
       schema: {
         tags: ['reservations'],
         security: [{ bearerAuth: [] }],
@@ -62,10 +74,17 @@ export function registerReservationRoutes(app: AppInstance): void {
       },
     },
     async (request) => {
-      const userId =
-        request.user.role === 'ADMIN' ? request.query.userId : request.user.sub;
+      if (isOfficeRequest(request)) {
+        await assertOfficeRequestOpen(request);
+        return listReservations(app.db, {
+          agencyId: officeAgencyId(request),
+          userId: request.query.userId,
+          status: request.query.status,
+          page: readPage(request.query),
+        });
+      }
       return listReservations(app.db, {
-        userId,
+        userId: request.user.sub,
         status: request.query.status,
         page: readPage(request.query),
       });
@@ -75,7 +94,7 @@ export function registerReservationRoutes(app: AppInstance): void {
   app.get(
     '/reservations/:id',
     {
-      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      preHandler: requireRoles('CLIENT', 'AGENCY', 'STAFF'),
       schema: {
         tags: ['reservations'],
         security: [{ bearerAuth: [] }],
@@ -87,7 +106,8 @@ export function registerReservationRoutes(app: AppInstance): void {
       const reservation = await getReservation(app.db, request.params.id);
       if (!reservation)
         throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
-      assertOwnerOrAdmin(reservation, request.user);
+      assertReservationAccess(reservation, request.user);
+      await assertOfficeRequestOpen(request);
       return reservation;
     },
   );
@@ -95,7 +115,7 @@ export function registerReservationRoutes(app: AppInstance): void {
   app.post(
     '/reservations/:id/approve',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['reservations'],
         security: [{ bearerAuth: [] }],
@@ -103,14 +123,19 @@ export function registerReservationRoutes(app: AppInstance): void {
         response: { 200: ReservationSchema },
       },
     },
-    async (request) =>
-      approveReservation(app.db, app.objectStore, request.params.id),
+    async (request) => {
+      const reservation = await getReservation(app.db, request.params.id);
+      if (!reservation)
+        throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+      assertReservationAccess(reservation, request.user);
+      return approveReservation(app.db, app.objectStore, request.params.id);
+    },
   );
 
   app.post(
     '/reservations/:id/reject',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['reservations'],
         security: [{ bearerAuth: [] }],
@@ -118,14 +143,19 @@ export function registerReservationRoutes(app: AppInstance): void {
         response: { 200: ReservationSchema },
       },
     },
-    async (request) =>
-      rejectReservation(app.db, app.objectStore, request.params.id),
+    async (request) => {
+      const reservation = await getReservation(app.db, request.params.id);
+      if (!reservation)
+        throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+      assertReservationAccess(reservation, request.user);
+      return rejectReservation(app.db, app.objectStore, request.params.id);
+    },
   );
 
   app.patch(
     '/reservations/:id/status',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['reservations'],
         security: [{ bearerAuth: [] }],
@@ -134,12 +164,17 @@ export function registerReservationRoutes(app: AppInstance): void {
         response: { 200: ReservationSchema },
       },
     },
-    async (request) =>
-      setReservationStatus(
+    async (request) => {
+      const reservation = await getReservation(app.db, request.params.id);
+      if (!reservation)
+        throw new AppError(404, 'NOT_FOUND', 'Reservation not found');
+      assertReservationAccess(reservation, request.user);
+      return setReservationStatus(
         app.db,
         app.objectStore,
         request.params.id,
         request.body.status,
-      ),
+      );
+    },
   );
 }

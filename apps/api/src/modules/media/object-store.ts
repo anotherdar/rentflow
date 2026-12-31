@@ -25,6 +25,7 @@ export const storageBuckets = [
   'contracts',
   'licenses',
   'signatures',
+  'agencies',
 ] as const;
 
 export function memoryObjectStore(): ObjectStore {

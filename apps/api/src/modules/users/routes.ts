@@ -1,19 +1,20 @@
-import { users, type RentFlowDatabase } from '@rentflow/database';
-import type { Page, PublicUser } from '@rentflow/shared';
+import { users } from '@rentflow/database';
 import { Type } from '@sinclair/typebox';
-import { desc, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import {
   listBody,
   pageQueryFields,
-  pageResult,
   readPage,
-  rowTotal,
-  type PageBounds,
 } from '../../pagination.js';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
 import { findStoredImage, removeStoredImage } from '../media/storage.js';
-import { authenticate, requireRoles } from '../../plugins/auth.js';
+import {
+  authenticate,
+  officeAgencyId,
+  requireOffice,
+  requireRoles,
+} from '../../plugins/auth.js';
 import {
   ChangePasswordBodySchema,
   ChangePasswordResponseSchema,
@@ -28,42 +29,16 @@ import {
 import { IdParamsSchema, PublicUserSchema } from '../../schemas.js';
 import { CreateUserBodySchema, UpdateUserBodySchema } from './schemas.js';
 import {
+  clientRentedFromAgency,
   closeClientAccount,
   createManagedUser,
   deleteManagedUser,
+  getOfficeUser,
+  listAgencyClients,
+  listStaff,
   updateManagedUser,
   type ManagedUserInput,
 } from './service.js';
-
-async function listUsers(
-  db: RentFlowDatabase,
-  page?: PageBounds,
-): Promise<PublicUser[] | Page<PublicUser>> {
-  if (!page) {
-    const rows = await db.select().from(users).orderBy(desc(users.createdAt));
-    return rows.map(toPublicUser);
-  }
-
-  const [counted] = await db
-    .select({ total: sql<number>`cast(count(*) as integer)` })
-    .from(users);
-  if (!counted) {
-    throw new AppError(500, 'INTERNAL_ERROR', 'Could not count users');
-  }
-  const rows = await db
-    .select()
-    .from(users)
-    .orderBy(desc(users.createdAt))
-    .limit(page.pageSize)
-    .offset((page.page - 1) * page.pageSize);
-  return pageResult(rows.map(toPublicUser), page, rowTotal(counted.total));
-}
-
-async function getUser(db: RentFlowDatabase, id: string): Promise<PublicUser> {
-  const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
-  return toPublicUser(user);
-}
 
 export function registerUserRoutes(app: AppInstance): void {
   app.get(
@@ -76,7 +51,15 @@ export function registerUserRoutes(app: AppInstance): void {
         response: { 200: PublicUserSchema },
       },
     },
-    async (request) => getUser(app.db, request.user.sub),
+    async (request) => {
+      const [user] = await app.db
+        .select()
+        .from(users)
+        .where(eq(users.id, request.user.sub))
+        .limit(1);
+      if (!user) throw new AppError(404, 'NOT_FOUND', 'User not found');
+      return toPublicUser(user);
+    },
   );
 
   app.patch(
@@ -148,9 +131,19 @@ export function registerUserRoutes(app: AppInstance): void {
         .from(users)
         .where(eq(users.id, request.params.id))
         .limit(1);
+      const office = request.user.role === 'AGENCY' || request.user.role === 'STAFF';
+      const allowedOffice =
+        office &&
+        request.user.agencyId !== null &&
+        user?.role === 'CLIENT' &&
+        (await clientRentedFromAgency(
+          app.db,
+          user.id,
+          request.user.agencyId,
+        ));
       if (
         !user?.documentUrl ||
-        (request.user.role !== 'ADMIN' && request.user.sub !== user.id)
+        (request.user.sub !== user.id && !allowedOffice)
       ) {
         throw new AppError(404, 'NOT_FOUND', 'Document not found');
       }
@@ -172,7 +165,7 @@ export function registerUserRoutes(app: AppInstance): void {
   app.get(
     '/users',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
@@ -182,13 +175,35 @@ export function registerUserRoutes(app: AppInstance): void {
         response: { 200: listBody(PublicUserSchema) },
       },
     },
-    async (request) => listUsers(app.db, readPage(request.query)),
+    async (request) =>
+      listStaff(app.db, officeAgencyId(request), readPage(request.query)),
+  );
+
+  app.get(
+    '/clients',
+    {
+      preHandler: requireOffice(),
+      schema: {
+        tags: ['users'],
+        security: [{ bearerAuth: [] }],
+        querystring: Type.Object(pageQueryFields, {
+          additionalProperties: false,
+        }),
+        response: { 200: listBody(PublicUserSchema) },
+      },
+    },
+    async (request) =>
+      listAgencyClients(
+        app.db,
+        officeAgencyId(request),
+        readPage(request.query),
+      ),
   );
 
   app.get(
     '/users/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
@@ -196,13 +211,14 @@ export function registerUserRoutes(app: AppInstance): void {
         response: { 200: PublicUserSchema },
       },
     },
-    async (request) => getUser(app.db, request.params.id),
+    async (request) =>
+      getOfficeUser(app.db, officeAgencyId(request), request.params.id),
   );
 
   app.post(
     '/users',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
@@ -213,6 +229,7 @@ export function registerUserRoutes(app: AppInstance): void {
     async (request, reply) => {
       const user = await createManagedUser(
         app.db,
+        officeAgencyId(request),
         request.body as ManagedUserInput,
       );
       return reply.code(201).send(user);
@@ -222,7 +239,7 @@ export function registerUserRoutes(app: AppInstance): void {
   app.patch(
     '/users/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
@@ -232,13 +249,18 @@ export function registerUserRoutes(app: AppInstance): void {
       },
     },
     async (request) =>
-      updateManagedUser(app.db, request.params.id, request.body),
+      updateManagedUser(
+        app.db,
+        officeAgencyId(request),
+        request.params.id,
+        request.body,
+      ),
   );
 
   app.delete(
     '/users/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['users'],
         security: [{ bearerAuth: [] }],
@@ -246,7 +268,12 @@ export function registerUserRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      await deleteManagedUser(app.db, request.params.id, request.user.sub);
+      await deleteManagedUser(
+        app.db,
+        officeAgencyId(request),
+        request.params.id,
+        request.user.sub,
+      );
       await removeStoredImage(app.objectStore, 'documents', request.params.id);
       return reply.code(204).send();
     },

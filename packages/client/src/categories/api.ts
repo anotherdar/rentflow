@@ -8,9 +8,10 @@ import type { CategorySave, CategoryWrite } from './interface.js';
 
 export function listActiveCategories(
   client: RentflowClient,
+  agencyId?: string,
 ): Promise<ActiveVehicleCategory[]> {
   return client.request<ActiveVehicleCategory[]>(
-    '/api/v1/vehicle-categories/active',
+    `/api/v1/vehicle-categories/active${queryString({ agencyId })}`,
   );
 }
 

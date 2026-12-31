@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
-import { admin } from '@/test/fixtures.js';
+import { admin, agency } from '@/test/fixtures.js';
 import { installFetch } from '@/test/mock-api.js';
 import { renderApp } from '@/test/render-app.js';
 
@@ -13,8 +13,9 @@ const settingsOffice = [
   },
   { match: (url: string) => url.includes('/vehicles'), body: [] },
   { match: (url: string) => url.includes('/reservations'), body: [] },
-  { match: (url: string) => url.endsWith('/users'), body: [admin] },
+  { match: (url: string) => url.endsWith('/clients'), body: [] },
   { match: (url: string) => url.endsWith('/contracts'), body: [] },
+  { match: (url: string) => url.endsWith('/agencies/me'), body: agency },
 ];
 
 it('renders terms with no token', async () => {

@@ -15,6 +15,9 @@ import type { VehicleCreate, VehicleWrite } from './interface.js';
 export type VehicleCatalogQuery = {
   q?: string;
   categoryId?: string;
+  category?: string;
+  agencyId?: string;
+  agencySlug?: string;
   page?: number;
   pageSize?: number;
 };
@@ -27,6 +30,9 @@ export function listVehicleCatalog(
     `/api/v1/vehicles/catalog${queryString({
       q: query.q,
       categoryId: query.categoryId,
+      category: query.category,
+      agencyId: query.agencyId,
+      agencySlug: query.agencySlug,
       page: query.page === undefined ? undefined : String(query.page),
       pageSize:
         query.pageSize === undefined ? undefined : String(query.pageSize),

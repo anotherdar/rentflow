@@ -5,7 +5,7 @@ export type UserCreate = {
   email: string;
   password: string;
   phone?: string | null;
-  role: UserRole;
+  role?: UserRole;
 };
 
 export type UserUpdate = {

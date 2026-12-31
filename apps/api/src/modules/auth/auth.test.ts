@@ -21,7 +21,7 @@ it('registers a client and never returns the password hash', async () => {
       password: 'password123',
       phone: '555-0100',
       privacyAccepted: true,
-      role: 'ADMIN',
+      role: 'AGENCY',
     },
   });
 
@@ -119,7 +119,7 @@ it('requires a JWT and rejects clients on admin routes', async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   const clientToken = await login(app, 'client@rentflow.local', 'password123');
   const adminToken = await login(app, 'admin@rentflow.local', 'password123');
@@ -146,7 +146,7 @@ it('requires a JWT and rejects clients on admin routes', async () => {
     headers: bearer(adminToken),
   });
   expect(usersResponse.statusCode).toBe(200);
-  expect(usersResponse.json()).toHaveLength(2);
+  expect(usersResponse.json()).toHaveLength(1);
   expect(usersResponse.body).not.toContain('passwordHash');
 });
 
@@ -154,7 +154,7 @@ it('updates the signed-in profile and password', async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
     fullName: 'Old Name',
   });
   const token = await login(app, 'admin@rentflow.local', 'password123');

@@ -8,6 +8,7 @@ import {
   insertUser,
   login,
   multipart,
+  testAgencyId,
   tinyPng,
   useTestApp,
 } from '../../test/helpers.js';
@@ -25,7 +26,7 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await insertUser(app, {
     email: 'client@rentflow.local',
@@ -230,9 +231,11 @@ it('pages contracts and keeps the owner and reservation filters', async () => {
   const firstReservation = randomUUID();
   const secondReservation = randomUUID();
   const otherReservation = randomUUID();
+  const agencyId = await testAgencyId(app);
   await app.db.insert(reservations).values([
     {
       id: firstReservation,
+      agencyId,
       userId: client.id,
       vehicleId: vehicle,
       startDate: '2031-01-01',
@@ -244,6 +247,7 @@ it('pages contracts and keeps the owner and reservation filters', async () => {
     },
     {
       id: secondReservation,
+      agencyId,
       userId: client.id,
       vehicleId: vehicle,
       startDate: '2031-02-01',
@@ -255,6 +259,7 @@ it('pages contracts and keeps the owner and reservation filters', async () => {
     },
     {
       id: otherReservation,
+      agencyId,
       userId: other.id,
       vehicleId: vehicle,
       startDate: '2031-03-01',
@@ -268,18 +273,21 @@ it('pages contracts and keeps the owner and reservation filters', async () => {
   await app.db.insert(contracts).values([
     {
       id: randomUUID(),
+      agencyId,
       reservationId: firstReservation,
       pdfUrl: '/api/v1/contracts/one/pdf',
       signedAt: '2031-01-04T00:00:00.000Z',
     },
     {
       id: randomUUID(),
+      agencyId,
       reservationId: secondReservation,
       pdfUrl: '/api/v1/contracts/two/pdf',
       signedAt: '2031-02-04T00:00:00.000Z',
     },
     {
       id: randomUUID(),
+      agencyId,
       reservationId: otherReservation,
       pdfUrl: '/api/v1/contracts/three/pdf',
       signedAt: '2031-03-04T00:00:00.000Z',

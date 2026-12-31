@@ -17,14 +17,15 @@ import type { CategorySave } from './interface.js';
 
 export const categoryKeys = {
   list: ['vehicle-categories'] as const,
-  active: ['vehicle-categories', 'active'] as const,
+  active: (agencyId?: string) =>
+    ['vehicle-categories', 'active', agencyId ?? 'ALL'] as const,
 };
 
-export function useActiveCategories() {
+export function useActiveCategories(agencyId?: string) {
   const client = useRentflowClient();
   return useQuery({
-    queryKey: categoryKeys.active,
-    queryFn: () => listActiveCategories(client),
+    queryKey: categoryKeys.active(agencyId),
+    queryFn: () => listActiveCategories(client, agencyId),
   });
 }
 

@@ -14,6 +14,7 @@ export type ContractPdfInput = {
   signedAt: string;
   signature: Uint8Array;
   signatureMime: 'image/png' | 'image/jpeg';
+  agencyName: string;
 };
 
 function pdfText(value: string): string {
@@ -39,7 +40,7 @@ export async function renderContractPdf(
     });
   };
 
-  draw('RentFlow rental contract', 740, 20, true);
+  draw(`${input.agencyName} rental contract`, 740, 20, true);
   draw(`Contract ${input.contractId}`, 700);
   draw(`Customer: ${input.customerName}`, 670);
   draw(`Email: ${input.customerEmail}`, 650);

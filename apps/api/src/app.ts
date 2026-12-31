@@ -9,6 +9,8 @@ import Fastify from 'fastify';
 import { loadConfig } from './config.js';
 import { AppError } from './errors.js';
 import './modules/media/compress.js';
+import { registerAgencyRoutes } from './modules/agencies/routes.js';
+import { registerDealRoutes } from './modules/deals/routes.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerContractRoutes } from './modules/contracts/routes.js';
 import {
@@ -17,6 +19,7 @@ import {
   supabaseObjectStore,
   type ObjectStore,
 } from './modules/media/object-store.js';
+import { registerOwnerRoutes } from './modules/owner/routes.js';
 import { registerRentalTermsRoutes } from './modules/rental-terms/routes.js';
 import { registerReservationRoutes } from './modules/reservations/routes.js';
 import { registerUserRoutes } from './modules/users/routes.js';
@@ -167,12 +170,18 @@ export async function buildApp(
         max: authRateLimitMax,
         timeWindow: rateLimitWindowMs,
       });
+      registerAgencyRoutes(instance, {
+        max: authRateLimitMax,
+        timeWindow: rateLimitWindowMs,
+      });
       registerUserRoutes(instance);
+      registerOwnerRoutes(instance);
       registerVehicleCategoryRoutes(instance);
       registerVehicleRoutes(instance);
       registerReservationRoutes(instance);
       registerContractRoutes(instance);
       registerRentalTermsRoutes(instance);
+      registerDealRoutes(instance);
     },
     { prefix: '/api/v1' },
   );

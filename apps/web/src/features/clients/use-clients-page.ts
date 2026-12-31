@@ -1,18 +1,14 @@
 import type { ContractSummary, PublicUser } from '@rentflow/shared';
-import { useContracts, useReservations, useUsers } from '@rentflow/client';
+import { useClients, useContracts, useReservations } from '@rentflow/client';
 import { useMemo, useState } from 'react';
 
 export function useClientsPage() {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<PublicUser | null>(null);
-  const users = useUsers();
+  const users = useClients();
   const reservations = useReservations();
   const contracts = useContracts();
 
-  const clients = useMemo(
-    () => (users.data ?? []).filter((user) => user.role === 'CLIENT'),
-    [users.data],
-  );
   const reservationById = useMemo(
     () => new Map((reservations.data ?? []).map((item) => [item.id, item])),
     [reservations.data],
@@ -38,7 +34,7 @@ export function useClientsPage() {
       );
     }
     const needle = search.trim().toLowerCase();
-    return clients
+    return (users.data ?? [])
       .filter((client) => {
         if (!needle) return true;
         return `${client.fullName} ${client.email} ${client.phone ?? ''}`
@@ -50,7 +46,7 @@ export function useClientsPage() {
         rentalCount: rentalCountByClient.get(client.id) ?? 0,
         verified: latestContract.has(client.id),
       }));
-  }, [clients, latestContract, reservations.data, search]);
+  }, [latestContract, reservations.data, search, users.data]);
   const history = useMemo(
     () =>
       (reservations.data ?? []).filter(

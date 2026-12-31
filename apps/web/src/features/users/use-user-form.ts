@@ -23,7 +23,6 @@ export function useUserForm(
     resolver: zodResolver(userFormSchema),
     defaultValues: toFormValues(user),
   });
-  const role = form.watch('role');
   const createUser = useCreateUser({
     onSuccess: () => {
       notify.success(i18n.t('toast.userCreated'));
@@ -62,7 +61,7 @@ export function useUserForm(
         fullName: body.fullName,
         email: body.email,
         phone: body.phone,
-        role: body.role,
+        role: 'STAFF',
         password: body.password ?? '',
       },
     });
@@ -79,7 +78,6 @@ export function useUserForm(
 
   return {
     form,
-    role,
     save,
     showPassword,
     toggleShowPassword,

@@ -3,7 +3,12 @@ import { listBody, pageQueryFields, readPage } from '../../pagination.js';
 import type { FastifyRequest } from 'fastify';
 import type { AppInstance } from '../../types.js';
 import { AppError } from '../../errors.js';
-import { requireRoles } from '../../plugins/auth.js';
+import {
+  assertOfficeRequestOpen,
+  isOfficeRequest,
+  officeAgencyId,
+  requireRoles,
+} from '../../plugins/auth.js';
 import { ContractSummarySchema, IdParamsSchema } from '../../schemas.js';
 import { readContractLicense } from './hold.js';
 import { readContractPdf } from './storage.js';
@@ -79,7 +84,7 @@ export function registerContractRoutes(app: AppInstance): void {
   app.get(
     '/contracts',
     {
-      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      preHandler: requireRoles('CLIENT', 'AGENCY', 'STAFF'),
       schema: {
         tags: ['contracts'],
         security: [{ bearerAuth: [] }],
@@ -88,10 +93,16 @@ export function registerContractRoutes(app: AppInstance): void {
       },
     },
     async (request) => {
-      const userId =
-        request.user.role === 'ADMIN' ? undefined : request.user.sub;
+      if (isOfficeRequest(request)) {
+        await assertOfficeRequestOpen(request);
+        return listContracts(app.db, {
+          agencyId: officeAgencyId(request),
+          reservationId: request.query.reservationId,
+          page: readPage(request.query),
+        });
+      }
       return listContracts(app.db, {
-        userId,
+        userId: request.user.sub,
         reservationId: request.query.reservationId,
         page: readPage(request.query),
       });
@@ -101,7 +112,7 @@ export function registerContractRoutes(app: AppInstance): void {
   app.get(
     '/contracts/:id',
     {
-      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      preHandler: requireRoles('CLIENT', 'AGENCY', 'STAFF'),
       schema: {
         tags: ['contracts'],
         security: [{ bearerAuth: [] }],
@@ -113,10 +124,14 @@ export function registerContractRoutes(app: AppInstance): void {
       const contract = await getContract(app.db, request.params.id);
       if (
         !contract ||
-        (request.user.role !== 'ADMIN' && contract.userId !== request.user.sub)
+        ((request.user.role === 'CLIENT' &&
+          contract.userId !== request.user.sub) ||
+          (request.user.role !== 'CLIENT' &&
+            contract.agencyId !== request.user.agencyId))
       ) {
         throw new AppError(404, 'NOT_FOUND', 'Contract not found');
       }
+      await assertOfficeRequestOpen(request);
 
       return {
         id: contract.id,
@@ -130,7 +145,7 @@ export function registerContractRoutes(app: AppInstance): void {
   app.get(
     '/contracts/:id/license',
     {
-      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      preHandler: requireRoles('CLIENT', 'AGENCY', 'STAFF'),
       schema: {
         tags: ['contracts'],
         security: [{ bearerAuth: [] }],
@@ -141,10 +156,14 @@ export function registerContractRoutes(app: AppInstance): void {
       const contract = await getContract(app.db, request.params.id);
       if (
         !contract ||
-        (request.user.role !== 'ADMIN' && contract.userId !== request.user.sub)
+        ((request.user.role === 'CLIENT' &&
+          contract.userId !== request.user.sub) ||
+          (request.user.role !== 'CLIENT' &&
+            contract.agencyId !== request.user.agencyId))
       ) {
         throw new AppError(404, 'NOT_FOUND', 'Contract not found');
       }
+      await assertOfficeRequestOpen(request);
 
       const license = await readContractLicense(app.objectStore, contract.id);
       if (!license) throw new AppError(404, 'NOT_FOUND', 'License not found');
@@ -159,7 +178,7 @@ export function registerContractRoutes(app: AppInstance): void {
   app.get(
     '/contracts/:id/pdf',
     {
-      preHandler: requireRoles('CLIENT', 'ADMIN'),
+      preHandler: requireRoles('CLIENT', 'AGENCY', 'STAFF'),
       schema: {
         tags: ['contracts'],
         security: [{ bearerAuth: [] }],
@@ -170,10 +189,14 @@ export function registerContractRoutes(app: AppInstance): void {
       const contract = await getContract(app.db, request.params.id);
       if (
         !contract ||
-        (request.user.role !== 'ADMIN' && contract.userId !== request.user.sub)
+        ((request.user.role === 'CLIENT' &&
+          contract.userId !== request.user.sub) ||
+          (request.user.role !== 'CLIENT' &&
+            contract.agencyId !== request.user.agencyId))
       ) {
         throw new AppError(404, 'NOT_FOUND', 'Contract not found');
       }
+      await assertOfficeRequestOpen(request);
 
       const pdf = await readContractPdf(app.objectStore, contract.id);
       if (!pdf) throw new AppError(404, 'NOT_FOUND', 'Contract not found');

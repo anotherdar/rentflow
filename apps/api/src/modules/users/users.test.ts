@@ -3,9 +3,11 @@ import { reservations, users, vehicles } from '@rentflow/database';
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
+  grantFleet,
   insertCategory,
   insertUser,
   login,
+  testAgencyId,
   useTestApp,
 } from '../../test/helpers.js';
 import { hashPassword } from '../../security/password.js';
@@ -20,9 +22,10 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   adminToken = await login(app, 'admin@rentflow.local', 'password123');
+  await grantFleet(app, await testAgencyId(app));
 });
 
 it('lets an admin create, update, and delete a user', async () => {
@@ -35,7 +38,7 @@ it('lets an admin create, update, and delete a user', async () => {
       email: 'alex@rentflow.local',
       password: 'temporary1',
       phone: '4155550194',
-      role: 'CLIENT',
+      role: 'STAFF',
     },
   });
 
@@ -44,7 +47,7 @@ it('lets an admin create, update, and delete a user', async () => {
   expect(user).toMatchObject({
     fullName: 'Alex Mercer',
     email: 'alex@rentflow.local',
-    role: 'CLIENT',
+    role: 'STAFF',
     phone: '4155550194',
     documentUrl: null,
   });
@@ -62,14 +65,13 @@ it('lets an admin create, update, and delete a user', async () => {
     headers: bearer(adminToken),
     payload: {
       fullName: 'Alex M.',
-      role: 'ADMIN',
       phone: null,
     },
   });
   expect(updated.statusCode).toBe(200);
   expect(updated.json()).toMatchObject({
     fullName: 'Alex M.',
-    role: 'ADMIN',
+    role: 'STAFF',
     phone: null,
   });
 
@@ -111,7 +113,7 @@ it('rejects a duplicate email and a client creating users', async () => {
       fullName: 'Other',
       email: 'other@rentflow.local',
       password: 'temporary1',
-      role: 'CLIENT',
+      role: 'STAFF',
     },
   });
   expect(forbidden.statusCode).toBe(403);
@@ -124,7 +126,7 @@ it('rejects a duplicate email and a client creating users', async () => {
       fullName: 'Taken',
       email: 'taken@rentflow.local',
       password: 'temporary1',
-      role: 'CLIENT',
+      role: 'STAFF',
     },
   });
   expect(duplicate.statusCode).toBe(409);
@@ -151,8 +153,10 @@ it('blocks deleting the signed-in admin or a user with reservations', async () =
     role: 'CLIENT',
   });
   const vehicleId = randomUUID();
+  const agencyId = await testAgencyId(app);
   await app.db.insert(vehicles).values({
     id: vehicleId,
+    agencyId,
     licensePlate: 'USR001',
     brand: 'Test',
     model: 'Car',
@@ -164,6 +168,7 @@ it('blocks deleting the signed-in admin or a user with reservations', async () =
   });
   await app.db.insert(reservations).values({
     id: randomUUID(),
+    agencyId,
     userId: client.id,
     vehicleId,
     startDate: '2026-12-01',
@@ -178,19 +183,20 @@ it('blocks deleting the signed-in admin or a user with reservations', async () =
     url: `/api/v1/users/${client.id}`,
     headers: bearer(adminToken),
   });
-  expect(blocked.statusCode).toBe(409);
-  expect(blocked.json().error.code).toBe('USER_IN_USE');
+  expect(blocked.statusCode).toBe(404);
 });
 
 it('pages users only when page or pageSize is sent', async () => {
   const passwordHash = await hashPassword('password123');
+  const agencyId = await testAgencyId(app);
   await app.db.insert(users).values([
     {
       id: randomUUID(),
       fullName: 'Older',
       email: 'older@rentflow.local',
       passwordHash,
-      role: 'CLIENT',
+      role: 'STAFF',
+      agencyId,
       phone: null,
       createdAt: '2020-01-01T00:00:00.000Z',
     },
@@ -199,7 +205,8 @@ it('pages users only when page or pageSize is sent', async () => {
       fullName: 'Newer',
       email: 'newer@rentflow.local',
       passwordHash,
-      role: 'CLIENT',
+      role: 'STAFF',
+      agencyId,
       phone: null,
       createdAt: '2020-06-01T00:00:00.000Z',
     },

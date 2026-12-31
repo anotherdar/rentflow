@@ -15,7 +15,12 @@ import type { RouterHistory } from '@tanstack/react-router';
 import { SessionFrame } from '@/components/session-frame.js';
 import { AppToaster } from '@/components/toaster.js';
 import { LoginPage } from '@/features/auth/login-page.js';
+import { RegisterPage } from '@/features/auth/register-page.js';
 import { LegalPage } from '@/features/legal/legal-page.js';
+import { PublicPlansPage } from '@/features/plans/public-plans-page.js';
+import { AgencyPlanPage } from '@/features/plans/agency-plan-page.js';
+import { DealsPage } from '@/features/deals/deals-page.js';
+import { CampaignsPage } from '@/features/campaigns/campaigns-page.js';
 import { ClientsPage } from '@/features/clients/clients-page.js';
 import { ContractsPage } from '@/features/contracts/contracts-page.js';
 import { DashboardPage } from '@/features/dashboard/dashboard-page.js';
@@ -26,6 +31,11 @@ import { CategoriesPage } from '@/features/categories/categories-page.js';
 import { ErrorRecoveryPage } from '@/features/error-recovery/error-recovery-page.js';
 import { NotFoundPage } from '@/features/not-found/not-found-page.js';
 import { VehiclesPage } from '@/features/vehicles/vehicles-page.js';
+import { OwnerDashboardPage } from '@/features/owner/owner-dashboard-page.js';
+import { OwnerAgenciesPage } from '@/features/owner/owner-agencies-page.js';
+import { OwnerAgencyPage } from '@/features/owner/owner-agency-page.js';
+import { OwnerUsersPage } from '@/features/owner/owner-users-page.js';
+import { OwnerUserPage } from '@/features/owner/owner-user-page.js';
 import { clearSession, getAccessToken } from '@/lib/session.js';
 
 function Root() {
@@ -89,6 +99,11 @@ export function createAppRouter(history?: RouterHistory) {
     },
     component: LoginPage,
   });
+  const registerRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/register',
+    component: RegisterPage,
+  });
   const termsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/terms',
@@ -100,6 +115,11 @@ export function createAppRouter(history?: RouterHistory) {
     path: '/privacy',
     validateSearch: legalSearch,
     component: PrivacyRoute,
+  });
+  const plansRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/plans',
+    component: PublicPlansPage,
   });
   const authenticatedRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -149,6 +169,46 @@ export function createAppRouter(history?: RouterHistory) {
     path: '/profile',
     component: ProfilePage,
   });
+  const planRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/plan',
+    component: AgencyPlanPage,
+  });
+  const dealsRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/deals',
+    component: DealsPage,
+  });
+  const campaignsRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/campaigns',
+    component: CampaignsPage,
+  });
+  const ownerRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/owner',
+    component: OwnerDashboardPage,
+  });
+  const ownerAgenciesRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/owner/agencies',
+    component: OwnerAgenciesPage,
+  });
+  const ownerAgencyRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/owner/agencies/$id',
+    component: OwnerAgencyPage,
+  });
+  const ownerUsersRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/owner/users',
+    component: OwnerUsersPage,
+  });
+  const ownerUserRoute = createRoute({
+    getParentRoute: () => authenticatedRoute,
+    path: '/owner/users/$id',
+    component: OwnerUserPage,
+  });
 
   function TermsRoute() {
     const search = termsRoute.useSearch();
@@ -163,8 +223,10 @@ export function createAppRouter(history?: RouterHistory) {
   const routeTree = rootRoute.addChildren([
     indexRoute,
     loginRoute,
+    registerRoute,
     termsRoute,
     privacyRoute,
+    plansRoute,
     authenticatedRoute.addChildren([
       dashboardRoute,
       vehiclesRoute,
@@ -173,7 +235,15 @@ export function createAppRouter(history?: RouterHistory) {
       contractsRoute,
       clientsRoute,
       usersRoute,
+      dealsRoute,
+      campaignsRoute,
+      planRoute,
       profileRoute,
+      ownerRoute,
+      ownerAgenciesRoute,
+      ownerAgencyRoute,
+      ownerUsersRoute,
+      ownerUserRoute,
     ]),
   ]);
 

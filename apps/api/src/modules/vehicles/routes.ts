@@ -13,7 +13,11 @@ import {
   removeStoredImage,
   writeStoredImage,
 } from '../media/storage.js';
-import { authenticateOptional, requireRoles } from '../../plugins/auth.js';
+import {
+  authenticateOptional,
+  officeAgencyId,
+  requireOffice,
+} from '../../plugins/auth.js';
 import { listBody, readPage } from '../../pagination.js';
 import { IdParamsSchema } from '../../schemas.js';
 import {
@@ -29,6 +33,7 @@ import {
   createVehicle,
   deleteVehicle,
   getVehicle,
+  getVehicleAgency,
   listVehicleCatalog,
   listVehicles,
   updateVehicle,
@@ -104,7 +109,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
   app.get(
     '/vehicles',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicles'],
         security: [{ bearerAuth: [] }],
@@ -113,7 +118,12 @@ export function registerVehicleRoutes(app: AppInstance): void {
       },
     },
     async (request) =>
-      listVehicles(app.db, request.query.status, readPage(request.query)),
+      listVehicles(
+        app.db,
+        officeAgencyId(request),
+        request.query.status,
+        readPage(request.query),
+      ),
   );
 
   app.get(
@@ -143,13 +153,23 @@ export function registerVehicleRoutes(app: AppInstance): void {
     async (request) => {
       const vehicle = await getVehicle(app.db, request.params.id);
       if (!request.headers.authorization) {
+        const agency = await getVehicleAgency(app.db, vehicle.id);
         return {
           id: vehicle.id,
           brand: vehicle.brand,
           model: vehicle.model,
           year: vehicle.year,
           imageUrl: vehicle.imageUrl,
+          agencyId: agency.agencyId,
+          agencySlug: agency.agencySlug,
+          agencyName: agency.agencyName,
         };
+      }
+      if (
+        request.user.agencyId &&
+        request.user.agencyId !== vehicle.agencyId
+      ) {
+        throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
       }
       return vehicle;
     },
@@ -158,7 +178,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
   app.post(
     '/vehicles',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicles'],
         security: [{ bearerAuth: [] }],
@@ -168,9 +188,10 @@ export function registerVehicleRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
+      const agencyId = officeAgencyId(request);
       if (request.isMultipart()) {
         const form = await readVehicleForm(request);
-        const created = await createVehicle(app.db, {
+        const created = await createVehicle(app.db, agencyId, {
           ...form,
           imageUrl: form.image ? null : form.imageUrl,
         });
@@ -184,7 +205,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
             form.image,
           );
         } catch (error) {
-          await deleteVehicle(app.db, created.id);
+          await deleteVehicle(app.db, agencyId, created.id);
           await removeStoredImage(app.objectStore, 'vehicles', created.id);
           throw error;
         }
@@ -192,6 +213,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
         const vehicle = await updateVehicle(
           app.db,
           app.objectStore,
+          agencyId,
           created.id,
           {
             imageUrl: storedVehicleImageUrl(created.id),
@@ -202,6 +224,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
 
       const vehicle = await createVehicle(
         app.db,
+        agencyId,
         readVehicleJson(request.body),
       );
       return reply.code(201).send(vehicle);
@@ -234,7 +257,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
   app.patch(
     '/vehicles/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicles'],
         security: [{ bearerAuth: [] }],
@@ -245,6 +268,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
       },
     },
     async (request) => {
+      const agencyId = officeAgencyId(request);
       if (!request.isMultipart()) {
         if (!Value.Check(UpdateVehicleBodySchema, request.body)) {
           throw new AppError(
@@ -256,13 +280,14 @@ export function registerVehicleRoutes(app: AppInstance): void {
         return updateVehicle(
           app.db,
           app.objectStore,
+          agencyId,
           request.params.id,
           request.body,
         );
       }
 
       const form = await readVehicleForm(request);
-      await getVehicle(app.db, request.params.id);
+      await getVehicle(app.db, request.params.id, agencyId);
       if (form.image) {
         await writeStoredImage(
           app.objectStore,
@@ -272,26 +297,32 @@ export function registerVehicleRoutes(app: AppInstance): void {
         );
       }
 
-      return updateVehicle(app.db, app.objectStore, request.params.id, {
-        licensePlate: form.licensePlate,
-        brand: form.brand,
-        model: form.model,
-        year: form.year,
-        dailyRate: form.dailyRate,
-        currency: form.currency,
-        status: form.status,
-        categoryId: form.categoryId,
-        imageUrl: form.image
-          ? storedVehicleImageUrl(request.params.id)
-          : form.imageUrl,
-      });
+      return updateVehicle(
+        app.db,
+        app.objectStore,
+        agencyId,
+        request.params.id,
+        {
+          licensePlate: form.licensePlate,
+          brand: form.brand,
+          model: form.model,
+          year: form.year,
+          dailyRate: form.dailyRate,
+          currency: form.currency,
+          status: form.status,
+          categoryId: form.categoryId,
+          imageUrl: form.image
+            ? storedVehicleImageUrl(request.params.id)
+            : form.imageUrl,
+        },
+      );
     },
   );
 
   app.delete(
     '/vehicles/:id',
     {
-      preHandler: requireRoles('ADMIN'),
+      preHandler: requireOffice(),
       schema: {
         tags: ['vehicles'],
         security: [{ bearerAuth: [] }],
@@ -299,7 +330,7 @@ export function registerVehicleRoutes(app: AppInstance): void {
       },
     },
     async (request, reply) => {
-      await deleteVehicle(app.db, request.params.id);
+      await deleteVehicle(app.db, officeAgencyId(request), request.params.id);
       await removeStoredImage(app.objectStore, 'vehicles', request.params.id);
       return reply.code(204).send();
     },

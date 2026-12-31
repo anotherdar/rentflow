@@ -7,6 +7,7 @@ const base: Omit<
   'status' | 'currency' | 'totalCost' | 'createdAt'
 > = {
   id: 'r1',
+  agencyId: 'agency-1',
   userId: 'u1',
   vehicleId: 'v1',
   startDate: '2026-03-01',

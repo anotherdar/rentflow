@@ -9,7 +9,7 @@ const office = [
   { match: (url: string) => url.endsWith('/users/me'), body: admin },
   { match: (url: string) => url.includes('/vehicles'), body: [] },
   { match: (url: string) => url.includes('/reservations'), body: [] },
-  { match: (url: string) => url.endsWith('/users'), body: [admin] },
+  { match: (url: string) => url.endsWith('/clients'), body: [] },
   { match: (url: string) => url.endsWith('/contracts'), body: [] },
 ];
 
@@ -32,7 +32,7 @@ it('shows sign in when the route is missing and nobody is signed in', async () =
   ).toBeInTheDocument();
 });
 
-it('keeps the shell and returns to the dashboard when an admin is signed in', async () => {
+it('keeps the shell and returns to the dashboard when office staff are signed in', async () => {
   installFetch(office);
   renderApp('/missing-page', 'admin-token');
 

@@ -5,7 +5,7 @@ import {
   useRejectReservation,
   useReservations,
   useSetReservationStatus,
-  useUsers,
+  useClients,
 } from '@rentflow/client';
 import { useMemo, useState } from 'react';
 import { notify } from '@/components/toaster.js';
@@ -23,10 +23,10 @@ export function useReservationsPage() {
     status === 'ALL' ? undefined : { status },
   );
   const contracts = useContracts();
-  const users = useUsers();
+  const clients = useClients();
   const names = useMemo(
-    () => new Map((users.data ?? []).map((user) => [user.id, user])),
-    [users.data],
+    () => new Map((clients.data ?? []).map((user) => [user.id, user])),
+    [clients.data],
   );
   const signedReservationIds = useMemo(
     () => new Set((contracts.data ?? []).map((row) => row.reservationId)),
@@ -71,12 +71,12 @@ export function useReservationsPage() {
       }),
   });
 
-  const error = reservations.error ?? users.error ?? contracts.error;
+  const error = reservations.error ?? clients.error ?? contracts.error;
   const rows = reservations.data ?? [];
 
   function refetch() {
     void reservations.refetch();
-    void users.refetch();
+    void clients.refetch();
     void contracts.refetch();
   }
 
@@ -133,7 +133,7 @@ export function useReservationsPage() {
     names,
     signedReservationIds,
     reservations,
-    users,
+    clients,
     contracts,
     approve,
     reject,

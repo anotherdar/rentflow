@@ -11,7 +11,7 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await insertUser(app, {
     email: 'client@rentflow.local',
@@ -156,7 +156,17 @@ it('lists active categories without a token', async () => {
     url: '/api/v1/vehicle-categories/active',
   });
   expect(listed.statusCode).toBe(200);
-  expect(listed.json()).toEqual([{ id: active.json().id, name: 'SUV' }]);
+  expect(listed.json()).toEqual([{ id: 'SUV', name: 'SUV' }]);
+  const me = await app.inject({
+    method: 'GET',
+    url: '/api/v1/users/me',
+    headers: bearer(adminToken),
+  });
+  const scoped = await app.inject({
+    method: 'GET',
+    url: `/api/v1/vehicle-categories/active?agencyId=${me.json().agencyId}`,
+  });
+  expect(scoped.json()).toEqual([{ id: active.json().id, name: 'SUV' }]);
 });
 
 it('pages categories only when page or pageSize is sent', async () => {

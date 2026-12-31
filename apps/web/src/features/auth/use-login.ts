@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { zMsg } from '@/i18n/message.js';
 import { errorMessage } from '@/lib/error-message.js';
+import { homePath } from '@/lib/home-path.js';
 import { getAccessToken, setAccessToken } from '@/lib/session.js';
 
 const loginSchema = z.object({
@@ -41,14 +42,16 @@ export function useLogin() {
 
   useEffect(() => {
     if (me.data) {
-      void navigate({ to: '/dashboard' });
+      void navigate({ to: homePath(me.data.role, me.data.agencyId) });
     }
   }, [me.data, navigate]);
 
   const login = useLoginMutation({
     onSuccess: async (result) => {
       setAccessToken(result.accessToken);
-      await navigate({ to: '/dashboard' });
+      await navigate({
+        to: homePath(result.user.role, result.user.agencyId),
+      });
     },
     onError: (error) => setFormError(errorMessage(error)),
   });

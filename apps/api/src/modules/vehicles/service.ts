@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  agencies,
   vehicleCategories,
   vehicles,
   type RentFlowDatabase,
@@ -12,6 +13,7 @@ import {
   type Vehicle,
   type VehicleCatalogItem,
   type VehicleStatus,
+  utcToday,
 } from '@rentflow/shared';
 import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
@@ -21,6 +23,11 @@ import {
   isForeignKeyViolation,
   isUniqueViolation,
 } from '../../errors.js';
+import {
+  assertVehicleSlot,
+  dealFields,
+  openDealForVehicle,
+} from '../billing/service.js';
 import { releaseHeldLicenses } from '../contracts/hold.js';
 import type { ObjectStore } from '../media/object-store.js';
 
@@ -39,6 +46,7 @@ type VehicleInput = {
 function toVehicle(vehicle: typeof vehicles.$inferSelect): Vehicle {
   return {
     id: vehicle.id,
+    agencyId: vehicle.agencyId,
     licensePlate: vehicle.licensePlate,
     brand: vehicle.brand,
     model: vehicle.model,
@@ -73,6 +81,7 @@ function normalizePlate(licensePlate: string): string {
 
 async function assertAssignableCategory(
   db: RentFlowDatabase,
+  agencyId: string,
   categoryId: string,
   currentId?: string,
 ): Promise<void> {
@@ -81,7 +90,7 @@ async function assertAssignableCategory(
     .from(vehicleCategories)
     .where(eq(vehicleCategories.id, categoryId))
     .limit(1);
-  if (!category) {
+  if (!category || category.agencyId !== agencyId) {
     throw new AppError(400, 'VALIDATION_ERROR', 'Category not found');
   }
   if (category.status !== 'ACTIVE' && categoryId !== currentId) {
@@ -113,10 +122,13 @@ function translateVehicleError(error: unknown): never {
 
 export async function listVehicles(
   db: RentFlowDatabase,
+  agencyId: string,
   status?: VehicleStatus,
   page?: PageBounds,
 ): Promise<Vehicle[] | Page<Vehicle>> {
-  const where = status ? eq(vehicles.status, status) : undefined;
+  const where = status
+    ? and(eq(vehicles.agencyId, agencyId), eq(vehicles.status, status))
+    : eq(vehicles.agencyId, agencyId);
   if (!page) {
     const rows = await db
       .select()
@@ -158,6 +170,9 @@ export async function listVehicleCatalog(
   input: {
     q?: string;
     categoryId?: string;
+    category?: string;
+    agencyId?: string;
+    agencySlug?: string;
     page?: string;
     pageSize?: string;
   },
@@ -165,9 +180,21 @@ export async function listVehicleCatalog(
   const page = input.page ? Number(input.page) : defaultPage;
   const pageSize = input.pageSize ? Number(input.pageSize) : defaultPageSize;
   const needle = input.q?.trim() ?? '';
-  const filters = [eq(vehicles.status, 'AVAILABLE')];
+  const filters = [
+    eq(vehicles.status, 'AVAILABLE'),
+    eq(agencies.status, 'ACTIVE'),
+  ];
   if (input.categoryId) {
     filters.push(eq(vehicles.categoryId, input.categoryId));
+  }
+  if (input.category?.trim()) {
+    filters.push(sql`lower(${vehicleCategories.name}) = ${input.category.trim().toLowerCase()}`);
+  }
+  if (input.agencyId) {
+    filters.push(eq(vehicles.agencyId, input.agencyId));
+  }
+  if (input.agencySlug) {
+    filters.push(eq(agencies.slug, input.agencySlug));
   }
   if (needle) {
     const pattern = containsPattern(needle);
@@ -190,6 +217,7 @@ export async function listVehicleCatalog(
     .select({ value: sql<number>`cast(count(*) as integer)` })
     .from(vehicles)
     .innerJoin(vehicleCategories, eq(vehicles.categoryId, vehicleCategories.id))
+    .innerJoin(agencies, eq(vehicles.agencyId, agencies.id))
     .where(where);
   if (!counted) {
     throw new AppError(500, 'INTERNAL_ERROR', 'Could not count vehicles');
@@ -199,19 +227,48 @@ export async function listVehicleCatalog(
     .select({
       vehicle: vehicles,
       categoryName: vehicleCategories.name,
+      agencySlug: agencies.slug,
+      agencyName: agencies.name,
+      agencyLogoUrl: agencies.logoUrl,
     })
     .from(vehicles)
     .innerJoin(vehicleCategories, eq(vehicles.categoryId, vehicleCategories.id))
+    .innerJoin(agencies, eq(vehicles.agencyId, agencies.id))
     .where(where)
-    .orderBy(desc(vehicles.createdAt), desc(vehicles.id))
+    .orderBy(
+      sql`CASE WHEN EXISTS (
+        SELECT 1 FROM vehicle_boosts b
+        WHERE b.vehicle_id = ${vehicles.id}
+          AND b.starts_at <= ${utcToday()}
+          AND b.ends_at >= ${utcToday()}
+      ) THEN 0 ELSE 1 END`,
+      sql`CASE WHEN EXISTS (
+        SELECT 1 FROM agency_campaigns c
+        WHERE c.agency_id = ${vehicles.agencyId}
+          AND c.starts_at <= ${utcToday()}
+          AND c.ends_at >= ${utcToday()}
+      ) THEN 0 ELSE 1 END`,
+      desc(vehicles.createdAt),
+      desc(vehicles.id),
+    )
     .limit(pageSize)
     .offset((page - 1) * pageSize);
 
-  return {
-    items: rows.map((row) => ({
+  const items = [];
+  for (const row of rows) {
+    const deal = await openDealForVehicle(db, row.vehicle.id);
+    items.push({
       ...toVehicle(row.vehicle),
+      ...dealFields(row.vehicle.dailyRate, deal),
       categoryName: row.categoryName,
-    })),
+      agencySlug: row.agencySlug,
+      agencyName: row.agencyName,
+      agencyLogoUrl: row.agencyLogoUrl,
+    });
+  }
+
+  return {
+    items,
     page,
     pageSize,
     total: integerCount(counted.value),
@@ -221,18 +278,44 @@ export async function listVehicleCatalog(
 export async function getVehicle(
   db: RentFlowDatabase,
   id: string,
+  agencyId?: string,
 ): Promise<Vehicle> {
   const [vehicle] = await db
     .select()
     .from(vehicles)
     .where(eq(vehicles.id, id))
     .limit(1);
-  if (!vehicle) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
-  return toVehicle(vehicle);
+  if (!vehicle || (agencyId !== undefined && vehicle.agencyId !== agencyId)) {
+    throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
+  }
+  const deal = await openDealForVehicle(db, vehicle.id);
+  return {
+    ...toVehicle(vehicle),
+    ...dealFields(vehicle.dailyRate, deal),
+  };
+}
+
+export async function getVehicleAgency(
+  db: RentFlowDatabase,
+  vehicleId: string,
+): Promise<{ agencyId: string; agencySlug: string; agencyName: string }> {
+  const [row] = await db
+    .select({
+      agencyId: agencies.id,
+      agencySlug: agencies.slug,
+      agencyName: agencies.name,
+    })
+    .from(vehicles)
+    .innerJoin(agencies, eq(vehicles.agencyId, agencies.id))
+    .where(eq(vehicles.id, vehicleId))
+    .limit(1);
+  if (!row) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
+  return row;
 }
 
 export async function createVehicle(
   db: RentFlowDatabase,
+  agencyId: string,
   input: VehicleInput,
 ): Promise<Vehicle> {
   if (!input.categoryId) {
@@ -241,12 +324,14 @@ export async function createVehicle(
   if (input.currency !== 'DOP' && input.currency !== 'USD') {
     throw new AppError(400, 'VALIDATION_ERROR', 'Currency must be DOP or USD');
   }
-  await assertAssignableCategory(db, input.categoryId);
+  await assertVehicleSlot(db, agencyId);
+  await assertAssignableCategory(db, agencyId, input.categoryId);
   try {
     const [vehicle] = await db
       .insert(vehicles)
       .values({
         id: randomUUID(),
+        agencyId,
         licensePlate: normalizePlate(input.licensePlate),
         brand: input.brand.trim(),
         model: input.model.trim(),
@@ -271,6 +356,7 @@ export async function createVehicle(
 export async function updateVehicle(
   db: RentFlowDatabase,
   store: ObjectStore,
+  agencyId: string,
   id: string,
   patch: Partial<VehicleInput>,
 ): Promise<Vehicle> {
@@ -279,9 +365,16 @@ export async function updateVehicle(
     .from(vehicles)
     .where(eq(vehicles.id, id))
     .limit(1);
-  if (!existing) throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
+  if (!existing || existing.agencyId !== agencyId) {
+    throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');
+  }
   if (patch.categoryId !== undefined) {
-    await assertAssignableCategory(db, patch.categoryId, existing.categoryId);
+    await assertAssignableCategory(
+      db,
+      agencyId,
+      patch.categoryId,
+      existing.categoryId,
+    );
   }
 
   try {
@@ -324,12 +417,13 @@ export async function updateVehicle(
 
 export async function deleteVehicle(
   db: RentFlowDatabase,
+  agencyId: string,
   id: string,
 ): Promise<void> {
   try {
     const deleted = await db
       .delete(vehicles)
-      .where(eq(vehicles.id, id))
+      .where(and(eq(vehicles.id, id), eq(vehicles.agencyId, agencyId)))
       .returning({ id: vehicles.id });
     if (deleted.length === 0)
       throw new AppError(404, 'NOT_FOUND', 'Vehicle not found');

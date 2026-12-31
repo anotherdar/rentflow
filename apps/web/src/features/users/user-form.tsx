@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button.js';
 import { Dialog } from '@/components/dialog.js';
 import { Field, Input } from '@/components/field.js';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group.js';
 import { useUserForm } from './use-user-form.js';
 
 export function UserFormDialog({
@@ -21,7 +20,7 @@ export function UserFormDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const { form, role, save, showPassword, toggleShowPassword } = useUserForm(
+  const { form, save, showPassword, toggleShowPassword } = useUserForm(
     open,
     user,
     onOpenChange,
@@ -102,32 +101,6 @@ export function UserFormDialog({
               {...form.register('phone')}
             />
           </Field>
-        </div>
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="font-body text-label-md text-on-surface-variant">
-            {t('common.role')}
-          </span>
-          <ToggleGroup
-            aria-label={t('users.roleGroup')}
-            value={[role]}
-            onValueChange={(next) => {
-              const picked = next.find((item) => item !== role);
-              if (picked === 'CLIENT' || picked === 'ADMIN') {
-                form.setValue('role', picked, { shouldDirty: true });
-              }
-            }}
-            className="grid w-full grid-cols-2 gap-gutter-xs rounded border border-surface-container-high bg-surface p-gutter-xs"
-          >
-            {(['CLIENT', 'ADMIN'] as const).map((value) => (
-              <ToggleGroupItem
-                key={value}
-                value={value}
-                className="h-auto rounded px-gutter-md py-gutter-xs font-body text-label-md text-on-surface-variant hover:text-on-surface aria-pressed:bg-primary aria-pressed:font-headline aria-pressed:text-on-primary"
-              >
-                {t(`status.${value}`)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
         </div>
         <Field
           label={t('users.tempPassword')}

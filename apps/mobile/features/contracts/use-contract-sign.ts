@@ -50,7 +50,15 @@ export function useContractSign(reservationId: string | undefined) {
   const [hasInk, setHasInk] = useState(false);
   const me = useMe();
   const reservations = useReservations();
-  const terms = useRentalTerms();
+  const reservation = useMemo(() => {
+    if (!reservationId) return undefined;
+    const list = Array.isArray(reservations.data) ? reservations.data : [];
+    return list.find((row) => row.id === reservationId);
+  }, [reservationId, reservations.data]);
+  const terms = useRentalTerms({
+    agencyId: reservation?.agencyId,
+    enabled: Boolean(reservation?.agencyId),
+  });
   const hasProfileLicense = Boolean(me.data?.documentUrl);
   const create = useCreateContract({
     onSuccess: () => {
@@ -63,12 +71,6 @@ export function useContractSign(reservationId: string | undefined) {
       notify.error(signMessage(error, t));
     },
   });
-
-  const reservation = useMemo(() => {
-    if (!reservationId) return undefined;
-    const list = Array.isArray(reservations.data) ? reservations.data : [];
-    return list.find((row) => row.id === reservationId);
-  }, [reservationId, reservations.data]);
 
   const dates = reservation
     ? formatRange(reservation.startDate, reservation.endDate, locale)
@@ -113,13 +115,16 @@ export function useContractSign(reservationId: string | undefined) {
     hasProfileLicense,
     licenseLabel,
     hasInk,
-    isLoading: me.isLoading || reservations.isLoading || terms.isLoading,
+    isLoading:
+      me.isLoading ||
+      reservations.isLoading ||
+      (Boolean(reservation) && terms.isPending),
     isError:
       me.isError ||
       reservations.isError ||
       terms.isError ||
       (!reservations.isLoading && !reservation) ||
-      (!terms.isLoading && !terms.data),
+      (Boolean(reservation) && !terms.isPending && !terms.data),
     isPending: create.isPending,
     setHasInk,
     clearSignature: () => {

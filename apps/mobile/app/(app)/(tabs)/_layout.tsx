@@ -10,6 +10,7 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="explore" />
+      <Tabs.Screen name="agencies" />
       <Tabs.Screen name="contracts" />
       <Tabs.Screen name="profile" />
       <Tabs.Screen name="settings" />

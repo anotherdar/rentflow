@@ -31,6 +31,10 @@ import { formatDailyRate } from '@/lib/format.js';
 import { vehicleStatusFilters } from './schema.js';
 import { useVehiclesPage } from './use-vehicles-page.js';
 import { VehicleFormDialog } from './vehicle-form.js';
+import { useCurrentAgency } from '@rentflow/client';
+import { PremiumButton } from '@/components/premium-button.js';
+import { UpsellDialog } from '@/components/upsell-dialog.js';
+import { planLocked, upsellKey } from '@/lib/plan-lock.js';
 
 export function VehiclesPage() {
   const { t } = useTranslation();
@@ -47,6 +51,9 @@ export function VehiclesPage() {
     rows,
     remove,
   } = useVehiclesPage();
+  const agency = useCurrentAgency();
+  const [carUpsell, setCarUpsell] = useState(false);
+  const [boostUpsell, setBoostUpsell] = useState(false);
 
   return (
     <PageFrame>
@@ -54,9 +61,28 @@ export function VehiclesPage() {
         title={t('vehicles.title')}
         description={t('vehicles.description')}
         action={
-          <Button onClick={() => setEditor('create')}>
-            {t('vehicles.add')}
-          </Button>
+          <div className="flex flex-wrap gap-gutter-sm">
+            <PremiumButton
+              locked={planLocked(agency.data, 'boosts')}
+              onClick={() => {
+                if (planLocked(agency.data, 'boosts')) setBoostUpsell(true);
+              }}
+            >
+              {t('vehicles.feature')}
+            </PremiumButton>
+            <PremiumButton
+              locked={planLocked(agency.data, 'cars')}
+              onClick={() => {
+                if (planLocked(agency.data, 'cars')) {
+                  setCarUpsell(true);
+                  return;
+                }
+                setEditor('create');
+              }}
+            >
+              {t('vehicles.add')}
+            </PremiumButton>
+          </div>
         }
       />
       <ListToolbar
@@ -211,6 +237,16 @@ export function VehiclesPage() {
         onConfirm={() => {
           if (pendingDelete) remove.mutate(pendingDelete.id);
         }}
+      />
+      <UpsellDialog
+        open={carUpsell}
+        message={t(upsellKey(agency.data?.plan ?? 'FREE', 'cars'))}
+        onOpenChange={setCarUpsell}
+      />
+      <UpsellDialog
+        open={boostUpsell}
+        message={t(upsellKey(agency.data?.plan ?? 'FREE', 'boosts'))}
+        onOpenChange={setBoostUpsell}
       />
     </PageFrame>
   );

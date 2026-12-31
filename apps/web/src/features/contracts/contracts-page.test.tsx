@@ -14,7 +14,7 @@ it('inspects a contract and requests its PDF', async () => {
   vi.spyOn(window, 'open').mockImplementation(() => null);
   const calls = installFetch([
     { match: (url) => url.endsWith('/users/me'), body: admin },
-    { match: (url) => url.endsWith('/users'), body: [admin, client] },
+    { match: (url) => url.endsWith('/clients'), body: [client] },
     {
       match: (url) => url.includes('/api/v1/reservations'),
       body: [approvedReservation],

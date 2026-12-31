@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
 import { formatCents } from '@/features/reservations/use-reservation-draft';
+import { catalogDealRate } from '@/features/vehicles/deal-price';
 import { useCatalog } from '@/features/vehicles/use-catalog';
 import { registerTabScroll } from '@/lib/tab-scroll';
 
@@ -72,6 +73,7 @@ export function CatalogScreen() {
           <VehicleCard
             vehicle={item}
             imageUrl={catalog.imageUrl(item.imageUrl)}
+            logoUrl={catalog.imageUrl(item.agencyLogoUrl)}
           />
         )}
       />
@@ -120,15 +122,15 @@ function CatalogHeader({
         <View className="flex-row gap-gutter-sm">
           <CategoryChip
             label={t('catalog.all')}
-            selected={catalog.categoryId === null}
-            onPress={() => catalog.setCategoryId(null)}
+            selected={catalog.category === null}
+            onPress={() => catalog.setCategory(null)}
           />
           {catalog.categories.map((category) => (
             <CategoryChip
               key={category.id}
               label={category.name}
-              selected={catalog.categoryId === category.id}
-              onPress={() => catalog.setCategoryId(category.id)}
+              selected={catalog.category === category.name}
+              onPress={() => catalog.setCategory(category.name)}
             />
           ))}
         </View>
@@ -210,9 +212,11 @@ function CatalogStatus({
 function VehicleCard({
   vehicle,
   imageUrl,
+  logoUrl,
 }: {
   vehicle: VehicleCatalogItem;
   imageUrl: string | null;
+  logoUrl: string | null;
 }) {
   const { t } = useTranslation();
 
@@ -240,12 +244,32 @@ function VehicleCard({
               <Text className="font-body text-body-sm text-on-surface-variant">
                 {vehicle.year} · {vehicle.categoryName}
               </Text>
+              <View className="mt-gutter-xs flex-row items-center gap-gutter-sm">
+                {logoUrl ? (
+                  <Image
+                    accessibilityIgnoresInvertColors
+                    accessibilityLabel={t('catalog.agency')}
+                    source={{ uri: logoUrl }}
+                    resizeMode="cover"
+                    style={{ width: 20, height: 20, borderRadius: 4 }}
+                  />
+                ) : null}
+                <Text className="font-body text-body-sm text-on-surface-variant">
+                  {vehicle.agencyName}
+                </Text>
+              </View>
             </View>
             <Text className="font-title text-title-md text-on-surface">
-              {formatCents(vehicle.dailyRate)}
+              {formatCents(catalogDealRate(vehicle) ?? vehicle.dailyRate)}
               <Text className="font-body text-body-sm text-on-surface-variant">
                 {t('catalog.perDay')}
               </Text>
+              {catalogDealRate(vehicle) != null ? (
+                <Text className="font-body text-body-sm text-on-surface-variant">
+                  {' '}
+                  {t('catalog.was', { price: formatCents(vehicle.dailyRate) })}
+                </Text>
+              ) : null}
             </Text>
           </View>
           <PrimaryButton

@@ -1,10 +1,13 @@
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import { users } from '@rentflow/database';
+import { reservations, users, vehicles } from '@rentflow/database';
 import { beforeEach, expect, it } from 'vitest';
 import {
   bearer,
+  insertCategory,
   insertUser,
   login,
+  testAgencyId,
   tinyPng,
   useTestApp,
 } from '../../test/helpers.js';
@@ -61,7 +64,7 @@ it('keeps a driver license private to the owner and admins', async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await seedProfileLicense(owner.id);
   const documentUrl = `/api/v1/users/${owner.id}/document`;
@@ -75,6 +78,39 @@ it('keeps a driver license private to the owner and admins', async () => {
   expect(hidden.statusCode).toBe(404);
 
   const adminToken = await login(app, 'admin@rentflow.local', 'password123');
+  const hiddenUntilRental = await app.inject({
+    method: 'GET',
+    url: documentUrl,
+    headers: bearer(adminToken),
+  });
+  expect(hiddenUntilRental.statusCode).toBe(404);
+
+  const agencyId = await testAgencyId(app);
+  const vehicleId = randomUUID();
+  await app.db.insert(vehicles).values({
+    id: vehicleId,
+    agencyId,
+    licensePlate: 'DOC001',
+    brand: 'Test',
+    model: 'Car',
+    year: 2024,
+    dailyRate: 1000,
+    status: 'AVAILABLE',
+    categoryId: await insertCategory(app, { agencyId }),
+    createdAt: new Date().toISOString(),
+  });
+  await app.db.insert(reservations).values({
+    id: randomUUID(),
+    agencyId,
+    userId: owner.id,
+    vehicleId,
+    startDate: '2031-01-01',
+    endDate: '2031-01-03',
+    totalCost: 2000,
+    status: 'PENDING',
+    createdAt: new Date().toISOString(),
+  });
+
   const visible = await app.inject({
     method: 'GET',
     url: documentUrl,

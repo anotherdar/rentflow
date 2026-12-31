@@ -10,3 +10,5 @@ export type RegisterBody = {
   phone?: string;
   privacyAccepted: true;
 };
+
+export type { RegisterAgencyBody } from '../agencies/interface.js';

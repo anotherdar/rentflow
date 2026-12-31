@@ -14,7 +14,7 @@ export const CreateUserBodySchema = Type.Object(
     email,
     password: Type.String({ minLength: 8, maxLength: 128 }),
     phone: Type.Optional(phone),
-    role: UserRoleSchema,
+    role: Type.Optional(UserRoleSchema),
   },
   { additionalProperties: false },
 );

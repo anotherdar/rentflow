@@ -1,13 +1,18 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Smartphone } from 'lucide-react';
+import { Shield, Smartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageMenu } from '@/components/language-switch.js';
 import { Button } from '@/components/ui/button.js';
 import { clearSession } from '@/lib/session.js';
 
-export function ClientBlockedScreen() {
+export function ClientBlockedScreen({
+  variant = 'client',
+}: {
+  variant?: 'client' | 'owner';
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const owner = variant === 'owner';
 
   function logout() {
     clearSession();
@@ -29,14 +34,18 @@ export function ClientBlockedScreen() {
             className="flex size-16 items-center justify-center rounded-md border border-surface-container-high bg-surface"
             aria-hidden="true"
           >
-            <Smartphone className="size-8 text-primary" />
+            {owner ? (
+              <Shield className="size-8 text-primary" />
+            ) : (
+              <Smartphone className="size-8 text-primary" />
+            )}
           </div>
           <div className="flex flex-col items-center gap-gutter-sm">
             <h1 className="font-display text-headline-lg text-on-surface">
-              {t('auth.clientTitle')}
+              {owner ? t('auth.ownerTitle') : t('auth.clientTitle')}
             </h1>
             <p className="max-w-xs font-body text-body-md text-on-surface-variant">
-              {t('auth.clientBody')}
+              {owner ? t('auth.ownerBody') : t('auth.clientBody')}
             </p>
           </div>
         </header>

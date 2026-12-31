@@ -23,7 +23,7 @@ export function SessionGate({
   const gate = sessionGate(hasToken, me.data?.role, me.isPending);
 
   useEffect(() => {
-    if (me.data?.role !== 'ADMIN') return;
+    if (!me.data?.role || me.data.role === 'CLIENT') return;
     void clearToken().then(() => {
       useSessionStore.getState().clearSession();
     });

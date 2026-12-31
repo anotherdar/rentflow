@@ -7,6 +7,7 @@ import {
   insertUser,
   login,
   multipart,
+  testAgencyId,
   tinyPng,
   useTestApp,
 } from '../../test/helpers.js';
@@ -22,7 +23,7 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await insertUser(app, {
     email: 'client@rentflow.local',
@@ -129,13 +130,16 @@ it('returns id, brand, model, year, and imageUrl when GET /vehicles/:id has no t
     url: `/api/v1/vehicles/${id}`,
   });
   expect(anonymous.statusCode).toBe(200);
-  expect(anonymous.json()).toEqual({
+  expect(anonymous.json()).toMatchObject({
     id,
     brand: 'Toyota',
     model: 'Corolla',
     year: 2024,
     imageUrl: null,
   });
+  expect(anonymous.json().agencyId).toEqual(expect.any(String));
+  expect(anonymous.json().agencySlug).toEqual(expect.any(String));
+  expect(anonymous.json().agencyName).toEqual(expect.any(String));
 
   const clientToken = await login(app, 'client@rentflow.local', 'password123');
   const signedIn = await app.inject({
@@ -410,9 +414,11 @@ it('pages available vehicles for the public catalog', async () => {
 });
 
 it('pages vehicles only when page or pageSize is sent', async () => {
+  const agencyId = await testAgencyId(app);
   await app.db.insert(vehicles).values([
     {
       id: randomUUID(),
+      agencyId,
       licensePlate: 'OLD1',
       brand: 'Toyota',
       model: 'Corolla',
@@ -426,6 +432,7 @@ it('pages vehicles only when page or pageSize is sent', async () => {
     },
     {
       id: randomUUID(),
+      agencyId,
       licensePlate: 'MID1',
       brand: 'Toyota',
       model: 'Corolla',
@@ -439,6 +446,7 @@ it('pages vehicles only when page or pageSize is sent', async () => {
     },
     {
       id: randomUUID(),
+      agencyId,
       licensePlate: 'NEW1',
       brand: 'Toyota',
       model: 'Corolla',

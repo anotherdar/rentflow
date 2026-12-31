@@ -66,11 +66,12 @@
     "invalidCredentials": "Email or password does not match.",
     "signInFailed": "Could not sign in.",
     "adminTitle": "Use the back office",
-    "adminBody": "Admin work uses the web back office. This app is for clients.",
+    "adminBody": "Agency and owner work uses the web office. This app is for clients.",
     "sessionError": "Could not load the session."
   },
   "tabs": {
     "explore": "Explore",
+    "agencies": "Agencies",
     "contracts": "Contracts",
     "profile": "Profile",
     "settings": "Settings"
@@ -85,10 +86,33 @@
     "suv": "SUV",
     "compact": "Compact",
     "perDay": "/day",
+    "was": "Was {{price}}",
+    "agency": "Agency",
     "rent": "Rent",
     "empty": "No vehicles match that search.",
     "loadError": "Could not load vehicles.",
     "categoriesError": "Could not load categories.",
+    "retry": "Try again"
+  },
+  "agencies": {
+    "title": "Agencies",
+    "subtitle": "Browse rental agencies and their cars.",
+    "empty": "No agencies are listed yet.",
+    "loadError": "Could not load agencies.",
+    "retry": "Try again"
+  },
+  "agency": {
+    "back": "Back to agencies",
+    "details": "Agency details",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "city": "City",
+    "hours": "Hours",
+    "cars": "Cars",
+    "carsEmpty": "No cars available from this agency.",
+    "carsError": "Could not load cars.",
+    "missing": "That agency is not available.",
     "retry": "Try again"
   },
   "reservation": {

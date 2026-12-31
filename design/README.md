@@ -15,7 +15,7 @@ Tokens, type, color, and motion live in [`../Design.md`](../Design.md). Do not e
 
 Open [`index.html`](index.html) in a browser to review layout, type, and color. The same index publishes to GitHub Pages. Implementation lives in `apps/web` and `apps/mobile`.
 
-The index has a **Not implemented yet** section for multi-agency, platform owner, and agency billing refs. Those HTML files are visual source only until the apps ship them.
+The index has a **Not implemented yet** section for platform owner refs that are still visual only. Agency billing screens (`/plans`, `/plan`, paywall, deals, campaigns, premium buttons, and the upsell dialog) are in the apps. Multi-agency screens are in the apps.
 
 ## Web responsive
 

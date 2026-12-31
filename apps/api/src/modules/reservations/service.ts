@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import {
+  agencies,
   contracts,
   reservations,
   vehicles,
   type RentFlowDatabase,
 } from '@rentflow/database';
+import { rateForReservation } from '../billing/service.js';
 import { releaseHeldLicenses } from '../contracts/hold.js';
 import type { ObjectStore } from '../media/object-store.js';
 import {
@@ -23,6 +25,7 @@ import { AppError } from '../../errors.js';
 
 const reservationColumns = {
   id: reservations.id,
+  agencyId: reservations.agencyId,
   userId: reservations.userId,
   vehicleId: reservations.vehicleId,
   startDate: reservations.startDate,
@@ -39,6 +42,7 @@ const reservationColumns = {
 
 type ReservationRow = {
   id: string;
+  agencyId: string;
   userId: string;
   vehicleId: string;
   startDate: string;
@@ -56,6 +60,7 @@ type ReservationRow = {
 function mapReservation(row: ReservationRow): Reservation {
   return {
     id: row.id,
+    agencyId: row.agencyId,
     userId: row.userId,
     vehicleId: row.vehicleId,
     startDate: row.startDate,
@@ -110,10 +115,12 @@ async function requireReservation(
 
 function reservationWhere(filter: {
   userId?: string;
+  agencyId?: string;
   status?: ReservationStatus;
 }) {
   const conditions = [];
   if (filter.userId) conditions.push(eq(reservations.userId, filter.userId));
+  if (filter.agencyId) conditions.push(eq(reservations.agencyId, filter.agencyId));
   if (filter.status) conditions.push(eq(reservations.status, filter.status));
   if (conditions.length === 0) return undefined;
   return and(...conditions);
@@ -121,7 +128,12 @@ function reservationWhere(filter: {
 
 export async function listReservations(
   db: RentFlowDatabase,
-  filter: { userId?: string; status?: ReservationStatus; page?: PageBounds },
+  filter: {
+    userId?: string;
+    agencyId?: string;
+    status?: ReservationStatus;
+    page?: PageBounds;
+  },
 ): Promise<Reservation[] | Page<Reservation>> {
   const where = reservationWhere(filter);
   if (!filter.page) {
@@ -172,6 +184,20 @@ export async function createReservation(
     throw new AppError(400, 'VALIDATION_ERROR', message);
   }
 
+  const [listed] = await db
+    .select({ dailyRate: vehicles.dailyRate })
+    .from(vehicles)
+    .where(eq(vehicles.id, input.vehicleId))
+    .limit(1);
+  const dealRate = listed
+    ? await rateForReservation(
+        db,
+        input.vehicleId,
+        listed.dailyRate,
+        input.startDate,
+      )
+    : null;
+
   const id = await db.transaction(async (tx) => {
     const [vehicle] = await tx
       .select()
@@ -185,6 +211,18 @@ export async function createReservation(
         409,
         'VEHICLE_UNAVAILABLE',
         'Vehicle cannot be reserved in its current status',
+      );
+    }
+    const [agency] = await tx
+      .select({ status: agencies.status })
+      .from(agencies)
+      .where(eq(agencies.id, vehicle.agencyId))
+      .limit(1);
+    if (!agency || agency.status !== 'ACTIVE') {
+      throw new AppError(
+        409,
+        'AGENCY_SUSPENDED',
+        'This agency is not accepting new reservations',
       );
     }
 
@@ -213,11 +251,15 @@ export async function createReservation(
       .insert(reservations)
       .values({
         id: randomUUID(),
+        agencyId: vehicle.agencyId,
         userId: input.userId,
         vehicleId: input.vehicleId,
         startDate: input.startDate,
         endDate: input.endDate,
-        totalCost: calculateTotalCost(vehicle.dailyRate, dates.days),
+        totalCost: calculateTotalCost(
+          dealRate ?? vehicle.dailyRate,
+          dates.days,
+        ),
         currency: vehicle.currency,
         status: 'PENDING',
         createdAt: new Date().toISOString(),

@@ -39,7 +39,7 @@ export function ReservationsPage() {
     names,
     signedReservationIds,
     reservations,
-    users,
+    clients,
     contracts,
     approve,
     reject,
@@ -77,7 +77,7 @@ export function ReservationsPage() {
       <PageScroll>
         <QueryBody
           isLoading={
-            reservations.isLoading || users.isLoading || contracts.isLoading
+            reservations.isLoading || clients.isLoading || contracts.isLoading
           }
           isError={Boolean(error)}
           errorMessage={error ? errorMessage(error) : undefined}

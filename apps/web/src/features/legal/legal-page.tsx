@@ -11,6 +11,9 @@ const pages = {
     'rules',
     'liability',
     'use',
+    'suspend',
+    'owner',
+    'plans',
     'changes',
     'contact',
   ],
@@ -20,6 +23,8 @@ const pages = {
     'why',
     'host',
     'license',
+    'owner',
+    'billing',
     'rights',
     'close',
     'contact',
@@ -62,7 +67,15 @@ export function LegalPage({
               RentFlow
             </span>
           </Link>
-          <LanguageMenu />
+          <div className="flex items-center gap-gutter-md">
+            <Link
+              to="/plans"
+              className="font-headline text-label-lg text-primary"
+            >
+              {t('plan.seePlans')}
+            </Link>
+            <LanguageMenu />
+          </div>
         </header>
       )}
       <main className="flex-1 px-gutter-md py-gutter-xl sm:px-gutter-xl sm:py-section">

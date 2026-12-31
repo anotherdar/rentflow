@@ -1,10 +1,15 @@
 import {
   useChangePassword,
+  useCurrentAgency,
   useMe,
+  useMediaUrl,
   useRentalTerms,
+  useUpdateAgency,
   useUpdateProfile,
   useUpdateRentalTerms,
+  useUploadAgencyLogo,
 } from '@rentflow/client';
+import { isAgencySlug } from '@rentflow/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -44,13 +49,35 @@ const termsSchema = z.object({
     .max(10000, zMsg('validation.termsTooLong')),
 });
 
+const agencySchema = z.object({
+  name: z.string().trim().min(1, zMsg('validation.agencyNameRequired')).max(120),
+  slug: z
+    .string()
+    .trim()
+    .refine((value) => isAgencySlug(value), {
+      error: () => zMsg('validation.slugInvalid').error(),
+    }),
+  phone: z
+    .string()
+    .trim()
+    .min(1, zMsg('validation.phoneRequired'))
+    .max(32, zMsg('validation.phoneTooLong')),
+  email: z.string().trim().email(zMsg('validation.email')).max(254),
+  address: z.string().trim().min(1, zMsg('validation.addressRequired')).max(200),
+  city: z.string().trim().min(1, zMsg('validation.cityRequired')).max(80),
+  hours: z.string().trim().min(1, zMsg('validation.hoursRequired')).max(500),
+});
+
 type ProfileValues = z.infer<typeof profileSchema>;
 type PasswordValues = z.infer<typeof passwordSchema>;
 type TermsValues = z.infer<typeof termsSchema>;
+type AgencyValues = z.infer<typeof agencySchema>;
 
 export function useProfile() {
   const me = useMe();
   const terms = useRentalTerms();
+  const agency = useCurrentAgency();
+  const mediaUrl = useMediaUrl();
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
     defaultValues: { fullName: '' },
@@ -67,8 +94,34 @@ export function useProfile() {
     resolver: zodResolver(termsSchema),
     defaultValues: { body: '' },
   });
+  const agencyForm = useForm<AgencyValues>({
+    resolver: zodResolver(agencySchema),
+    defaultValues: {
+      name: '',
+      slug: '',
+      phone: '',
+      email: '',
+      address: '',
+      city: '',
+      hours: '',
+    },
+  });
   const saveProfile = useUpdateProfile({
     onSuccess: () => notify.success(i18n.t('profile.saved')),
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
+  });
+  const saveAgency = useUpdateAgency({
+    onSuccess: () => notify.success(i18n.t('profile.agencySaved')),
+    onError: (error) =>
+      notify.error(i18n.t('toast.saveFailed'), {
+        description: errorMessage(error),
+      }),
+  });
+  const uploadLogo = useUploadAgencyLogo({
+    onSuccess: () => notify.success(i18n.t('profile.logoSaved')),
     onError: (error) =>
       notify.error(i18n.t('toast.saveFailed'), {
         description: errorMessage(error),
@@ -101,6 +154,19 @@ export function useProfile() {
     if (terms.data) termsForm.reset({ body: terms.data.body });
   }, [terms.data, termsForm]);
 
+  useEffect(() => {
+    if (!agency.data) return;
+    agencyForm.reset({
+      name: agency.data.name,
+      slug: agency.data.slug,
+      phone: agency.data.phone,
+      email: agency.data.email,
+      address: agency.data.address,
+      city: agency.data.city,
+      hours: agency.data.hours,
+    });
+  }, [agency.data, agencyForm]);
+
   const changePassword = {
     ...changePasswordMutation,
     mutate: (values: PasswordValues) =>
@@ -113,10 +179,15 @@ export function useProfile() {
   return {
     me,
     terms,
+    agency,
+    logoSrc: mediaUrl(agency.data?.logoUrl || null),
     profileForm,
     passwordForm,
     termsForm,
+    agencyForm,
     saveProfile,
+    saveAgency,
+    uploadLogo,
     saveTerms,
     changePassword,
   };

@@ -26,6 +26,7 @@ describe('contract rows', () => {
       [
         {
           id: 'r1',
+          agencyId: 'a1',
           userId: 'u1',
           vehicleId: 'v1',
           startDate: '2026-12-04',
@@ -43,6 +44,7 @@ describe('contract rows', () => {
         },
         {
           id: 'r2',
+          agencyId: 'a1',
           userId: 'u1',
           vehicleId: 'v2',
           startDate: '2026-11-14',
@@ -60,6 +62,7 @@ describe('contract rows', () => {
         },
         {
           id: 'r3',
+          agencyId: 'a1',
           userId: 'u1',
           vehicleId: 'v3',
           startDate: '2026-12-12',
@@ -77,6 +80,7 @@ describe('contract rows', () => {
         },
         {
           id: 'r4',
+          agencyId: 'a1',
           userId: 'u1',
           vehicleId: 'v4',
           startDate: '2026-12-20',

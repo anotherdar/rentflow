@@ -13,6 +13,7 @@ import { scrollTabToTop } from '@/lib/tab-scroll';
 
 const tabs = [
   { name: 'explore', icon: 'directions-car' },
+  { name: 'agencies', icon: 'storefront' },
   { name: 'contracts', icon: 'description' },
   { name: 'profile', icon: 'person' },
   { name: 'settings', icon: 'settings' },

@@ -1,5 +1,11 @@
 import { beforeEach, expect, it } from 'vitest';
-import { bearer, insertUser, login, useTestApp } from '../../test/helpers.js';
+import {
+  bearer,
+  insertUser,
+  login,
+  testAgencyId,
+  useTestApp,
+} from '../../test/helpers.js';
 import type { AppInstance } from '../../types.js';
 
 const context = useTestApp();
@@ -12,7 +18,7 @@ beforeEach(async () => {
   await insertUser(app, {
     email: 'admin@rentflow.local',
     password: 'password123',
-    role: 'ADMIN',
+    role: 'AGENCY',
   });
   await insertUser(app, {
     email: 'client@rentflow.local',
@@ -30,9 +36,10 @@ it('lets a signed-in user read terms and an admin update them', async () => {
   });
   expect(unread.statusCode).toBe(401);
 
+  const agencyId = await testAgencyId(app);
   const initial = await app.inject({
     method: 'GET',
-    url: '/api/v1/rental-terms',
+    url: `/api/v1/rental-terms?agencyId=${agencyId}`,
     headers: bearer(clientToken),
   });
   expect(initial.statusCode).toBe(200);
@@ -62,7 +69,7 @@ it('lets a signed-in user read terms and an admin update them', async () => {
 
   const reread = await app.inject({
     method: 'GET',
-    url: '/api/v1/rental-terms',
+    url: `/api/v1/rental-terms?agencyId=${agencyId}`,
     headers: bearer(clientToken),
   });
   expect(reread.statusCode).toBe(200);

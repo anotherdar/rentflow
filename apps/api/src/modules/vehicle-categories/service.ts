@@ -10,7 +10,7 @@ import type {
   VehicleCategory,
   VehicleCategoryStatus,
 } from '@rentflow/shared';
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { AppError, isCheckViolation, isUniqueViolation } from '../../errors.js';
 import { pageResult, rowTotal, type PageBounds } from '../../pagination.js';
 
@@ -85,18 +85,43 @@ function integerCount(value: unknown): number {
 
 export async function listActiveVehicleCategories(
   db: RentFlowDatabase,
+  agencyId?: string,
 ): Promise<ActiveVehicleCategory[]> {
-  return db
+  if (agencyId) {
+    return db
+      .select({
+        id: vehicleCategories.id,
+        name: vehicleCategories.name,
+      })
+      .from(vehicleCategories)
+      .where(
+        and(
+          eq(vehicleCategories.status, 'ACTIVE'),
+          eq(vehicleCategories.agencyId, agencyId),
+        ),
+      )
+      .orderBy(asc(vehicleCategories.name));
+  }
+
+  const rows = await db
     .select({
-      id: vehicleCategories.id,
       name: vehicleCategories.name,
     })
     .from(vehicleCategories)
     .where(eq(vehicleCategories.status, 'ACTIVE'))
     .orderBy(asc(vehicleCategories.name));
+  const seen = new Set<string>();
+  const distinct: ActiveVehicleCategory[] = [];
+  for (const row of rows) {
+    const key = row.name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    distinct.push({ id: row.name, name: row.name });
+  }
+  return distinct;
 }
 
-function categoryRows(db: RentFlowDatabase) {
+function categoryRows(db: RentFlowDatabase, agencyId: string) {
   return db
     .select({
       id: vehicleCategories.id,
@@ -108,6 +133,7 @@ function categoryRows(db: RentFlowDatabase) {
     })
     .from(vehicleCategories)
     .leftJoin(vehicles, eq(vehicles.categoryId, vehicleCategories.id))
+    .where(eq(vehicleCategories.agencyId, agencyId))
     .groupBy(
       vehicleCategories.id,
       vehicleCategories.name,
@@ -138,20 +164,22 @@ function toCategory(row: {
 
 export async function listVehicleCategories(
   db: RentFlowDatabase,
+  agencyId: string,
   page?: PageBounds,
 ): Promise<VehicleCategory[] | Page<VehicleCategory>> {
   if (!page) {
-    const rows = await categoryRows(db);
+    const rows = await categoryRows(db, agencyId);
     return rows.map(toCategory);
   }
 
   const [counted] = await db
     .select({ total: sql<number>`cast(count(*) as integer)` })
-    .from(vehicleCategories);
+    .from(vehicleCategories)
+    .where(eq(vehicleCategories.agencyId, agencyId));
   if (!counted) {
     throw new AppError(500, 'INTERNAL_ERROR', 'Could not count categories');
   }
-  const rows = await categoryRows(db)
+  const rows = await categoryRows(db, agencyId)
     .limit(page.pageSize)
     .offset((page.page - 1) * page.pageSize);
   return pageResult(rows.map(toCategory), page, rowTotal(counted.total));
@@ -159,6 +187,7 @@ export async function listVehicleCategories(
 
 export async function createVehicleCategory(
   db: RentFlowDatabase,
+  agencyId: string,
   input: CategoryInput,
 ): Promise<VehicleCategory> {
   if (input.name === undefined) {
@@ -169,6 +198,7 @@ export async function createVehicleCategory(
       .insert(vehicleCategories)
       .values({
         id: randomUUID(),
+        agencyId,
         name: readName(input.name),
         description: readDescription(input.description),
         status: input.status ?? 'ACTIVE',
@@ -186,6 +216,7 @@ export async function createVehicleCategory(
 
 export async function updateVehicleCategory(
   db: RentFlowDatabase,
+  agencyId: string,
   id: string,
   patch: CategoryInput,
 ): Promise<VehicleCategory> {
@@ -194,7 +225,9 @@ export async function updateVehicleCategory(
     .from(vehicleCategories)
     .where(eq(vehicleCategories.id, id))
     .limit(1);
-  if (!existing) throw new AppError(404, 'NOT_FOUND', 'Category not found');
+  if (!existing || existing.agencyId !== agencyId) {
+    throw new AppError(404, 'NOT_FOUND', 'Category not found');
+  }
 
   try {
     const [updated] = await db
@@ -220,6 +253,7 @@ export async function updateVehicleCategory(
 
 export async function deleteVehicleCategory(
   db: RentFlowDatabase,
+  agencyId: string,
   id: string,
 ): Promise<void> {
   const [existing] = await db
@@ -227,7 +261,9 @@ export async function deleteVehicleCategory(
     .from(vehicleCategories)
     .where(eq(vehicleCategories.id, id))
     .limit(1);
-  if (!existing) throw new AppError(404, 'NOT_FOUND', 'Category not found');
+  if (!existing || existing.agencyId !== agencyId) {
+    throw new AppError(404, 'NOT_FOUND', 'Category not found');
+  }
   if ((await vehicleCount(db, id)) > 0) {
     throw new AppError(
       409,

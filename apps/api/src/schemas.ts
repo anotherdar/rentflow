@@ -1,8 +1,10 @@
 import { Type } from '@sinclair/typebox';
 
 export const UserRoleSchema = Type.Union([
+  Type.Literal('OWNER'),
   Type.Literal('CLIENT'),
-  Type.Literal('ADMIN'),
+  Type.Literal('AGENCY'),
+  Type.Literal('STAFF'),
 ]);
 
 export const CurrencySchema = Type.Union([
@@ -43,6 +45,7 @@ export const PublicUserSchema = Type.Object({
   fullName: Type.String(),
   email: Type.String(),
   role: UserRoleSchema,
+  agencyId: Type.Union([Type.String(), Type.Null()]),
   phone: Type.Union([Type.String(), Type.Null()]),
   documentUrl: Type.Union([Type.String(), Type.Null()]),
   createdAt: Type.String(),
@@ -50,6 +53,7 @@ export const PublicUserSchema = Type.Object({
 
 export const VehicleSchema = Type.Object({
   id: Type.String(),
+  agencyId: Type.String(),
   licensePlate: Type.String(),
   brand: Type.String(),
   model: Type.String(),
@@ -60,10 +64,14 @@ export const VehicleSchema = Type.Object({
   categoryId: Type.String(),
   imageUrl: Type.Union([Type.String(), Type.Null()]),
   createdAt: Type.String(),
+  dealDailyRate: Type.Optional(Type.Union([Type.Integer(), Type.Null()])),
+  dealStartsAt: Type.Optional(Type.Union([Type.String(), Type.Null()])),
+  dealEndsAt: Type.Optional(Type.Union([Type.String(), Type.Null()])),
 });
 
 export const ReservationSchema = Type.Object({
   id: Type.String(),
+  agencyId: Type.String(),
   userId: Type.String(),
   vehicleId: Type.String(),
   startDate: Type.String(),

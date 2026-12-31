@@ -91,11 +91,26 @@ export function LoginPage() {
           </Button>
         </form>
         <footer className="flex flex-col items-center gap-gutter-sm border-t border-surface-container-high pt-gutter-md text-on-surface-variant">
+          <p className="font-body text-body-md">
+            {t('auth.noAccount')}{' '}
+            <Link
+              to="/register"
+              className="font-headline text-label-lg text-primary"
+            >
+              {t('auth.register')}
+            </Link>
+          </p>
           <div className="flex items-center justify-center gap-gutter-xs">
             <Shield className="size-4" aria-hidden="true" />
             <span className="font-body text-body-sm">{t('auth.footer')}</span>
           </div>
           <div className="flex items-center justify-center gap-gutter-md">
+            <Link
+              to="/plans"
+              className="font-headline text-label-lg text-primary"
+            >
+              {t('plan.seePlans')}
+            </Link>
             <Link
               to="/terms"
               className="font-headline text-label-lg text-primary"
