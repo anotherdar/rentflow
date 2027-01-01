@@ -39,6 +39,37 @@ it('renders privacy with no token', async () => {
   ).toBeInTheDocument();
 });
 
+it('shows the platform role and owner-input markers on terms', async () => {
+  renderApp('/terms?embed=1&lang=en');
+
+  expect(
+    await screen.findByRole('heading', { name: 'What RentFlow is' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'Responsibility' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/OWNER INPUT REQUIRED: full legal company name/),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(/RentFlow is only a medium/),
+  ).not.toBeInTheDocument();
+});
+
+it('shows privacy roles, transfers, and owner-input markers', async () => {
+  renderApp('/privacy?embed=1&lang=en');
+
+  expect(
+    await screen.findByRole('heading', { name: 'Who is responsible' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole('heading', { name: 'Where it is stored' }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/OWNER INPUT REQUIRED: Supabase project region/),
+  ).toBeInTheDocument();
+});
+
 it('sends a signed-out logo click to login', async () => {
   renderApp('/terms');
 

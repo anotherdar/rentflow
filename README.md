@@ -159,7 +159,7 @@ Copy `apps/api/.env.example` to `apps/api/.env` before running the API outside D
 
 `pnpm db:seed` creates `owner@rentflow.local` / `Owner123!`, `admin@rentflow.local` / `Admin123!`, `norte@rentflow.local` / `Admin123!`, `client@rentflow.local` / `Client123!`, plus sample vehicles. Apply `pnpm db:migrate` before seed so the billing tables exist.
 
-Public `/plans` shows Free, Fleet, and Plus. The office uses `/plan`, `/deals`, and `/campaigns`. Clients pay the agency for the car. An agency pays RentFlow in cash for a plan, a featured car, or a campaign. After the paid-until date the office has 7 days, then a paywall. `/terms` and `/privacy` describe those plan and billing records.
+Public `/plans` shows Free, Fleet, and Plus. The office uses `/plan`, `/deals`, and `/campaigns`. Clients pay the agency for the car. An agency pays RentFlow in cash for a plan, a featured car, or a campaign. After the paid-until date the office has 7 days, then a paywall. `/terms` and `/privacy` are the platform terms and privacy notice. They describe the rental role, plan cash records, and personal data. Missing legal identity, contact, hosting region, prices, and refund rules stay marked `[OWNER INPUT REQUIRED]`.
 
 Environment templates live in each app as `.env.example`. Do not commit real `.env` files.
 

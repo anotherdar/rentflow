@@ -30,8 +30,9 @@ Changing `GET /rental-terms`, a CMS, cookies banners, analytics, and duplicating
 
 ## Open
 
-- Replace the operator placeholders with the real legal name, contact email, and country of the Supabase project before a public store listing.
+- Replace `[OWNER INPUT REQUIRED]` on `/terms` and `/privacy` with the real legal name, contact email, hosting region, prices, refund rules, and age rules before a public store listing.
 - Production web URL for store listings and for `EXPO_PUBLIC_WEB_URL`.
+- Audit notes live in `legal/audit/`.
 
 ## Docs after the change
 
